@@ -1316,6 +1316,75 @@ def relief_wait_run(context, net, errors, base, shots):
     page.close()
 
 
+def ab_run(context, net, errors, base, shots):
+    """« Spéciale entre deux lieux »: two places typed as coordinates, the roads loaded
+    along the line between them, both points on the road, the stage routed, one undo."""
+    print("Stage between two places")
+    page = new_page(context, errors, base, 1280, 800)
+    forget_roads(page)
+    overpass, nominatim = len(net.overpass_calls), len(net.nominatim_calls)
+    page.click("#tabbtn-trace")
+    page.click("#ab-box summary")
+    page.click("#ab-go")
+    check("départ et une arrivée" in page.inner_text("#ab-status"), "two places: asks for both before anything")
+    a, b = WAYPOINTS[0], WAYPOINTS[2]
+    page.fill("#ab-from", "%.6f, %.6f" % a)
+    page.fill("#ab-to", "%.6f %.6f" % b)
+    page.press("#ab-to", "Enter")
+    page.wait_for_function("document.getElementById('ab-status').textContent.includes('Spéciale tracée')", timeout=30000)
+    st = page.evaluate("""(() => { const e = window.circuitEditor, rt = e.current.route;
+      return { kind: e.state.kind, wps: e.state.waypoints.map(w => [w.lat, w.lon]), ok: !!(rt && rt.ok), len: rt ? rt.length : 0,
+               name: document.getElementById('f-name').value }; })()""")
+    near = all(math.hypot((w[0] - p[0]) * 111320, (w[1] - p[1]) * 111320 * math.cos(math.radians(p[0]))) < 60
+               for w, p in zip(st["wps"], [a, b]))
+    check(st["kind"] == "stage" and len(st["wps"]) == 2 and near and st["ok"] and st["len"] > 300,
+          "two places: a stage from the first to the second on the roads (%d m)" % st["len"])
+    check(len(net.nominatim_calls) == nominatim and len(net.overpass_calls) > overpass,
+          "two places: coordinates need no search; the roads between them are loaded")
+    check(st["name"] == "", "two places given as coordinates: no name made up from numbers")
+    page.click("#undo")
+    page.wait_for_function("window.circuitEditor.state.waypoints.length === 0")
+    check(True, "two places: one « Annuler » takes the stage away")
+    page.close()
+
+
+def libsearch_run(context, net, errors, base, shots):
+    """The library: words, everyday words, family headings, favourites."""
+    print("Object library: search, families, favourites")
+    page = new_page(context, errors, base, 1280, 800)
+    page.evaluate("localStorage.removeItem('circuit-editor.favorite-objects')")
+    page.click("#tabbtn-objects")
+    def kinds(q):
+        page.fill("#obj-search", q)
+        return page.evaluate("Array.from(document.querySelectorAll('#obj-lib .otile')).map(b => b.dataset.kind)")
+    heads = page.evaluate("document.querySelectorAll('#obj-lib li.ohead').length")
+    groups = page.evaluate("new Set(Array.from(document.querySelectorAll('#obj-lib .otile')).map(b => window.circuitEditor && b.dataset.kind)).size")
+    check(heads >= 20, "all the library: one heading per family (%d headings, %d objects)" % (heads, groups))
+    stilts = kinds("maison pilotis")
+    names = page.evaluate("Array.from(document.querySelectorAll('#obj-lib .otile .oname')).map(n => n.textContent)")
+    check(len(stilts) >= 3 and "house_ground_a" not in stilts and all("pilotis" in n.lower() for n in names),
+          "two words: both must match (%s)" % names)
+    temples = kinds("temple")
+    check(any(k.startswith("wat_") for k in temples) and any("stupa" in k for k in temples), "« temple » finds the pagodas and the stupas (%d)" % len(temples))
+    boats = kinds("boat")
+    check(len(boats) >= 4 and "mekong_ferry" in boats, "an English word finds the French names through the identifiers (%d boats)" % len(boats))
+    car = kinds("car")
+    check("sedan_car_a" in car and not any(k in ("potter_kampong_chhnang", "blacksmith_forge") for k in car),
+          "a short word widens only through a whole word (« car » finds the cars, not the craftspeople)")
+    page.fill("#obj-search", "")
+    page.locator("#obj-lib li", has=page.locator(".otile[data-kind='spirit_house']")).hover()
+    page.click("#obj-lib .ostar[data-kind='spirit_house']")
+    check(page.locator("#obj-fav-box").is_visible() and page.evaluate("document.querySelectorAll('#obj-fav .otile').length") == 1
+          and page.evaluate("JSON.parse(localStorage.getItem('circuit-editor.favorite-objects'))") == ["spirit_house"],
+          "a star puts the object in « Favoris », kept on this computer")
+    page.click("#obj-fav .otile")
+    check(page.locator("#obj-lib .otile[data-kind='spirit_house']").get_attribute("aria-pressed") == "true", "a favourite picks the object to place")
+    page.keyboard.press("Escape")
+    page.click("#obj-fav .ostar")
+    check(page.locator("#obj-fav-box").is_hidden(), "its star again takes it out of the favourites")
+    page.close()
+
+
 def outage_run(context, net, errors, base, shots):
     print("Services down")
     net.overpass_down = {"overpass-api.de", "maps.mail.ru", "overpass.openstreetmap.fr"}
@@ -1517,6 +1586,8 @@ def main():
             photos_run(context, net, errors, base, args.screenshots, tmp)
             photos_first_run(context, net, errors, base, args.screenshots)
             relief_wait_run(context, net, errors, base, args.screenshots)
+            ab_run(context, net, errors, base, args.screenshots)
+            libsearch_run(context, net, errors, base, args.screenshots)
             outage_run(context, net, errors, base, args.screenshots)
             lang_run(context, net, errors, base, args.screenshots)
         finally:

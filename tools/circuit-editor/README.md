@@ -116,7 +116,22 @@ textes restés en français en anglais et en khmer (aucun aujourd'hui).
    ordinateur). On peut fermer l'éditeur : à l'ouverture suivante il propose de le
    **reprendre**, avec ses réglages et son relief ([Le tracé en cours](#le-tracé-en-cours)).
 5. Onglet « Tracé » : **Boucle** ou **Spéciale** (d'un point A à un point B), et
-   « Autoriser les pistes ». On y lit la longueur réelle, la longueur de jeu, le temps
+   « Autoriser les pistes ».
+
+   **Spéciale entre deux lieux** (dans le même onglet, ou Édition → « Spéciale entre deux
+   lieux… ») : un départ et une arrivée par leur nom (« Otres Beach, Sihanoukville »,
+   « Victory Hill, Sihanoukville ») ou leurs coordonnées (« 10.57, 103.55 »), puis
+   « Tracer la spéciale » (ou Entrée). L'éditeur cherche les deux lieux (Nominatim, une
+   demande par seconde), charge les routes dans un couloir de cadres le long de la ligne
+   droite qui les relie (les routes gardées sur l'ordinateur d'abord, une zone refusée
+   par les serveurs en quarts), pose chaque point sur la route la plus proche (jusqu'à
+   1,5 km) et trace la spéciale. Si la route sort du couloir (une colline, une baie),
+   il en charge un plus large, une fois. Le nom du circuit, s'il est vide, devient
+   « Départ → Arrivée ». Jusqu'à 60 km à vol d'oiseau ; un seul « Annuler » revient au
+   tracé d'avant. Essayé le 29 novembre 2026 : Otres Beach → Victory Hill, 10,11 km de
+   route trouvés en 76 s depuis rien, avec les vrais serveurs.
+
+   On y lit la longueur réelle, la longueur de jeu, le temps
    estimé (17,75 m de jeu par seconde, la vitesse de référence des jeux), le nombre de
    checkpoints et de portes bonus, et les avertissements :
    - la même route empruntée deux fois ;
@@ -378,10 +393,21 @@ L'onglet **Objets** tient la **bibliothèque de tous les objets de décor de 3D 
 herbes et rochers, maisons khmères et compartiments de Kampot, étals, gens, motos et
 tuk-tuks, animaux, panneaux, rizières, bateaux, obstacles, services publics (commissariat, école, centre de santé, poste), commerces (station-service, banque, supérette, pharmacie, café, maison d'hôtes, réparateur de motos), route et réseaux (poteaux électriques, antenne relais, feux, panneaux stop et de limitation), lieux de culte (vihear, grand portail et kot d'une pagode, sala, stoupas familiaux, Bouddha et autel de Neak Ta de bord de route, temple chinois, mosquée cham, banian sacré), fêtes et vie de la rue (tente de mariage, tour de sono, marché de nuit, chariots de jus de canne et de grillades, bar karaoké, terrain de volley, montagne de sable du Nouvel An), village, rivière et côte (four à briques, rizerie, carrelet, maison flottante, marché aux crabes, paillotes à hamacs de Kep, cuisine de sucre de palme), la rue et ses véhicules (portique « Bienvenue », monument de rond-point, villa et maisons de borey, bijouterie-changeur, coin des motodops, cyclo, pick-up surchargé, camion-benne de latérite), grands bâtiments de ville (hôtel, immeubles de chambres, compartiment moderne haut, marché couvert, bâtiment administratif), scènes de la vie (famille à moto, quête des moines, écoliers à vélo, joueurs d'ouk, tisserande de krama, danse apsara, contrôle de police, maçons, sieste en tuk-tuk, garçon sur buffle…), marchés et cuisine de rue (kuy teav, num banh chok, insectes frits, fruits, café glacé, brochettes, num pang…), fermes et campagne (poivre de Kampot, durians, manguiers, lotus, bambous, kapokiers, termitières, zébus, battage du riz…), artisans (potière de Kampong Chhnang, tailleur de pierre, forge, vannière, nattes, sculpteur sur bois, four à charbon, num banh chok, tisserande de soie), cérémonies et jeux (pirogue de course, funérailles, bénédiction de maison, ring de Kun Khmer, combat de coqs, jeux du Nouvel An, Pchum Ben, cortège de mariage, Kathin), chargements et transports (train de bambou, bac sur le Mékong, camion d'ouvrières, motos aux cochons, aux volailles et aux tuyaux, camion en panne, chantier de route, livreur de glace), au bord de l'eau (paillotes de pique-nique, transats de Kep, kayaks, pêcheurs à la ligne, baignade au ponton, aérobic du soir, bateau du coucher de soleil, amoureux au banc, barque à crevettes grillées), monuments d'Angkor, de
 Kampot et de Bokor, monuments des paysages…). Le champ « Chercher » trouve un objet par son
-nom, sans tenir compte des accents ni des majuscules ; « Famille » ne montre qu'un groupe.
-La liste complète commence par le Cambodge (maisons khmères, la rue, les commerces, les
+nom (en français et dans la langue de la page), son identifiant (des mots anglais :
+`boat`, `stupa`) ou sa famille, sans tenir compte des accents ni des majuscules. Chaque mot
+tapé doit se retrouver (« maison pilotis ») au début d'un mot ; quelques mots de tous les
+jours valent aussi leurs équivalents, en français, en anglais et en khmer : « temple »
+trouve les pagodes, les vihears et les stoupas, « voiture » les berlines, les tuk-tuks et
+les cyclos, « arbre », « bateau », « animal », « marché », « moine », « fête »,
+« artisan »… (`LIB_WORDS`, entiers seulement : « wat » ne trouve pas « water »). « Famille »
+ne montre qu'un groupe ; la liste complète, elle, a un intertitre par famille avec son
+nombre d'objets. Elle commence par le Cambodge (maisons khmères, la rue, les commerces, les
 services, les lieux de culte, les fêtes, la vie du village, puis la campagne, Angkor et
 Kampot) ; les objets des autres paysages du jeu (pins, cactus…) viennent après.
+
+Une **étoile** au coin d'une vignette met l'objet dans les **Favoris**, au-dessus de la
+liste, gardés sur cet ordinateur (clé `circuit-editor.favorite-objects`) ; l'étoile
+encore l'en retire.
 
 - **Poser** : un clic sur un objet de la bibliothèque, puis un clic sur la carte, autant de
   fois qu'il faut ; <kbd>Échap</kbd> arrête. Tant qu'un objet est choisi, son emprise suit
@@ -661,7 +687,7 @@ extraient ce bloc et l'évaluent dans un contexte `node:vm` vide.
 | `petit-circuit.test.mjs` | **Recette** : les points de passage du Petit Circuit des jeux, recalés et routés sur la carte d'aujourd'hui, donnent 7 089 m de jeu pour un tour à l'échelle 2,5, soit −0,15 % par rapport aux 7,1 km du circuit existant (tolérance : 3 %). Aucun point n'a dû être déplacé ; le plus éloigné de sa route en est à 50 m. |
 | `property.test.mjs` | 160 parcours tirés au hasard sur les routes d'Angkor, avec des réglages et un relief au hasard (tirage à graine fixe) : tout fichier que le code accepte d'exporter respecte le schéma et les règles. |
 | `fixtures.test.mjs` | Les fichiers d'exemple sont bien ceux que le code produit, le validateur de schéma refuse ce qu'il doit, la page n'appelle que Leaflet avec les bonnes empreintes et la bibliothèque des objets à côté d'elle, aucun jeton dans le dossier. |
-| `e2e_playwright.py` | Dans un navigateur : charger les routes (avec un serveur Overpass en panne, puis une zone que tous refusent, chargée en quatre quarts), poser quatre points, annuler, insérer, supprimer, déplacer, télécharger et valider le fichier, pointer le profil d'altitude et voir l'endroit sur la carte, changer le lissage du relief, l'envoyer à une API GitHub simulée (avec un conflit sur le catalogue), le rouvrir avec les routes gardées puis sans ; recharger une zone déjà gardée ; garder deux circuits dans « Mes circuits », passer de l'un à l'autre, en retirer un ; importer cinq fichiers (une photo près du parcours, une loin gardée en rouge, une sans position, une image PNG, un doublon), annuler l'import, resserrer l'écart admis, déposer une photo sur la carte, retrouver les photos après « Reprendre » et « Ouvrir… », importer un album en `.zip`, changer le rôle d'une photo et l'annuler, chercher un objet dans la bibliothèque, en poser deux sur la carte, les tourner, les agrandir, les déplacer, les supprimer, annuler, et les retrouver dans le fichier puis après « Ouvrir… », réduire une photo de 1 600 × 1 200 à 320 × 240, décoder deux photos HEIC avec le vrai décodeur chargé depuis jsDelivr (une seule fois), lire le décor depuis deux archives Overture simulées (requêtes « Range »), le retirer, l'export quand Overture est en panne ; commencer par un album sans aucun tracé (routes chargées autour des photos, tracé proposé par leurs lieux, un seul « Annuler ») ; les menus de la barre, la recherche de commandes (Ctrl+K), la feuille des raccourcis, le nom dans la barre, l'anglais et le khmer (aucun texte resté en français, le passage d'une langue à l'autre sans perdre le tracé), les étapes cochées, masquer le panneau (P), garder avec Ctrl+S ; laisser un tracé, le reprendre à la visite suivante sans redemander ni ses routes ni ses altitudes, puis une fois les routes oubliées, l'ignorer, l'effacer ; le redessiner à une autre visite sans redemander ses altitudes ; l'attente quand Open-Meteo a donné ses 600 altitudes de la minute. |
+| `e2e_playwright.py` | Dans un navigateur : charger les routes (avec un serveur Overpass en panne, puis une zone que tous refusent, chargée en quatre quarts), tracer une spéciale entre deux lieux donnés par leurs coordonnées puis l'annuler, poser quatre points, annuler, insérer, supprimer, déplacer, télécharger et valider le fichier, pointer le profil d'altitude et voir l'endroit sur la carte, changer le lissage du relief, l'envoyer à une API GitHub simulée (avec un conflit sur le catalogue), le rouvrir avec les routes gardées puis sans ; recharger une zone déjà gardée ; garder deux circuits dans « Mes circuits », passer de l'un à l'autre, en retirer un ; importer cinq fichiers (une photo près du parcours, une loin gardée en rouge, une sans position, une image PNG, un doublon), annuler l'import, resserrer l'écart admis, déposer une photo sur la carte, retrouver les photos après « Reprendre » et « Ouvrir… », importer un album en `.zip`, changer le rôle d'une photo et l'annuler, chercher un objet dans la bibliothèque, en poser deux sur la carte, les tourner, les agrandir, les déplacer, les supprimer, annuler, et les retrouver dans le fichier puis après « Ouvrir… », réduire une photo de 1 600 × 1 200 à 320 × 240, décoder deux photos HEIC avec le vrai décodeur chargé depuis jsDelivr (une seule fois), lire le décor depuis deux archives Overture simulées (requêtes « Range »), le retirer, l'export quand Overture est en panne ; commencer par un album sans aucun tracé (routes chargées autour des photos, tracé proposé par leurs lieux, un seul « Annuler ») ; les menus de la barre, la recherche de commandes (Ctrl+K), la feuille des raccourcis, le nom dans la barre, l'anglais et le khmer (aucun texte resté en français, le passage d'une langue à l'autre sans perdre le tracé), les étapes cochées, masquer le panneau (P), garder avec Ctrl+S ; laisser un tracé, le reprendre à la visite suivante sans redemander ni ses routes ni ses altitudes, puis une fois les routes oubliées, l'ignorer, l'effacer ; le redessiner à une autre visite sans redemander ses altitudes ; l'attente quand Open-Meteo a donné ses 600 altitudes de la minute. |
 
 Dans `test/fixtures/` :
 

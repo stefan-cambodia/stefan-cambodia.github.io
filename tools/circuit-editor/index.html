@@ -170,6 +170,15 @@ h3.minor { margin: 0 0 4px; color: var(--ink-soft); font-size: .82em; font-weigh
 .otile.on { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
 .otile:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 .oname { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.objlib > li { position: relative; }
+.objlib > li.ohead { grid-column: 1 / -1; margin: 8px 0 0; color: var(--ink-soft); font-size: .8em; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+.objlib > li.ohead:first-child { margin-top: 0; }
+.ostar { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: #adb5bd; font-size: 15px; line-height: 22px; cursor: pointer; opacity: 0; }
+.objlib > li:hover .ostar, .ostar:focus-visible, .ostar.on { opacity: 1; }
+.ostar.on { color: #f08c00; }
+.ostar:hover { background: rgba(0, 0, 0, .06); color: #f08c00; }
 .othumb { display: inline-block; flex: 0 0 auto; background-repeat: no-repeat; font-weight: 700; color: #495057; text-align: center; }
 .omark .othumb { border-radius: 50%; background-color: rgba(255, 255, 255, .9); box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0, 0, 0, .45); line-height: 30px; }
 .omark.sel .othumb { box-shadow: 0 0 0 3px #e8590c, 0 1px 5px rgba(0, 0, 0, .5); }
@@ -564,6 +573,16 @@ html.lang-km body { line-height: 1.55; }
         </div>
         <label class="check"><input type="checkbox" id="allow-tracks" checked>
           <span>Autoriser les pistes <small>(chemins carrossables, <code>highway=track</code>)</small></span></label>
+        <details id="ab-box" class="help ab">
+          <summary>Spéciale entre deux lieux</summary>
+          <p class="note">Le départ et l'arrivée par leur nom (ou leurs coordonnées, « 10.57, 103.55 ») : l'éditeur charge les routes entre les deux, y pose les deux points et trace la spéciale par la route.</p>
+          <div class="field"><label for="ab-from">Départ</label>
+            <input id="ab-from" type="text" maxlength="120" autocomplete="off" placeholder="Otres Beach, Sihanoukville"></div>
+          <div class="field"><label for="ab-to">Arrivée</label>
+            <input id="ab-to" type="text" maxlength="120" autocomplete="off" placeholder="Victory Hill, Sihanoukville"></div>
+          <button type="button" id="ab-go" class="btn primary">Tracer la spéciale</button>
+          <p id="ab-status" class="note" role="status" aria-live="polite"></p>
+        </details>
 
         <dl id="trace-stats" class="stats">
           <div><dt>Longueur réelle</dt><dd id="st-real">—</dd></div>
@@ -719,6 +738,8 @@ html.lang-km body { line-height: 1.55; }
         </div>
         <p id="obj-mode-help" class="note"></p>
         <p id="obj-armed" class="note armed" role="status" aria-live="polite"></p>
+        <div id="obj-fav-box" hidden><h3 class="minor">Favoris</h3>
+          <ul id="obj-fav" class="objlib recent" aria-label="Objets favoris"></ul></div>
         <div id="obj-recent-box" hidden><h3 class="minor">Utilisés récemment</h3>
           <ul id="obj-recent" class="objlib recent" aria-label="Objets utilisés récemment"></ul></div>
         <ul id="obj-lib" class="objlib" aria-label="Bibliothèque des objets"></ul>
@@ -3694,7 +3715,7 @@ html.lang-km body { line-height: 1.55; }
     { name: 'Phnom Penh', lat: 11.5564, lon: 104.9282, zoom: 13 }
   ];
 
-  const STORE = { token: 'circuit-editor.github-token', view: 'circuit-editor.view', author: 'circuit-editor.author', draft: 'circuit-editor.draft', recent: 'circuit-editor.recent-objects' };
+  const STORE = { token: 'circuit-editor.github-token', view: 'circuit-editor.view', author: 'circuit-editor.author', draft: 'circuit-editor.draft', recent: 'circuit-editor.recent-objects', fav: 'circuit-editor.favorite-objects' };
 
   const ROAD_STYLE = {
     major: { color: '#e8590c', weight: 3.2, opacity: 0.85 },
@@ -4422,6 +4443,130 @@ html.lang-km body { line-height: 1.55; }
           : 'Recherche impossible : vérifiez le réseau, puis réessayez.');
       }
     }, wait);
+  }
+
+  /* ------------------------- 6 b. A stage between two named places */
+
+  // « Spéciale entre deux lieux »: both places found by name (Nominatim, one
+  // request a second) or typed as coordinates, the roads loaded in a corridor of
+  // boxes along the straight line between them (kept ones first), each place
+  // snapped to its nearest road, and the stage routed. When the road leaves the
+  // corridor (a hill, a bay in the way), a wider corridor is loaded once.
+  const AB_MAX_KM = 60;                                  // straight line between the two places
+  const AB_PASSES = [{ step: 2.2, half: 1.5 }, { step: 3.5, half: 3.2 }];   // km between box centres, half a box side
+  const AB_SNAP_M = [150, 500, 1500];                    // how far a place may be from a road
+
+  function abStatus(text, bad) {
+    const p = $('ab-status');
+    setText(p, text);
+    p.classList.toggle('bad', !!bad);
+  }
+  function parseLatLon(q) {
+    const m = /^\s*(-?\d{1,3}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/.exec(q);
+    if (!m) return null;
+    const lat = +m[1], lon = +m[2];
+    return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat: lat, lon: lon, name: q.trim() } : null;
+  }
+  // The first place Nominatim gives for `q`, or null; throws an Error ready to show.
+  async function geocodeOne(q) {
+    const ll = parseLatLon(q);
+    if (ll) return ll;
+    const wait = Math.max(0, NOMINATIM_MIN_GAP_MS - (Date.now() - search.last));
+    if (wait) await new Promise((done) => setTimeout(done, wait));
+    search.last = Date.now();
+    let r;
+    try {
+      r = await fetchText(NOMINATIM_URL + '?format=jsonv2&limit=1&accept-language=' + LANG + '&q=' + encodeURIComponent(q),
+        { headers: { Accept: 'application/json' } }, 15000);
+    } catch (err) {
+      throw new Error(err.kind === 'timeout' ? 'La recherche n\'a pas répondu à temps. Réessayez.' : 'Recherche impossible : vérifiez le réseau, puis réessayez.');
+    }
+    if (r.status === 429 || r.status === 403) throw new Error('Le service de recherche demande de ralentir. Réessayez dans un instant.');
+    if (!r.ok) throw new Error('Le service de recherche a répondu ' + r.status + '. Réessayez plus tard.');
+    let items = null;
+    try { items = JSON.parse(r.text); } catch (e) { items = null; }
+    if (!Array.isArray(items) || !items.length) return null;
+    return { lat: +items[0].lat, lon: +items[0].lon, name: String(items[0].display_name || q) };
+  }
+  // Boxes along the straight line from a to b: centres `step` km apart, `half` km either side.
+  function corridorBoxes(a, b, step, half) {
+    const d = C.distance(a.lat, a.lon, b.lat, b.lon) / 1000, n = Math.max(1, Math.ceil(d / step)), out = [];
+    for (let i = 0; i <= n; i++) {
+      const lat = a.lat + (b.lat - a.lat) * i / n, lon = a.lon + (b.lon - a.lon) * i / n, m = C.metersPerDegree(lat);
+      const dl = half * 1000 / m.lat, dn = half * 1000 / m.lon;
+      out.push([lat - dl, lon - dn, lat + dl, lon + dn]);
+    }
+    return out;
+  }
+  // Loads the boxes not loaded yet in this visit (from this computer when kept). Returns false if one failed.
+  async function loadCorridor(boxes) {
+    let ok = true;
+    await withRoads(async () => {
+      for (let i = 0; i < boxes.length; i++) {
+        const box = boxes[i];
+        if (roads.areas.some((a) => C.boxCovers(a, box))) continue;
+        const kept = await keptCovering(box, ROADS_FRESH_DAYS);
+        if (kept) { addRoads(kept.box, kept.data); continue; }
+        abStatus('Chargement des routes entre les deux lieux : ' + (i + 1) + '/' + boxes.length + '…');
+        try { await loadBoxSplit(box, 'Routes ' + (i + 1) + '/' + boxes.length); } catch (err) { ok = false; throw err; }
+      }
+    });
+    return ok;
+  }
+  function snapPlace(p) {
+    for (const reach of AB_SNAP_M) {
+      const s = C.snap(graph, p.lat, p.lon, reach, allowedClasses());
+      if (s) return s;
+    }
+    return null;
+  }
+
+  async function onAbGo() {
+    if (roads.busy) return;
+    const qa = $('ab-from').value.trim(), qb = $('ab-to').value.trim();
+    if (!qa || !qb) { abStatus('Écrivez un départ et une arrivée.', true); return; }
+    $('ab-go').disabled = true;
+    try {
+      abStatus('Recherche des deux lieux…');
+      let a, b;
+      try { a = await geocodeOne(qa); b = a && await geocodeOne(qb); } catch (err) { abStatus(err.message, true); return; }
+      if (!a) { abStatus('Aucun lieu trouvé pour « ' + qa + ' ».', true); return; }
+      if (!b) { abStatus('Aucun lieu trouvé pour « ' + qb + ' ».', true); return; }
+      const d = C.distance(a.lat, a.lon, b.lat, b.lon);
+      if (d > AB_MAX_KM * 1000) { abStatus('Les deux lieux sont à ' + NUM(Math.round(d / 1000)) + ' km à vol d\'oiseau : tracez une spéciale de moins de ' + AB_MAX_KM + ' km, ou posez les points à la main.', true); return; }
+      if (d < 200) { abStatus('Les deux lieux sont à moins de 200 m l\'un de l\'autre.', true); return; }
+      map.fitBounds([[a.lat, a.lon], [b.lat, b.lon]], { padding: [60, 60], animate: false });
+      let placed = false, routed = false;
+      for (let pass = 0; pass < AB_PASSES.length && !routed; pass++) {
+        if (!(await loadCorridor(corridorBoxes(a, b, AB_PASSES[pass].step, AB_PASSES[pass].half)))) {
+          abStatus('Les routes entre les deux lieux n\'ont pas pu être chargées : réessayez dans un moment.', true);
+          return;
+        }
+        const sa = snapPlace(a), sb = snapPlace(b);
+        if (!sa || !sb) continue;
+        if (!placed) { pushUndo(); placed = true; }
+        state.kind = 'stage';
+        syncKindButtons();
+        state.waypoints = [sa, sb].map((s) => ({ lat: s.lat, lon: s.lon, edge: s.edge, t: s.t }));
+        refresh();
+        routed = !!(current.route && current.route.ok);
+      }
+      if (!placed) { abStatus('Pas de route à moins de ' + NUM(AB_SNAP_M[AB_SNAP_M.length - 1] / 1000) + ' km de l\'un des deux lieux.', true); return; }
+      if (!routed) { abStatus('Pas de chemin par la route entre les deux lieux dans la zone chargée : chargez les routes autour (« Charger les routes de la zone »), le tracé se fera.', true); return; }
+      const na = parseLatLon(qa) ? '' : qa.split(',')[0].trim(), nb = parseLatLon(qb) ? '' : qb.split(',')[0].trim();
+      if (!$('f-name').value.trim() && na && nb) {
+        $('f-name').value = na + ' → ' + nb;
+        $('f-name').dispatchEvent(new Event('input', { bubbles: true }));
+        $('f-name').dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      const line = current.route.line;
+      if (line && line.lat.length > 1) {
+        map.fitBounds([[Math.min.apply(null, line.lat), Math.min.apply(null, line.lon)], [Math.max.apply(null, line.lat), Math.max.apply(null, line.lon)]], { padding: [60, 60], animate: false });
+      }
+      abStatus('Spéciale tracée : ' + fmtDist(current.route.length) + ' de route de « ' + (na || qa) + ' » à « ' + (nb || qb) + ' ». « Annuler » revient au tracé d\'avant.');
+    } finally {
+      $('ab-go').disabled = false;
+    }
   }
 
   /* ------------------------------- 7. Drawing: waypoints, tools, undo */
@@ -6417,12 +6562,16 @@ html.lang-km body { line-height: 1.55; }
     const list = $('obj-lib');
     list.textContent = '';
     if (!LIB) { $('obj-missing').hidden = false; return; }
-    const q = fold($('obj-search').value.trim()), g = $('obj-group').value;
-    let n = 0;
-    libOrder.forEach((e) => {
-      if (g && e.g !== g) return;
-      if (q && !(fold(e.n).includes(q) || fold(tr(e.n)).includes(q) || e.id.includes(q) || fold(LIB.groups[e.g] || '').includes(q) ||
-        fold(tr(LIB.groups[e.g] || '')).includes(q))) return;
+    const words = libQuery($('obj-search').value), g = $('obj-group').value, favs = favoriteKinds();
+    let n = 0, last = null;
+    const shown = libOrder.filter((e) => (!g || e.g === g) && libMatches(e, words));
+    const heads = !g && new Set(shown.map((e) => e.g)).size > 1;
+    shown.forEach((e) => {
+      if (heads && e.g !== last) {
+        const count = shown.filter((x) => x.g === e.g).length;
+        list.appendChild(make('li', 'ohead', typo((LIB.groups[e.g] || e.g) + ' (' + count + ')')));
+        last = e.g;
+      }
       const li = make('li'), b = make('button', 'otile' + (objUi.armed === e.id ? ' on' : ''));
       b.type = 'button';
       b.dataset.kind = e.id;
@@ -6432,11 +6581,107 @@ html.lang-km body { line-height: 1.55; }
       b.appendChild(make('span', 'oname', e.n));
       b.addEventListener('click', () => arm(objUi.armed === e.id ? null : e.id));
       li.appendChild(b);
+      li.appendChild(starButton(e.id, favs.includes(e.id)));
       list.appendChild(li);
       n++;
     });
     if (!n) list.appendChild(make('li', 'note', 'Aucun objet ne correspond.'));
     renderRecent();
+    renderFavorites();
+  }
+
+  // Search: every word typed must match the object's name (French and the page's
+  // language), its identifier or its family; a word of LIB_WORDS also matches its
+  // equivalents (« temple » finds the pagodas and the stupas).
+  const LIB_WORDS = [
+    ['temple', 'pagode', 'wat', 'vihear', 'vihara', 'stoupa', 'stupa', 'prasat', 'kot', 'kuti', 'bouddha', 'buddha', 'faith', 'culte', 'ប្រាសាទ', 'វត្ត'],
+    ['maison', 'house', 'villa', 'compartiment', 'shophouse', 'cabane', 'hut', 'paillote', 'gable', 'pignon', 'borey', 'ផ្ទះ'],
+    ['voiture', 'car', 'berline', 'sedan', 'pick', 'minivan', 'tuk', 'remork', 'cyclo', 'ឡាន'],
+    ['camion', 'truck', 'lorry', 'benne', 'ferry', 'bac', 'tracteur', 'tractor', 'motoculteur', 'ឡានដឹក'],
+    ['bateau', 'boat', 'barque', 'pirogue', 'canoe', 'kayak', 'ferry', 'bac', 'sampan', 'ទូក'],
+    ['arbre', 'tree', 'palmier', 'cocotier', 'manguier', 'mango', 'banian', 'bodhi', 'kapok', 'kapokier', 'bananier', 'figuier', 'flora', 'jungle', 'ដើមឈើ'],
+    ['animal', 'animaux', 'fauna', 'elephant', 'singe', 'monkey', 'buffle', 'buffalo', 'zebu', 'vache', 'cow', 'chien', 'dog', 'cochon', 'pig', 'poule', 'chicken', 'canard', 'duck', 'paon', 'aigrette', 'សត្វ'],
+    ['marche', 'market', 'etal', 'stall', 'vendeur', 'vendeuse', 'vendor', 'seller', 'boutique', 'shop', 'ផ្សារ'],
+    ['manger', 'food', 'cuisine', 'soupe', 'brochettes', 'grill', 'restaurant', 'cafe', 'coffee', 'num', 'fruits', 'កាហ្វេ'],
+    ['moine', 'monk', 'bonze', 'robe', 'alms', 'quete', 'ព្រះសង្ឃ'],
+    ['eau', 'water', 'riviere', 'river', 'etang', 'pond', 'ponton', 'jetty', 'quai', 'plage', 'beach', 'kep', 'waterside', 'ទឹក'],
+    ['route', 'road', 'panneau', 'sign', 'feu', 'poteau', 'pole', 'borne', 'chantier', 'roadworks', 'infra', 'ផ្លូវ'],
+    ['fete', 'party', 'mariage', 'wedding', 'festive', 'rites', 'ceremonie', 'funerailles', 'funeral', 'pchum', 'kathin', 'nouvel', 'ពិធី'],
+    ['ferme', 'farm', 'riz', 'rice', 'rizière', 'paddy', 'poivre', 'pepper', 'champ', 'field', 'ស្រែ', 'កសិដ្ឋាន'],
+    ['artisan', 'crafts', 'potiere', 'potter', 'forge', 'tisserande', 'weaver', 'vanniere', 'sculpteur', 'carver', 'សិប្បករ'],
+    ['ecole', 'school', 'ecoliers', 'police', 'poste', 'post', 'sante', 'health', 'commune', 'services', 'សាលា']
+  ].map((g) => g.map(fold));
+  function libQuery(v) {
+    return fold(String(v).trim()).split(/[\s,;]+/).filter((w) => w.length > 0).map((w) => {
+      const alts = new Set();
+      LIB_WORDS.forEach((g) => { if (g.some((x) => x === w || (w.length >= 4 && x.startsWith(w)))) g.forEach((x) => { if (x !== w) alts.add(x); }); });
+      return { w: w, alts: Array.from(alts) };
+    });
+  }
+  const libHay = new Map();
+  function libMatches(e, words) {
+    if (!words.length) return true;
+    let hay = libHay.get(e.id);
+    if (hay === undefined) {
+      const grp = LIB.groups[e.g] || '';
+      const text = [fold(e.n), fold(tr(e.n)), e.id.replace(/_/g, ' '), fold(grp), fold(tr(grp)), e.g.replace(/_/g, ' ')].join(' | ');
+      hay = { text: text, tokens: text.split(/[^a-z0-9]+/).filter((t) => t) };
+      libHay.set(e.id, hay);
+    }
+    // The word typed matches the start of a word; its equivalents match whole
+    // words, plurals too (« wat » is not « water »). Khmer, written without spaces
+    // between words, matches anywhere.
+    const latin = (x) => /^[a-z0-9]/.test(x);
+    return words.every((q) => (latin(q.w) ? hay.tokens.some((t) => t.startsWith(q.w)) : hay.text.includes(q.w)) ||
+      q.alts.some((x) => (latin(x) ? hay.tokens.some((t) => t === x || t === x + 's' || t === x + 'es') : hay.text.includes(x))));
+  }
+
+  // Favourites: a star on each tile, kept on this computer, shown above the library.
+  function favoriteKinds() {
+    let r = [];
+    try { r = JSON.parse(loadPref(STORE.fav) || '[]'); } catch (e) { r = []; }
+    return Array.isArray(r) ? r.filter((k) => typeof k === 'string' && libById.has(k)) : [];
+  }
+  function toggleFavorite(kind) {
+    const r = favoriteKinds(), i = r.indexOf(kind);
+    if (i >= 0) r.splice(i, 1); else r.push(kind);
+    savePref(STORE.fav, JSON.stringify(r));
+    document.querySelectorAll('.ostar[data-kind="' + kind + '"]').forEach((b) => syncStar(b, i < 0));
+    renderFavorites();
+  }
+  function syncStar(b, on) {
+    b.classList.toggle('on', on);
+    b.textContent = on ? '★' : '☆';
+    const label = typo(on ? 'Retirer des favoris' : 'Ajouter aux favoris');
+    b.title = label;
+    b.setAttribute('aria-label', label);
+    b.setAttribute('aria-pressed', String(on));
+  }
+  function starButton(kind, on) {
+    const b = make('button', 'ostar');
+    b.type = 'button';
+    b.dataset.kind = kind;
+    syncStar(b, on);
+    b.addEventListener('click', (ev) => { ev.stopPropagation(); toggleFavorite(kind); });
+    return b;
+  }
+  function renderFavorites() {
+    const list = $('obj-fav'), kinds = LIB ? favoriteKinds() : [];
+    list.textContent = '';
+    $('obj-fav-box').hidden = !kinds.length;
+    kinds.forEach((k) => {
+      const e = libById.get(k), li = make('li'), b = make('button', 'otile rtile' + (objUi.armed === k ? ' on' : ''));
+      b.type = 'button';
+      b.dataset.kind = k;
+      b.title = typo(e.n + ' : ' + sizeText(e));
+      b.setAttribute('aria-label', typo(e.n));
+      b.setAttribute('aria-pressed', String(objUi.armed === k));
+      b.appendChild(thumb(k, 52));
+      b.addEventListener('click', () => arm(objUi.armed === k ? null : k));
+      li.appendChild(b);
+      li.appendChild(starButton(k, true));
+      list.appendChild(li);
+    });
   }
   // The last kinds picked, first: the ones a circuit uses again and again.
   const RECENT_MAX = 10;
@@ -6477,7 +6722,7 @@ html.lang-km body { line-height: 1.55; }
     if (!objUi.armed) { objUi.manual = false; layers.objGhost.clearLayers(); }
     $('map').classList.toggle('placing', !!objUi.armed);
     if (objUi.armed) noteRecent(objUi.armed);
-    document.querySelectorAll('#obj-lib .otile, #obj-recent .otile').forEach((b) => {
+    document.querySelectorAll('#obj-lib .otile, #obj-recent .otile, #obj-fav .otile').forEach((b) => {
       const on = b.dataset.kind === objUi.armed;
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', String(on));
@@ -6877,6 +7122,7 @@ html.lang-km body { line-height: 1.55; }
     { menu: 'edit', sep: true },
     { menu: 'edit', label: 'Parcours en boucle', run: press('kind-loop'), on: () => $('kind-loop').classList.contains('on'), words: 'tours circuit fermé' },
     { menu: 'edit', label: 'Spéciale (de A à B)', run: press('kind-stage'), on: () => $('kind-stage').classList.contains('on'), words: 'rallye ouvert' },
+    { menu: 'edit', label: 'Spéciale entre deux lieux…', run: () => { showTab('trace'); $('ab-box').open = true; $('ab-from').focus(); }, words: 'départ arrivée lieux de à nom' },
     { menu: 'edit', label: 'Inverser le sens du parcours', run: press('reverse'), ok: free('reverse'), words: 'retourner' },
     { menu: 'edit', sep: true },
     { menu: 'edit', label: 'Tout effacer', run: press('clear'), ok: free('clear'), words: 'supprimer vider' },
@@ -7234,6 +7480,8 @@ html.lang-km body { line-height: 1.55; }
     $('clear').addEventListener('click', clearAll);
     $('load-roads').addEventListener('click', onLoadRoads);
     $('roads-forget').addEventListener('click', forgetKept);
+    $('ab-go').addEventListener('click', onAbGo);
+    ['ab-from', 'ab-to'].forEach((id) => $(id).addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); onAbGo(); } }));
     renderKept();
     document.addEventListener('keydown', (ev) => {
       if (ev.key === 'Escape') {
