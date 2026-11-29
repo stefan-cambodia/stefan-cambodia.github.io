@@ -26,6 +26,7 @@ téléphone.
 | 12 b | **Sur le téléphone** : APK de `main` de 3D Buggy (objets, krama) ; Otres Beach → Victory Hill (3,9 km de jeu, 2 288 bâtiments du lieu réel) construit en 1,2 s et couru par le pilote automatique en 150,4 s, 57,2 images par seconde en moyenne (45 au plus bas), depuis l'état thermique 0 mais avec l'écran recopié sur l'ordinateur | Galaxy A56, 29 nov. |
 | 16 | **Routes chargées par quarts** quand tous les serveurs Overpass refusent une zone, le serveur qui répond retenu d'une visite à l'autre | `main` du site (PR #5), 29 nov. |
 | 17 | **Spéciale entre deux lieux** : départ et arrivée par leur nom ou leurs coordonnées, routes chargées le long de la ligne qui les relie, points posés, spéciale tracée | branche `editor/next`, 29 nov. |
+| 18 | **Bibliothèque plus facile** : recherche par plusieurs mots et par mots de tous les jours (fr, en, km), intertitres par famille, favoris ; vignettes refaites (le nouveau krama) | idem, 29 nov. |
 
 ## À faire, dans l'ordre
 

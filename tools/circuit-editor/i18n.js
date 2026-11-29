@@ -4,6 +4,10 @@
 // A text missing here stays in French. The object library's names are here too.
 window.CIRCUIT_I18N = {
   en: {
+    "Favoris": "Favourites",
+    "Objets favoris": "Favourite objects",
+    "Ajouter aux favoris": "Add to favourites",
+    "Retirer des favoris": "Remove from favourites",
     "Otres Beach, Sihanoukville": "Otres Beach, Sihanoukville",
     "Victory Hill, Sihanoukville": "Victory Hill, Sihanoukville",
     "Spéciale entre deux lieux": "Stage between two places",
@@ -1241,6 +1245,10 @@ window.CIRCUIT_I18N = {
     "✓ Prêt : {1}": "✓ Ready: {1}"
   },
   km: {
+    "Favoris": "ចំណូលចិត្ត",
+    "Objets favoris": "វត្ថុចំណូលចិត្ត",
+    "Ajouter aux favoris": "បន្ថែមទៅចំណូលចិត្ត",
+    "Retirer des favoris": "ដកចេញពីចំណូលចិត្ត",
     "Otres Beach, Sihanoukville": "Otres Beach, Sihanoukville",
     "Victory Hill, Sihanoukville": "Victory Hill, Sihanoukville",
     "Spéciale entre deux lieux": "វគ្គពិសេសរវាងទីកន្លែងពីរ",

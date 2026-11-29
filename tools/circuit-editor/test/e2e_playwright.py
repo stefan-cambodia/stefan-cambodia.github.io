@@ -1348,6 +1348,43 @@ def ab_run(context, net, errors, base, shots):
     page.close()
 
 
+def libsearch_run(context, net, errors, base, shots):
+    """The library: words, everyday words, family headings, favourites."""
+    print("Object library: search, families, favourites")
+    page = new_page(context, errors, base, 1280, 800)
+    page.evaluate("localStorage.removeItem('circuit-editor.favorite-objects')")
+    page.click("#tabbtn-objects")
+    def kinds(q):
+        page.fill("#obj-search", q)
+        return page.evaluate("Array.from(document.querySelectorAll('#obj-lib .otile')).map(b => b.dataset.kind)")
+    heads = page.evaluate("document.querySelectorAll('#obj-lib li.ohead').length")
+    groups = page.evaluate("new Set(Array.from(document.querySelectorAll('#obj-lib .otile')).map(b => window.circuitEditor && b.dataset.kind)).size")
+    check(heads >= 20, "all the library: one heading per family (%d headings, %d objects)" % (heads, groups))
+    stilts = kinds("maison pilotis")
+    names = page.evaluate("Array.from(document.querySelectorAll('#obj-lib .otile .oname')).map(n => n.textContent)")
+    check(len(stilts) >= 3 and "house_ground_a" not in stilts and all("pilotis" in n.lower() for n in names),
+          "two words: both must match (%s)" % names)
+    temples = kinds("temple")
+    check(any(k.startswith("wat_") for k in temples) and any("stupa" in k for k in temples), "« temple » finds the pagodas and the stupas (%d)" % len(temples))
+    boats = kinds("boat")
+    check(len(boats) >= 4 and "mekong_ferry" in boats, "an English word finds the French names through the identifiers (%d boats)" % len(boats))
+    car = kinds("car")
+    check("sedan_car_a" in car and not any(k in ("potter_kampong_chhnang", "blacksmith_forge") for k in car),
+          "a short word widens only through a whole word (« car » finds the cars, not the craftspeople)")
+    page.fill("#obj-search", "")
+    page.locator("#obj-lib li", has=page.locator(".otile[data-kind='spirit_house']")).hover()
+    page.click("#obj-lib .ostar[data-kind='spirit_house']")
+    check(page.locator("#obj-fav-box").is_visible() and page.evaluate("document.querySelectorAll('#obj-fav .otile').length") == 1
+          and page.evaluate("JSON.parse(localStorage.getItem('circuit-editor.favorite-objects'))") == ["spirit_house"],
+          "a star puts the object in « Favoris », kept on this computer")
+    page.click("#obj-fav .otile")
+    check(page.locator("#obj-lib .otile[data-kind='spirit_house']").get_attribute("aria-pressed") == "true", "a favourite picks the object to place")
+    page.keyboard.press("Escape")
+    page.click("#obj-fav .ostar")
+    check(page.locator("#obj-fav-box").is_hidden(), "its star again takes it out of the favourites")
+    page.close()
+
+
 def outage_run(context, net, errors, base, shots):
     print("Services down")
     net.overpass_down = {"overpass-api.de", "maps.mail.ru", "overpass.openstreetmap.fr"}
@@ -1550,6 +1587,7 @@ def main():
             photos_first_run(context, net, errors, base, args.screenshots)
             relief_wait_run(context, net, errors, base, args.screenshots)
             ab_run(context, net, errors, base, args.screenshots)
+            libsearch_run(context, net, errors, base, args.screenshots)
             outage_run(context, net, errors, base, args.screenshots)
             lang_run(context, net, errors, base, args.screenshots)
         finally:

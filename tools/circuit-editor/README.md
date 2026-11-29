@@ -393,10 +393,21 @@ L'onglet **Objets** tient la **bibliothèque de tous les objets de décor de 3D 
 herbes et rochers, maisons khmères et compartiments de Kampot, étals, gens, motos et
 tuk-tuks, animaux, panneaux, rizières, bateaux, obstacles, services publics (commissariat, école, centre de santé, poste), commerces (station-service, banque, supérette, pharmacie, café, maison d'hôtes, réparateur de motos), route et réseaux (poteaux électriques, antenne relais, feux, panneaux stop et de limitation), lieux de culte (vihear, grand portail et kot d'une pagode, sala, stoupas familiaux, Bouddha et autel de Neak Ta de bord de route, temple chinois, mosquée cham, banian sacré), fêtes et vie de la rue (tente de mariage, tour de sono, marché de nuit, chariots de jus de canne et de grillades, bar karaoké, terrain de volley, montagne de sable du Nouvel An), village, rivière et côte (four à briques, rizerie, carrelet, maison flottante, marché aux crabes, paillotes à hamacs de Kep, cuisine de sucre de palme), la rue et ses véhicules (portique « Bienvenue », monument de rond-point, villa et maisons de borey, bijouterie-changeur, coin des motodops, cyclo, pick-up surchargé, camion-benne de latérite), grands bâtiments de ville (hôtel, immeubles de chambres, compartiment moderne haut, marché couvert, bâtiment administratif), scènes de la vie (famille à moto, quête des moines, écoliers à vélo, joueurs d'ouk, tisserande de krama, danse apsara, contrôle de police, maçons, sieste en tuk-tuk, garçon sur buffle…), marchés et cuisine de rue (kuy teav, num banh chok, insectes frits, fruits, café glacé, brochettes, num pang…), fermes et campagne (poivre de Kampot, durians, manguiers, lotus, bambous, kapokiers, termitières, zébus, battage du riz…), artisans (potière de Kampong Chhnang, tailleur de pierre, forge, vannière, nattes, sculpteur sur bois, four à charbon, num banh chok, tisserande de soie), cérémonies et jeux (pirogue de course, funérailles, bénédiction de maison, ring de Kun Khmer, combat de coqs, jeux du Nouvel An, Pchum Ben, cortège de mariage, Kathin), chargements et transports (train de bambou, bac sur le Mékong, camion d'ouvrières, motos aux cochons, aux volailles et aux tuyaux, camion en panne, chantier de route, livreur de glace), au bord de l'eau (paillotes de pique-nique, transats de Kep, kayaks, pêcheurs à la ligne, baignade au ponton, aérobic du soir, bateau du coucher de soleil, amoureux au banc, barque à crevettes grillées), monuments d'Angkor, de
 Kampot et de Bokor, monuments des paysages…). Le champ « Chercher » trouve un objet par son
-nom, sans tenir compte des accents ni des majuscules ; « Famille » ne montre qu'un groupe.
-La liste complète commence par le Cambodge (maisons khmères, la rue, les commerces, les
+nom (en français et dans la langue de la page), son identifiant (des mots anglais :
+`boat`, `stupa`) ou sa famille, sans tenir compte des accents ni des majuscules. Chaque mot
+tapé doit se retrouver (« maison pilotis ») au début d'un mot ; quelques mots de tous les
+jours valent aussi leurs équivalents, en français, en anglais et en khmer : « temple »
+trouve les pagodes, les vihears et les stoupas, « voiture » les berlines, les tuk-tuks et
+les cyclos, « arbre », « bateau », « animal », « marché », « moine », « fête »,
+« artisan »… (`LIB_WORDS`, entiers seulement : « wat » ne trouve pas « water »). « Famille »
+ne montre qu'un groupe ; la liste complète, elle, a un intertitre par famille avec son
+nombre d'objets. Elle commence par le Cambodge (maisons khmères, la rue, les commerces, les
 services, les lieux de culte, les fêtes, la vie du village, puis la campagne, Angkor et
 Kampot) ; les objets des autres paysages du jeu (pins, cactus…) viennent après.
+
+Une **étoile** au coin d'une vignette met l'objet dans les **Favoris**, au-dessus de la
+liste, gardés sur cet ordinateur (clé `circuit-editor.favorite-objects`) ; l'étoile
+encore l'en retire.
 
 - **Poser** : un clic sur un objet de la bibliothèque, puis un clic sur la carte, autant de
   fois qu'il faut ; <kbd>Échap</kbd> arrête. Tant qu'un objet est choisi, son emprise suit
