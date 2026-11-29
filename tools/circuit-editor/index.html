@@ -564,6 +564,16 @@ html.lang-km body { line-height: 1.55; }
         </div>
         <label class="check"><input type="checkbox" id="allow-tracks" checked>
           <span>Autoriser les pistes <small>(chemins carrossables, <code>highway=track</code>)</small></span></label>
+        <details id="ab-box" class="help ab">
+          <summary>Spéciale entre deux lieux</summary>
+          <p class="note">Le départ et l'arrivée par leur nom (ou leurs coordonnées, « 10.57, 103.55 ») : l'éditeur charge les routes entre les deux, y pose les deux points et trace la spéciale par la route.</p>
+          <div class="field"><label for="ab-from">Départ</label>
+            <input id="ab-from" type="text" maxlength="120" autocomplete="off" placeholder="Otres Beach, Sihanoukville"></div>
+          <div class="field"><label for="ab-to">Arrivée</label>
+            <input id="ab-to" type="text" maxlength="120" autocomplete="off" placeholder="Victory Hill, Sihanoukville"></div>
+          <button type="button" id="ab-go" class="btn primary">Tracer la spéciale</button>
+          <p id="ab-status" class="note" role="status" aria-live="polite"></p>
+        </details>
 
         <dl id="trace-stats" class="stats">
           <div><dt>Longueur réelle</dt><dd id="st-real">—</dd></div>
@@ -4424,6 +4434,130 @@ html.lang-km body { line-height: 1.55; }
     }, wait);
   }
 
+  /* ------------------------- 6 b. A stage between two named places */
+
+  // « Spéciale entre deux lieux »: both places found by name (Nominatim, one
+  // request a second) or typed as coordinates, the roads loaded in a corridor of
+  // boxes along the straight line between them (kept ones first), each place
+  // snapped to its nearest road, and the stage routed. When the road leaves the
+  // corridor (a hill, a bay in the way), a wider corridor is loaded once.
+  const AB_MAX_KM = 60;                                  // straight line between the two places
+  const AB_PASSES = [{ step: 2.2, half: 1.5 }, { step: 3.5, half: 3.2 }];   // km between box centres, half a box side
+  const AB_SNAP_M = [150, 500, 1500];                    // how far a place may be from a road
+
+  function abStatus(text, bad) {
+    const p = $('ab-status');
+    setText(p, text);
+    p.classList.toggle('bad', !!bad);
+  }
+  function parseLatLon(q) {
+    const m = /^\s*(-?\d{1,3}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/.exec(q);
+    if (!m) return null;
+    const lat = +m[1], lon = +m[2];
+    return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat: lat, lon: lon, name: q.trim() } : null;
+  }
+  // The first place Nominatim gives for `q`, or null; throws an Error ready to show.
+  async function geocodeOne(q) {
+    const ll = parseLatLon(q);
+    if (ll) return ll;
+    const wait = Math.max(0, NOMINATIM_MIN_GAP_MS - (Date.now() - search.last));
+    if (wait) await new Promise((done) => setTimeout(done, wait));
+    search.last = Date.now();
+    let r;
+    try {
+      r = await fetchText(NOMINATIM_URL + '?format=jsonv2&limit=1&accept-language=' + LANG + '&q=' + encodeURIComponent(q),
+        { headers: { Accept: 'application/json' } }, 15000);
+    } catch (err) {
+      throw new Error(err.kind === 'timeout' ? 'La recherche n\'a pas répondu à temps. Réessayez.' : 'Recherche impossible : vérifiez le réseau, puis réessayez.');
+    }
+    if (r.status === 429 || r.status === 403) throw new Error('Le service de recherche demande de ralentir. Réessayez dans un instant.');
+    if (!r.ok) throw new Error('Le service de recherche a répondu ' + r.status + '. Réessayez plus tard.');
+    let items = null;
+    try { items = JSON.parse(r.text); } catch (e) { items = null; }
+    if (!Array.isArray(items) || !items.length) return null;
+    return { lat: +items[0].lat, lon: +items[0].lon, name: String(items[0].display_name || q) };
+  }
+  // Boxes along the straight line from a to b: centres `step` km apart, `half` km either side.
+  function corridorBoxes(a, b, step, half) {
+    const d = C.distance(a.lat, a.lon, b.lat, b.lon) / 1000, n = Math.max(1, Math.ceil(d / step)), out = [];
+    for (let i = 0; i <= n; i++) {
+      const lat = a.lat + (b.lat - a.lat) * i / n, lon = a.lon + (b.lon - a.lon) * i / n, m = C.metersPerDegree(lat);
+      const dl = half * 1000 / m.lat, dn = half * 1000 / m.lon;
+      out.push([lat - dl, lon - dn, lat + dl, lon + dn]);
+    }
+    return out;
+  }
+  // Loads the boxes not loaded yet in this visit (from this computer when kept). Returns false if one failed.
+  async function loadCorridor(boxes) {
+    let ok = true;
+    await withRoads(async () => {
+      for (let i = 0; i < boxes.length; i++) {
+        const box = boxes[i];
+        if (roads.areas.some((a) => C.boxCovers(a, box))) continue;
+        const kept = await keptCovering(box, ROADS_FRESH_DAYS);
+        if (kept) { addRoads(kept.box, kept.data); continue; }
+        abStatus('Chargement des routes entre les deux lieux : ' + (i + 1) + '/' + boxes.length + '…');
+        try { await loadBoxSplit(box, 'Routes ' + (i + 1) + '/' + boxes.length); } catch (err) { ok = false; throw err; }
+      }
+    });
+    return ok;
+  }
+  function snapPlace(p) {
+    for (const reach of AB_SNAP_M) {
+      const s = C.snap(graph, p.lat, p.lon, reach, allowedClasses());
+      if (s) return s;
+    }
+    return null;
+  }
+
+  async function onAbGo() {
+    if (roads.busy) return;
+    const qa = $('ab-from').value.trim(), qb = $('ab-to').value.trim();
+    if (!qa || !qb) { abStatus('Écrivez un départ et une arrivée.', true); return; }
+    $('ab-go').disabled = true;
+    try {
+      abStatus('Recherche des deux lieux…');
+      let a, b;
+      try { a = await geocodeOne(qa); b = a && await geocodeOne(qb); } catch (err) { abStatus(err.message, true); return; }
+      if (!a) { abStatus('Aucun lieu trouvé pour « ' + qa + ' ».', true); return; }
+      if (!b) { abStatus('Aucun lieu trouvé pour « ' + qb + ' ».', true); return; }
+      const d = C.distance(a.lat, a.lon, b.lat, b.lon);
+      if (d > AB_MAX_KM * 1000) { abStatus('Les deux lieux sont à ' + NUM(Math.round(d / 1000)) + ' km à vol d\'oiseau : tracez une spéciale de moins de ' + AB_MAX_KM + ' km, ou posez les points à la main.', true); return; }
+      if (d < 200) { abStatus('Les deux lieux sont à moins de 200 m l\'un de l\'autre.', true); return; }
+      map.fitBounds([[a.lat, a.lon], [b.lat, b.lon]], { padding: [60, 60], animate: false });
+      let placed = false, routed = false;
+      for (let pass = 0; pass < AB_PASSES.length && !routed; pass++) {
+        if (!(await loadCorridor(corridorBoxes(a, b, AB_PASSES[pass].step, AB_PASSES[pass].half)))) {
+          abStatus('Les routes entre les deux lieux n\'ont pas pu être chargées : réessayez dans un moment.', true);
+          return;
+        }
+        const sa = snapPlace(a), sb = snapPlace(b);
+        if (!sa || !sb) continue;
+        if (!placed) { pushUndo(); placed = true; }
+        state.kind = 'stage';
+        syncKindButtons();
+        state.waypoints = [sa, sb].map((s) => ({ lat: s.lat, lon: s.lon, edge: s.edge, t: s.t }));
+        refresh();
+        routed = !!(current.route && current.route.ok);
+      }
+      if (!placed) { abStatus('Pas de route à moins de ' + NUM(AB_SNAP_M[AB_SNAP_M.length - 1] / 1000) + ' km de l\'un des deux lieux.', true); return; }
+      if (!routed) { abStatus('Pas de chemin par la route entre les deux lieux dans la zone chargée : chargez les routes autour (« Charger les routes de la zone »), le tracé se fera.', true); return; }
+      const na = parseLatLon(qa) ? '' : qa.split(',')[0].trim(), nb = parseLatLon(qb) ? '' : qb.split(',')[0].trim();
+      if (!$('f-name').value.trim() && na && nb) {
+        $('f-name').value = na + ' → ' + nb;
+        $('f-name').dispatchEvent(new Event('input', { bubbles: true }));
+        $('f-name').dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      const line = current.route.line;
+      if (line && line.lat.length > 1) {
+        map.fitBounds([[Math.min.apply(null, line.lat), Math.min.apply(null, line.lon)], [Math.max.apply(null, line.lat), Math.max.apply(null, line.lon)]], { padding: [60, 60], animate: false });
+      }
+      abStatus('Spéciale tracée : ' + fmtDist(current.route.length) + ' de route de « ' + (na || qa) + ' » à « ' + (nb || qb) + ' ». « Annuler » revient au tracé d\'avant.');
+    } finally {
+      $('ab-go').disabled = false;
+    }
+  }
+
   /* ------------------------------- 7. Drawing: waypoints, tools, undo */
 
   function allowedClasses() {
@@ -6877,6 +7011,7 @@ html.lang-km body { line-height: 1.55; }
     { menu: 'edit', sep: true },
     { menu: 'edit', label: 'Parcours en boucle', run: press('kind-loop'), on: () => $('kind-loop').classList.contains('on'), words: 'tours circuit fermé' },
     { menu: 'edit', label: 'Spéciale (de A à B)', run: press('kind-stage'), on: () => $('kind-stage').classList.contains('on'), words: 'rallye ouvert' },
+    { menu: 'edit', label: 'Spéciale entre deux lieux…', run: () => { showTab('trace'); $('ab-box').open = true; $('ab-from').focus(); }, words: 'départ arrivée lieux de à nom' },
     { menu: 'edit', label: 'Inverser le sens du parcours', run: press('reverse'), ok: free('reverse'), words: 'retourner' },
     { menu: 'edit', sep: true },
     { menu: 'edit', label: 'Tout effacer', run: press('clear'), ok: free('clear'), words: 'supprimer vider' },
@@ -7234,6 +7369,8 @@ html.lang-km body { line-height: 1.55; }
     $('clear').addEventListener('click', clearAll);
     $('load-roads').addEventListener('click', onLoadRoads);
     $('roads-forget').addEventListener('click', forgetKept);
+    $('ab-go').addEventListener('click', onAbGo);
+    ['ab-from', 'ab-to'].forEach((id) => $(id).addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); onAbGo(); } }));
     renderKept();
     document.addEventListener('keydown', (ev) => {
       if (ev.key === 'Escape') {

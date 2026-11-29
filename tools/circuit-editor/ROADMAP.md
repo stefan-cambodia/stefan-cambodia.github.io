@@ -23,6 +23,9 @@ téléphone.
 | 13 | **Poser en ligne** : une rangée droite entre deux clics, ou le long du tracé à la même distance, chaque objet face à la route ; l'objet à venir suit le pointeur ; R le tourne pendant la pose | idem, 28 nov. |
 | 11 a | **Éditeur publié** : `editor/resume` fusionnée dans `main` du site (PR #2) ; la page en ligne est celle de l'ordinateur (photos, décor, objets, altitudes gardées) | `main` du site, 28 nov. |
 | 12 a | **Le décor et les objets dans le jeu** : `feature/custom-scenery` fusionnée dans `main` de 3D Buggy (PR #20) | `main` de 3D Buggy, 28 nov. |
+| 12 b | **Sur le téléphone** : APK de `main` de 3D Buggy (objets, krama) ; Otres Beach → Victory Hill (3,9 km de jeu, 2 288 bâtiments du lieu réel) construit en 1,2 s et couru par le pilote automatique en 150,4 s, 57,2 images par seconde en moyenne (45 au plus bas), depuis l'état thermique 0 mais avec l'écran recopié sur l'ordinateur | Galaxy A56, 29 nov. |
+| 16 | **Routes chargées par quarts** quand tous les serveurs Overpass refusent une zone, le serveur qui répond retenu d'une visite à l'autre | `main` du site (PR #5), 29 nov. |
+| 17 | **Spéciale entre deux lieux** : départ et arrivée par leur nom ou leurs coordonnées, routes chargées le long de la ligne qui les relie, points posés, spéciale tracée | branche `editor/next`, 29 nov. |
 
 ## À faire, dans l'ordre
 
@@ -30,7 +33,6 @@ téléphone.
 |---|---|---|---|
 | 10 | **Premier envoi réel** au catalogue avec « Envoyer au jeu », et le délai de mise à jour d'un catalogue déjà publié (`measure-publish-delay.mjs`, lancé avant l'envoi) | un circuit envoyé depuis l'éditeur apparaît dans « Circuits perso » du jeu ; le délai est écrit dans le README (section Publication) | **Stefan** : un jeton GitHub fine-grained (Contents, lecture et écriture, ce seul dépôt) |
 | 11 b | **La page 3D Buggy du site** dit que l'écran « Circuits perso » existe (page suivie : règle d'historique du `CLAUDE.md` du site) | l'historique de la page 3D Buggy est régénéré | **Stefan** : accord pour changer la page publiée |
-| 12 b | **Sur le téléphone** : APK de `main`, un circuit avec décor et objets couru sur le Galaxy A56 | le circuit se construit et se court, images par seconde mesurées depuis l'état thermique 0 | **Stefan** : téléphone libre |
 | 14 | **Objets sur la route** : tremplins et portes posés à la main, qui touchent la course (aujourd'hui le jeu les place lui-même ; ils sont hors de la bibliothèque) | un tremplin posé dans l'éditeur se saute dans le jeu ; le format dit s'il entre dans le hash | décision de Stefan (le hash change avec eux) |
 | 15 | **Retirer un circuit publié** depuis l'éditeur (son fichier et sa ligne du catalogue), avec confirmation | le circuit disparaît du catalogue, le jeu ne le propose plus au téléchargement | jeton, comme l'étape 10 |
 
@@ -41,4 +43,5 @@ téléphone.
 - Un éditeur 3D, l'éditeur sur téléphone : hors du périmètre de départ (l'éditeur est fait
   pour un ordinateur).
 - Cambodia Rally : il ne reçoit pas les circuits perso pour l'instant (décision du
-  27 novembre 2026), et donc pas non plus les objets posés.
+  27 novembre 2026), donc pas les objets posés à la main ; il a reçu les objets
+  eux-mêmes et les personnages améliorés (`main` de Cambo Rally, 28 et 29 nov.).
