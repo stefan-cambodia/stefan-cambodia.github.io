@@ -54,6 +54,21 @@ for (const which of ['loop', 'stage']) {
   console.log(`  ${result.track.points.length} points, ${result.track.length_game_m} game m, hash ${result.track.hash}`);
 }
 
+// The sample loop with its gates and ramps placed by hand (the spots on points of
+// the plain build): the games read it with the same hash (3D Buggy
+// tests/data/custom_tracks/editor-sample-jumps.cambotrack.json).
+{
+  const plainLoop = buildSample('loop').result.track;
+  const ll = C.trackToLatLon(plainLoop), n = plainLoop.points.length;
+  const at = (f) => [ll[Math.round(n * f)][0], ll[Math.round(n * f)][1]];
+  const { result, text } = buildSample('loop', null, {
+    id: 'sample-jumps', gates_mode: 'hand', gate_spots: [at(0.2), at(0.5)], jumps_mode: 'hand', jump_spots: [at(0.3), at(0.62)],
+  });
+  if (!result.ok) throw new Error(`sample jumps: ${JSON.stringify(result.errors)}`);
+  write('sample-jumps.cambotrack.json', text);
+  console.log(`  jumps ${result.track.jumps}, gates ${result.track.gates}, hash ${result.track.hash}`);
+}
+
 // A small track that can be checked by hand, and that a game accepts: twelve
 // points heading north, 40 m apart (440 m), a little climb, three widths, two
 // surfaces, every flag value, negative and fractional coordinates.
