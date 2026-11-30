@@ -66,6 +66,7 @@ contiennent aucun code géographique : ils ne lisent ni `origin`, ni `waypoints`
 | `points` | tableau de 8 à 20 000 points | oui | La ligne centrale. Voir plus bas. |
 | `checkpoints` | tableau d'indices de points | oui (peut être vide) | Checkpoints, dans l'ordre de la course. |
 | `gates` | tableau d'indices de points | non | Portes bonus. Absent : le jeu en place lui-même. Vide : aucune. Les deux cas n'ont pas le même hash. |
+| `jumps` | tableau d'indices de points | non | Tremplins posés à la main. Absent : le jeu place les siens (comme avant ce champ). Vide : aucun. Présent, il entre dans le hash. |
 | `waypoints` | tableau de `[lat, lon]` | non | Clics de l'éditeur, pour reprendre l'édition. |
 | `allowed_classes` | tableau de classes `highway` | non | Classes de routes autorisées au routage dans l'éditeur. |
 | `attribution` | chaîne, 0 à 300 caractères | non | Mention des sources, affichée par les jeux à l'écran de chargement. |
@@ -117,7 +118,7 @@ Noms reconnus par les jeux :
 
 Un nom que le jeu ne connaît pas est traité comme `dirt`.
 
-## Checkpoints et portes
+## Checkpoints, portes et tremplins
 
 - `checkpoints` : indices de points **strictement croissants**. Le départ et
   l'arrivée en sont exclus : de `1` à `n − 1` pour une boucle, de `1` à `n − 2`
@@ -127,7 +128,13 @@ Un nom que le jeu ne connaît pas est traité comme `dirt`.
 - `gates` : mêmes règles. Ce sont les portes bonus de Cambodia Rally (elles
   donnent des points sans changer le classement) ; l'éditeur les place sur les
   lignes droites.
-- Au plus 200 checkpoints et 400 portes.
+- `jumps` : mêmes règles. Un tremplin de 1,3 m de haut et 8 m de long au point
+  donné (celui que le jeu pose lui-même) ; le jeu tient les drapeaux et les bonus de
+  temps à l'écart de son élan (40 m avant, 30 m après). Champ absent : le jeu place
+  ses tremplins comme il l'a toujours fait ; présent, même vide, il ne place que ceux
+  du fichier. L'éditeur n'écrit le champ que si l'auteur a choisi « Posés à la main »
+  ou « Aucun » : un circuit fait sans ce choix reste le fichier qu'il était.
+- Au plus 200 checkpoints, 400 portes et 100 tremplins.
 
 ## Photos
 
@@ -270,6 +277,7 @@ points=<nombre de points>
 <x>,<y>,<z>,<largeur>,<indice_surface>,<drapeaux>;…   (un bloc par point, séparés par « ; », sans « ; » final)
 checkpoints=<indices séparés par des virgules>
 gates=<indices séparés par des virgules ; rien si la liste est vide ; « auto » si le champ est absent>
+jumps=<indices séparés par des virgules ; rien si la liste est vide>      (seulement si le champ jumps est présent)
 ```
 
 - `q2(v) = floor(v × 100 + 0,5)` : un entier, en centimètres. `x`, `y`, `z` et
@@ -280,6 +288,10 @@ gates=<indices séparés par des virgules ; rien si la liste est vide ; « auto 
 - `indice_surface` et `drapeaux` sont écrits tels quels.
 - `gates=auto` (champ absent : le jeu place ses portes) et `gates=` (liste vide :
   aucune porte) sont deux circuits différents, de hash différent.
+- La ligne `jumps=` n'existe que si le fichier a le champ `jumps` : un fichier sans
+  ce champ garde le hash qu'il avait avant que le champ existe. Un jeu qui ne connaît
+  pas le champ refuse un fichier qui l'a (son hash ne correspond plus) ; 3D Buggy le
+  connaît, la branche `feature/custom-tracks` de Cambodia Rally pas encore.
 - Les nombres du fichier ont au plus autant de décimales que leur quantification
   en garde (2 pour `q2`, 3 pour `q3`) : aucun n'est alors à la limite entre deux
   entiers, et le hash ne dépend pas de la bibliothèque qui lit le JSON.
@@ -296,7 +308,7 @@ Une donnée venue du réseau n'est jamais fiable. Avant toute construction :
 - 8 à 20 000 points ; chaque point est un tableau d'au moins 6 nombres finis ;
 - `|x|` et `|z|` ≤ 60 000 ; `|y|` ≤ 3 000 ; largeur de 3 à 30 ;
 - indices de surface dans la table ; drapeaux entiers de 0 à 255 ;
-- checkpoints et portes strictement croissants et dans les bornes ;
+- checkpoints, portes et tremplins strictement croissants et dans les bornes ;
 - écarts, pentes et longueur minimale de la section Géométrie ;
 - `laps × longueur` ≤ 300 km de jeu ;
 - hash exact.

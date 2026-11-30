@@ -238,6 +238,15 @@ kbd { padding: 0 4px; border: 1px solid var(--line); border-radius: 4px; font: i
 .dot { display: inline-block; width: 11px; height: 11px; margin: 0 3px 0 8px; border-radius: 50%; vertical-align: -1px; }
 .dot.cp { background: #fff; border: 3px solid var(--route); }
 .dot.gate { background: #fcc419; border: 2px solid #5f3dc4; }
+.dot.jump { background: #e8590c; border: 2px solid #fff; border-radius: 2px; transform: rotate(45deg); }
+.jump-mark { width: 12px; height: 12px; background: #e8590c; border: 2px solid #fff; border-radius: 2px; transform: rotate(45deg); box-shadow: 0 0 0 1px #0006; }
+.spot-ring { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #e8590c; background: #fff2; cursor: pointer; box-sizing: border-box; }
+.spot-ring.gate { border-color: #5f3dc4; }
+.spot-ring:hover { background: #fff8; }
+.spot-tools { gap: 8px; margin: 6px 0; }
+.spot-tools .btn[aria-pressed="true"] { background: var(--route); color: #fff; }
+#spot-list li .n.jump { background: #e8590c; color: #fff; }
+#spot-list li .n.gate { background: #fcc419; color: #222; }
 .dot.warn { background: var(--bad); }
 .profile { display: block; width: 100%; height: 170px; margin: 0 0 10px; cursor: crosshair; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
 .send-status { margin: 12px 0; font-size: .95em; overflow-wrap: anywhere; }
@@ -590,6 +599,7 @@ html.lang-km body { line-height: 1.55; }
           <div class="span"><dt>Temps estimé</dt><dd id="st-time">—</dd></div>
           <div><dt>Checkpoints</dt><dd id="st-cp">—</dd></div>
           <div><dt>Portes bonus</dt><dd id="st-gates">—</dd></div>
+          <div><dt>Tremplins</dt><dd id="st-jumps">—</dd></div>
           <div><dt>Points du fichier</dt><dd id="st-points">—</dd></div>
           <div><dt>Dénivelé positif</dt><dd id="st-climb">—</dd></div>
         </dl>
@@ -597,6 +607,31 @@ html.lang-km body { line-height: 1.55; }
         <ul id="messages" class="messages" aria-label="Avertissements"></ul>
         <details id="wp-box" class="help wps" hidden><summary>Points de passage <span id="wp-count" class="muted"></span></summary>
           <ol id="wp-list" class="wplist"></ol></details>
+        <details id="spots-box" class="help spots"><summary>Portes et tremplins <span id="spots-count" class="muted"></span></summary>
+          <div class="grid2">
+            <div class="field"><label for="f-gates-mode">Portes bonus</label>
+              <select id="f-gates-mode">
+                <option value="auto">Sur les lignes droites</option>
+                <option value="hand">Posées à la main</option>
+                <option value="none">Aucune</option>
+              </select>
+              <small>Automatiques : environ une par kilomètre.</small></div>
+            <div class="field"><label for="f-jumps-mode">Tremplins</label>
+              <select id="f-jumps-mode">
+                <option value="game">Placés par le jeu</option>
+                <option value="hand">Posés à la main</option>
+                <option value="none">Aucun</option>
+              </select>
+              <small>Par le jeu : sur les lignes droites, entre les drapeaux.</small></div>
+          </div>
+          <div class="row spot-tools">
+            <button type="button" id="spot-gate" class="btn small" aria-pressed="false" hidden>Poser des portes</button>
+            <button type="button" id="spot-jump" class="btn small" aria-pressed="false" hidden>Poser des tremplins</button>
+          </div>
+          <p id="spot-hint" class="note" role="status" aria-live="polite" hidden></p>
+          <ol id="spot-list" class="wplist"></ol>
+          <p class="note">Un tremplin veut une ligne droite avant et après ; le jeu garde les drapeaux et les bonus de temps loin de son élan. Les portes et tremplins posés à la main changent le circuit (son hash).</p>
+        </details>
         <p id="roads-info" class="note">Aucune route chargée : cadrez la carte sur la zone voulue, puis « Charger les routes de la zone ».</p>
         <p id="roads-kept" class="note kept" hidden><span id="roads-kept-text"></span>
           <button type="button" id="roads-forget" class="btn small">Les oublier</button></p>
@@ -610,7 +645,7 @@ html.lang-km body { line-height: 1.55; }
             <li><b>Supprimer</b> : clic droit sur un point (ou un clic dessus, puis « Supprimer ce point »).</li>
             <li><b>Annuler, rétablir</b> : Ctrl+Z, Ctrl+Y ou les flèches sous la carte.</li>
           </ul>
-          <p class="legend"><span class="dot cp"></span> checkpoint <span class="dot gate"></span> porte bonus <span class="dot warn"></span> avertissement</p>
+          <p class="legend"><span class="dot cp"></span> checkpoint <span class="dot gate"></span> porte bonus <span class="dot jump"></span> tremplin <span class="dot warn"></span> avertissement</p>
         </details>
       </section>
 
@@ -656,7 +691,6 @@ html.lang-km body { line-height: 1.55; }
           </div>
           <label class="check"><input type="checkbox" id="f-narrow" checked><span>Pistes plus étroites <small>(8 m au lieu de la largeur de base)</small></span></label>
           <label class="check"><input type="checkbox" id="f-bridges" checked><span>Largeur des ponts d'après la carte <small>(1,4 × la largeur indiquée, de 6 m à la largeur de base)</small></span></label>
-          <label class="check"><input type="checkbox" id="f-gates" checked><span>Portes bonus sur les lignes droites <small>(environ une par kilomètre)</small></span></label>
         </details>
       </section>
 
@@ -894,7 +928,7 @@ html.lang-km body { line-height: 1.55; }
   C.LIMITS = {
     maxBytes: 4194304, minPoints: 8, maxPoints: 20000, maxXZ: 60000, maxY: 3000,
     minWidth: 3, maxWidth: 30, minGap: 0.5, maxGap: 50, maxSlope: 0.6, minLength: 400,
-    maxTotalLength: 300000, maxCheckpoints: 200, maxGates: 400, maxLaps: 20,
+    maxTotalLength: 300000, maxCheckpoints: 200, maxGates: 400, maxJumps: 100, maxLaps: 20,
     minSpacing: 1, maxSpacing: 20, maxWaypoints: 2000,
     maxPhotos: 24, maxPhotoImage: 400000, maxPhotoName: 120,     // image: characters of the data URI
     maxObjects: 2000, minObjectSize: 0.5, maxObjectSize: 2       // objects placed by hand (FORMAT.md, Objets posés)
@@ -908,15 +942,34 @@ html.lang-km body { line-height: 1.55; }
     checkpointShort: 1000, checkpointLong: 2000, checkpointSwitch: 12000,
     checkpointClear: 150,                    // from the start and the finish
     gateEvery: 1000, gateCurvature: 1 / 300, gateStraight: 60, gateApart: 600, gateClear: 150,
+    // Gates and ramps placed by hand: a click this close to the course (real metres)
+    // takes the nearest point; a ramp wants this much straight road either side,
+    // this much room from the start, the finish and the next ramp (game metres).
+    spotSnap: 60, jumpStraight: 30, jumpClear: 60, jumpApart: 40,
     bridgeFactor: 1.4, bridgeMin: 6, trackWidth: 8, widthTaper: 0.25,
     spikeMax: 30,                            // real metres: shorter U-turns at a waypoint are dropped
     elevationStep: 30, elevationSmooth: 90,  // real metres
     elevationLattice: 0.00025                // degrees (about 28 m): cache key of an elevation sample
   };
 
+  // A list of [lat, lon] spots, the bad ones left out, at most `most`.
+  C.cleanSpots = function (v, most) {
+    var out = [], i, w;
+    if (!Array.isArray(v)) return out;
+    for (i = 0; i < v.length && out.length < most; i++) {
+      w = v[i];
+      if (Array.isArray(w) && typeof w[0] === 'number' && typeof w[1] === 'number' && isFinite(w[0]) && isFinite(w[1]) &&
+          Math.abs(w[0]) <= 90 && Math.abs(w[1]) <= 180) out.push([w[0], w[1]]);
+    }
+    return out;
+  };
+
   C.DEFAULTS = {
     kind: 'loop', laps: 3, scale: 2.5, vertical_scale: 2.5, road_width: 11, spacing: 4,
     smooth_m: 15, narrow_tracks: true, bridge_widths: true, checkpoint_every_m: 0, gates_auto: true,
+    // Bonus gates: 'auto' (on the straights), 'hand', 'none'; ramps: 'game' (the
+    // game lays its own: no field in the file), 'hand', 'none'.
+    gates_mode: 'auto', jumps_mode: 'game',
     relief: true, relief_smooth_m: 90,       // real metres; 90 is the plain average of RULES.elevationSmooth
     photo_max_m: 100                         // real metres: a photo taken further from the course is left out
   };
@@ -1018,7 +1071,10 @@ html.lang-km body { line-height: 1.55; }
       'points=' + pts.length + '\n' +
       blocks.join(';') + '\n' +
       'checkpoints=' + t.checkpoints.join(',') + '\n' +
-      'gates=' + (t.gates ? t.gates.join(',') : 'auto') + '\n';
+      'gates=' + (t.gates ? t.gates.join(',') : 'auto') + '\n' +
+      // Ramps placed by hand: a line only when the file has the field, so a file
+      // without keeps the hash it always had.
+      (t.jumps ? 'jumps=' + t.jumps.join(',') + '\n' : '');
   };
 
   C.trackHash = function (t) { return C.sha256(C.canonicalText(t)); };
@@ -1675,6 +1731,19 @@ html.lang-km body { line-height: 1.55; }
   C.levelNarrow = levelNarrow;
 
   // Curvature (1 / radius) of the circle through three points.
+  // Whether the course runs straight for `reach` metres either side of point k
+  // (curvature under gateCurvature over a base of about 8 m).
+  function straightAt(x, z, dist, count, closed, k, reach) {
+    var total = dist[closed ? count : count - 1], step = total / (closed ? count : count - 1);
+    var base = Math.max(1, Math.round(4 / step)), span = Math.ceil(reach / step), i, a, b, c;
+    for (i = k - span; i <= k + span; i++) {
+      if (!closed && (i - base < 0 || i + base >= count)) continue;
+      a = ((i - base) % count + count) % count; b = ((i % count) + count) % count; c = (i + base) % count;
+      if (curvature(x[a], z[a], x[b], z[b], x[c], z[c]) >= C.RULES.gateCurvature) return false;
+    }
+    return true;
+  }
+
   function curvature(ax, ay, bx, by, cx, cy) {
     var ab = Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay));
     var bc = Math.sqrt((cx - bx) * (cx - bx) + (cy - by) * (cy - by));
@@ -1786,6 +1855,13 @@ html.lang-km body { line-height: 1.55; }
     o.bridge_widths = s.bridge_widths === undefined ? d.bridge_widths : !!s.bridge_widths;
     o.checkpoint_every_m = num(s.checkpoint_every_m, 0, 0, 20000);
     o.gates_auto = s.gates_auto === undefined ? d.gates_auto : !!s.gates_auto;
+    // The gates' choice; an older draft says only whether they were automatic.
+    o.gates_mode = ['auto', 'hand', 'none'].indexOf(s.gates_mode) >= 0 ? s.gates_mode : (o.gates_auto ? 'auto' : 'none');
+    o.gates_auto = o.gates_mode === 'auto';
+    o.jumps_mode = ['game', 'hand', 'none'].indexOf(s.jumps_mode) >= 0 ? s.jumps_mode : d.jumps_mode;
+    // Spots placed by hand, [lat, lon] on the Earth: they keep their place when the route changes.
+    o.gate_spots = C.cleanSpots(s.gate_spots, C.LIMITS.maxGates);
+    o.jump_spots = C.cleanSpots(s.jump_spots, C.LIMITS.maxJumps);
     o.relief = s.relief === undefined ? d.relief : !!s.relief;
     o.relief_smooth_m = Math.round(num(s.relief_smooth_m, d.relief_smooth_m, C.RULES.elevationSmooth, 1000));
     o.photo_max_m = Math.round(num(s.photo_max_m, d.photo_max_m, 5, 2000));
@@ -1962,7 +2038,53 @@ html.lang-km body { line-height: 1.55; }
 
     // 8. Checkpoints, then bonus gates on the straights.
     var cps = placeCheckpoints(S, dist, count, closed, out.notes);
-    var gates = S.gates_auto ? placeGates(fin.x, fin.y, dist, count, closed, cps) : [];
+    var gates = S.gates_mode === 'auto' ? placeGates(fin.x, fin.y, dist, count, closed, cps) : [];
+    // Gates and ramps placed by hand: each spot on the nearest point of the course.
+    var spotAt = function (spots, what) {
+      var found = [], q, sx, sz, b2, bk, dd, n2;
+      for (q = 0; q < spots.length; q++) {
+        var e2 = enu.forward(spots[q][0], spots[q][1]);
+        sx = (e2[0] - shiftE) / S.scale; sz = -(e2[1] - shiftN) / S.scale;
+        b2 = Infinity; bk = 0;
+        for (n2 = 0; n2 < count; n2++) {
+          dd = (X[n2] - sx) * (X[n2] - sx) + (Z[n2] - sz) * (Z[n2] - sz);
+          if (dd < b2) { b2 = dd; bk = n2; }
+        }
+        if (Math.sqrt(b2) * S.scale > R.spotSnap) { out.notes.push({ code: what + '_far', n: q + 1, dist: Math.sqrt(b2) * S.scale }); continue; }
+        found.push({ k: bk, n: q + 1 });
+      }
+      return found;
+    };
+    var last = closed ? count - 1 : count - 2;
+    if (S.gates_mode === 'hand') {
+      gates = [];
+      spotAt(S.gate_spots, 'gate').forEach(function (f) {
+        var k2 = Math.min(Math.max(f.k, 1), last);
+        if (gates.indexOf(k2) < 0) gates.push(k2);
+      });
+      gates.sort(function (a, b) { return a - b; });
+      if (gates.length > L.maxGates) gates.length = L.maxGates;
+    }
+    var jumps = null, total0 = dist[closed ? count : count - 1];
+    if (S.jumps_mode === 'none') jumps = [];
+    else if (S.jumps_mode === 'hand') {
+      jumps = [];
+      var found = spotAt(S.jump_spots, 'jump').sort(function (a, b) { return a.k - b.k; });
+      found.forEach(function (f) {
+        var at = dist[f.k];
+        if (f.k < 1 || f.k > last || at < R.jumpClear || at > total0 - R.jumpClear) {
+          out.notes.push({ code: 'jump_end', n: f.n });
+          return;
+        }
+        if (jumps.length && at - dist[jumps[jumps.length - 1]] < R.jumpApart) {
+          out.notes.push({ code: 'jump_close', n: f.n });
+          return;
+        }
+        if (jumps.length >= L.maxJumps) return;
+        jumps.push(f.k);
+        if (!straightAt(fin.x, fin.y, dist, count, closed, f.k, R.jumpStraight)) out.warnings.push({ code: 'jump_bend', n: f.n, at: [frameLatLon(f.k)] });
+      });
+    }
 
     var points = new Array(count);
     for (k = 0; k < count; k++) points[k] = [X[k], Y[k], Z[k], cm(width[k]), surf[k], flags[k]];
@@ -2049,6 +2171,8 @@ html.lang-km body { line-height: 1.55; }
     t.points = points;
     t.checkpoints = cps;
     t.gates = gates;
+    // Absent: the game lays its own ramps (the file of an older editor, the same hash).
+    if (jumps) t.jumps = jumps;
     // Waypoints at full precision: « Ouvrir » snaps them back on the same spot.
     t.waypoints = S.waypoints.map(function (w) { return [w[0], w[1]]; });
     t.allowed_classes = S.allowed_classes.slice();
@@ -2063,6 +2187,10 @@ html.lang-km body { line-height: 1.55; }
       smooth_m: S.smooth_m, narrow_tracks: S.narrow_tracks, bridge_widths: S.bridge_widths,
       checkpoint_every_m: S.checkpoint_every_m, gates_auto: S.gates_auto
     };
+    // The choices for gates and ramps, only when not the defaults.
+    if (S.gates_mode === 'hand') { t.editor.gates_mode = 'hand'; t.editor.gate_spots = S.gate_spots; }
+    if (S.jumps_mode !== 'game') t.editor.jumps_mode = S.jumps_mode;
+    if (S.jumps_mode === 'hand') t.editor.jump_spots = S.jump_spots;
     // Written only when it is not the default: a file made with the defaults stays what it was.
     if (S.relief && S.relief_smooth_m !== C.DEFAULTS.relief_smooth_m) t.editor.relief_smooth_m = S.relief_smooth_m;
     if (!S.scenery) t.editor.scenery = false;
@@ -2074,7 +2202,7 @@ html.lang-km body { line-height: 1.55; }
     out.stats = {
       length_real_m: realLen, length_game_m: length, lap_time_s: length / C.REF_SPEED,
       total_time_s: length * laps / C.REF_SPEED, laps: laps, points: count, spacing: spacing,
-      checkpoints: cps.length, gates: gates.length, step: stepG,
+      checkpoints: cps.length, gates: gates.length, jumps: jumps ? jumps.length : -1, step: stepG,
       climb_m: elevation ? elevation.climb_m : 0
     };
     if (eleReal) {
@@ -2311,7 +2439,7 @@ html.lang-km body { line-height: 1.55; }
     else if (slopeAt >= 0) bad('slope_rule', { index: slopeAt });
     if (length < L.minLength) bad('too_short', { length: length });
     if (length * (closed && t.laps ? t.laps : 1) > L.maxTotalLength) bad('total_too_long');
-    var lists = [['checkpoints', L.maxCheckpoints, true], ['gates', L.maxGates, false]];
+    var lists = [['checkpoints', L.maxCheckpoints, true], ['gates', L.maxGates, false], ['jumps', L.maxJumps, false]];
     for (i = 0; i < lists.length; i++) {
       name = lists[i][0]; list = t[name];
       if (list === undefined && !lists[i][2]) continue;
@@ -2653,11 +2781,13 @@ html.lang-km body { line-height: 1.55; }
   // waypoints: [[lat, lon]...]; form: { field: string or boolean }; box:
   // [south, west, north, east] or null; ele: { lattice key: metres } or null;
   // areas: the boxes whose roads were loaded, [[south, west, north, east]...].
-  C.makeDraft = function (kind, waypoints, form, box, ele, saved, areas, photos, objects, objectsMade) {
+  C.makeDraft = function (kind, waypoints, form, box, ele, saved, areas, photos, objects, objectsMade, spots) {
     var d = { v: C.DRAFT_VERSION, saved: saved, kind: kind === 'stage' ? 'stage' : 'loop',
       waypoints: waypoints.map(function (w) { return [w[0], w[1]]; }), form: form };
     if (box) d.box = box.slice();
     if (ele) d.ele = ele;
+    // Gates and ramps placed by hand.
+    if (spots && (spots.gates.length || spots.jumps.length)) d.spots = { gates: C.cleanSpots(spots.gates, C.LIMITS.maxGates), jumps: C.cleanSpots(spots.jumps, C.LIMITS.maxJumps) };
     if (areas && areas.length) d.areas = areas.slice(0, C.DRAFT_MAX_AREAS).map(function (a) { return a.slice(); });
     // Photos by reference: { id, name, lat, lon, ... } without the image, kept elsewhere under its id.
     if (photos && photos.length) {
@@ -2725,9 +2855,14 @@ html.lang-km body { line-height: 1.55; }
       }
       if (!n) ele = null;
     }
-    return { v: C.DRAFT_VERSION, saved: typeof d.saved === 'string' ? d.saved : '', kind: d.kind === 'stage' ? 'stage' : 'loop',
+    var out = { v: C.DRAFT_VERSION, saved: typeof d.saved === 'string' ? d.saved : '', kind: d.kind === 'stage' ? 'stage' : 'loop',
       waypoints: wps, form: form, box: box, ele: ele, areas: areas, photos: photos, objects: objects,
       objects_made: objects.length && typeof d.objects_made === 'string' && isFinite(Date.parse(d.objects_made)) ? d.objects_made : '' };
+    // Gates and ramps placed by hand, when the drawing has any.
+    if (d.spots && typeof d.spots === 'object') {
+      out.spots = { gates: C.cleanSpots(d.spots.gates, C.LIMITS.maxGates), jumps: C.cleanSpots(d.spots.jumps, C.LIMITS.maxJumps) };
+    }
+    return out;
   };
 
   /* --------------------------------------------------------------- 13. Photos */
@@ -3923,7 +4058,8 @@ html.lang-km body { line-height: 1.55; }
   // A photo is { id, name, lat, lon, ele, taken, bearing, w, h, image } (core, section 13).
   // An object placed by hand is { kind, lat, lon, heading, size } (core, section 10 b);
   // objectsMade: when they last changed (the file's objects.made).
-  const state = { kind: 'loop', waypoints: [], photos: [], objects: [], objectsMade: '' };
+  // gateSpots, jumpSpots: gates and ramps placed by hand, [lat, lon] on the course.
+  const state = { kind: 'loop', waypoints: [], photos: [], objects: [], objectsMade: '', gateSpots: [], jumpSpots: [] };
   const undoStack = [], redoStack = [];
   let tool = 'add';
   let idTouched = false;                // the user typed an identifier: stop deriving it from the name
@@ -4006,6 +4142,7 @@ html.lang-km body { line-height: 1.55; }
     map.createPane('objshapes').style.zIndex = 430;
     map.createPane('objects').style.zIndex = 590;
     layers.objects = L.layerGroup().addTo(map);
+    layers.spots = L.layerGroup().addTo(map);
     layers.objGhost = L.layerGroup().addTo(map);
     layers.probe = L.circleMarker([0, 0], { pane: 'probe', radius: 8, color: '#fff', weight: 3, fillColor: '#e8590c', fillOpacity: 1, interactive: false });
     layers.ghost = L.circleMarker([0, 0], { radius: 9, color: '#fff', weight: 3, fillColor: ROUTE_COLOR, fillOpacity: 0.9, interactive: false });
@@ -4577,7 +4714,8 @@ html.lang-km body { line-height: 1.55; }
 
   function snapshot() {
     return { kind: state.kind, waypoints: state.waypoints.map((w) => ({ lat: w.lat, lon: w.lon, edge: w.edge, t: w.t })), photos: state.photos.slice(),
-      objects: state.objects.map((o) => Object.assign({}, o)), objectsMade: state.objectsMade };
+      objects: state.objects.map((o) => Object.assign({}, o)), objectsMade: state.objectsMade,
+      gateSpots: state.gateSpots.map((w) => w.slice()), jumpSpots: state.jumpSpots.map((w) => w.slice()) };
   }
   function pushUndo() {
     undoStack.push(snapshot());
@@ -4590,6 +4728,8 @@ html.lang-km body { line-height: 1.55; }
     state.photos = snap.photos || [];
     state.objects = snap.objects || [];
     state.objectsMade = snap.objectsMade || '';
+    state.gateSpots = snap.gateSpots || [];
+    state.jumpSpots = snap.jumpSpots || [];
     if (objUi.selected >= state.objects.length) objUi.selected = -1;
     objectsShown();
     // A restored waypoint may sit on a class that is no longer allowed.
@@ -4632,6 +4772,7 @@ html.lang-km body { line-height: 1.55; }
     const menuOpen = !$('places-menu').hidden || !$('search-results').hidden;
     closeMenus();
     if (menuOpen || Date.now() - popupClosedAt < 80) return;
+    if (spotUi.armed) { addSpot(ev.latlng); return; }
     if (objUi.armed) { onObjectsClick(ev.latlng); return; }
     if (objUi.selected >= 0) { selectObject(-1); return; }
     if (tool === 'add') addWaypoint(ev.latlng);
@@ -4855,6 +4996,7 @@ html.lang-km body { line-height: 1.55; }
       case 'self_cross': return w.count > 1 ? 'Le tracé se croise lui-même en ' + w.count + ' endroits.' : 'Le tracé se croise lui-même.';
       case 'hairpin': return (w.count > 1 ? w.count + ' épingles' : 'Une épingle') + ' de moins de ' + w.limit + ' m de rayon après lissage (la plus serrée : ' +
         NUM(w.radius, 1) + ' m). Déplacez un point ou augmentez le rayon de lissage.';
+      case 'jump_bend': return 'Le tremplin ' + w.n + ' est dans un virage : la voiture risque de sauter hors de la route. Posez-le sur une ligne droite.';
       default: return w.code;
     }
   }
@@ -4867,6 +5009,10 @@ html.lang-km body { line-height: 1.55; }
       case 'photo_far': return 'La photo « ' + n.name + ' » est à ' + NUM(Math.round(n.dist)) + ' m du parcours (au plus ' + n.max +
         ' m) : elle ne sera pas dans le fichier. Rapprochez le tracé, augmentez l\'écart admis ou retirez-la (onglet Photos).';
       case 'photo_too_many': return 'La photo « ' + n.name + ' » est de trop : un circuit en porte ' + n.max + ' au plus.';
+      case 'gate_far': return 'La porte ' + n.n + ' est à ' + NUM(Math.round(n.dist)) + ' m du tracé : elle ne sera pas dans le fichier. Reposez-la sur le tracé.';
+      case 'jump_far': return 'Le tremplin ' + n.n + ' est à ' + NUM(Math.round(n.dist)) + ' m du tracé : il ne sera pas dans le fichier. Reposez-le sur le tracé.';
+      case 'jump_end': return 'Le tremplin ' + n.n + ' est trop près du départ ou de l\'arrivée (moins de ' + C.RULES.jumpClear + ' m de jeu) : il ne sera pas dans le fichier.';
+      case 'jump_close': return 'Le tremplin ' + n.n + ' est à moins de ' + C.RULES.jumpApart + ' m de jeu du précédent : il ne sera pas dans le fichier.';
       default: return n.code;
     }
   }
@@ -4886,7 +5032,8 @@ html.lang-km body { line-height: 1.55; }
       vertical_scale: $('f-vscale').value === '' ? scale : readNumber('f-vscale', scale),
       road_width: readNumber('f-width', D.road_width), spacing: readNumber('f-spacing', D.spacing),
       smooth_m: readNumber('f-smooth', D.smooth_m), narrow_tracks: $('f-narrow').checked, bridge_widths: $('f-bridges').checked,
-      checkpoint_every_m: $('f-cp').value === '' ? 0 : readNumber('f-cp', 0), gates_auto: $('f-gates').checked,
+      checkpoint_every_m: $('f-cp').value === '' ? 0 : readNumber('f-cp', 0), gates_mode: $('f-gates-mode').value,
+      jumps_mode: $('f-jumps-mode').value, gate_spots: state.gateSpots, jump_spots: state.jumpSpots,
       relief: $('f-relief').checked, relief_smooth_m: readNumber('f-rsmooth', D.relief_smooth_m), allowed_classes: allowedClasses(),
       photos: state.photos, photo_max_m: readNumber('f-photo-max', D.photo_max_m), scenery: $('f-scenery').checked,
       objects: state.objects, objects_made: state.objectsMade,
@@ -4994,6 +5141,8 @@ html.lang-km body { line-height: 1.55; }
     if (!ll) return;
     L.polyline(r.track.kind === 'loop' ? ll.concat([ll[0]]) : ll, Object.assign({ color: '#fff', weight: 1.6, opacity: 0.95 }, opt)).addTo(layers.preview);
     r.track.gates.forEach((i) => L.circleMarker(ll[i], Object.assign({ radius: 5, color: '#5f3dc4', weight: 2, fillColor: '#fcc419', fillOpacity: 1 }, opt)).addTo(layers.preview));
+    (r.track.jumps || []).forEach((i) => L.marker(ll[i], { interactive: false, keyboard: false, pane: 'objects', zIndexOffset: -500,
+      icon: L.divIcon({ className: '', html: '<div class="jump-mark"></div>', iconSize: [16, 16], iconAnchor: [8, 8] }) }).addTo(layers.preview));
     r.track.checkpoints.forEach((i) => L.circleMarker(ll[i], Object.assign({ radius: 6, color: ROUTE_COLOR, weight: 3, fillColor: '#fff', fillOpacity: 1 }, opt)).addTo(layers.preview));
     r.warnings.forEach((w) => (w.at || []).forEach((p) =>
       L.circleMarker(p, Object.assign({ radius: 11, color: '#e03131', weight: 3, fill: false }, opt)).addTo(layers.preview)));
@@ -5016,7 +5165,7 @@ html.lang-km body { line-height: 1.55; }
     };
     let problems = 0, blocking = 0;
     const stat = (id, text) => setText($(id), text);
-    ['st-real', 'st-game', 'st-time', 'st-cp', 'st-gates', 'st-points', 'st-climb'].forEach((id) => stat(id, '—'));
+    ['st-real', 'st-game', 'st-time', 'st-cp', 'st-gates', 'st-jumps', 'st-points', 'st-climb'].forEach((id) => stat(id, '—'));
 
     if (n === 0) setText($('summary'), 'Aucun tracé');
     else if (n === 1) setText($('summary'), 'Un point posé : ajoutez-en un autre');
@@ -5041,7 +5190,8 @@ html.lang-km body { line-height: 1.55; }
         stat('st-time', loop ? fmtTime(st.lap_time_s) + ' par tour, ' + fmtTime(st.total_time_s) + ' pour ' + st.laps + (st.laps > 1 ? ' tours' : ' tour')
           : fmtTime(st.lap_time_s));
         stat('st-cp', String(st.checkpoints));
-        stat('st-gates', current.settings.gates_auto ? String(st.gates) : 'aucune');
+        stat('st-gates', st.gates ? String(st.gates) : 'aucune');
+        stat('st-jumps', st.jumps < 0 ? 'placés par le jeu' : st.jumps ? String(st.jumps) : 'aucun');
         stat('st-points', NUM(st.points) + ' (tous les ' + NUM(st.spacing, 2) + ' m)');
         stat('st-climb', !current.settings.relief ? 'circuit plat' : relief.error && current.pending ? 'indisponible'
           : current.pending ? 'en cours…' : NUM(Math.round(st.climb_m)) + ' m');
@@ -5465,7 +5615,11 @@ html.lang-km body { line-height: 1.55; }
     $('f-cp').value = ed.checkpoint_every_m > 0 ? ed.checkpoint_every_m : '';
     $('f-narrow').checked = ed.narrow_tracks === undefined ? D.narrow_tracks : !!ed.narrow_tracks;
     $('f-bridges').checked = ed.bridge_widths === undefined ? D.bridge_widths : !!ed.bridge_widths;
-    $('f-gates').checked = ed.gates_auto === undefined ? !(Array.isArray(t.gates) && t.gates.length === 0) : !!ed.gates_auto;
+    // Gates: by hand, on the straights or none; ramps: the game's, by hand or none.
+    const gatesAuto = ed.gates_auto === undefined ? !(Array.isArray(t.gates) && t.gates.length === 0) : !!ed.gates_auto;
+    $('f-gates-mode').value = ed.gates_mode === 'hand' ? 'hand' : gatesAuto ? 'auto' : 'none';
+    $('f-jumps-mode').value = ['game', 'hand', 'none'].indexOf(ed.jumps_mode) >= 0 ? ed.jumps_mode
+      : !Array.isArray(t.jumps) ? 'game' : t.jumps.length ? 'hand' : 'none';
     $('f-relief').checked = !!t.elevation;
     $('f-photo-max').value = isFinite(ed.photo_max_m) ? ed.photo_max_m : D.photo_max_m;
     $('f-scenery').checked = ed.scenery !== false;
@@ -5519,6 +5673,11 @@ html.lang-km body { line-height: 1.55; }
     state.photos.forEach(keepPhotoImage);
     state.objects = C.objectsFromTrack(t);
     state.objectsMade = state.objects.length ? t.objects.made : '';
+    // Spots placed by hand: as the editor kept them, else on the points the file names.
+    const ed2 = t.editor && typeof t.editor === 'object' ? t.editor : {};
+    const onPoints = (list) => (Array.isArray(list) ? list : []).filter((i) => Number.isInteger(i) && ll[i]).map((i) => [ll[i][0], ll[i][1]]);
+    state.gateSpots = $('f-gates-mode').value !== 'hand' ? [] : Array.isArray(ed2.gate_spots) ? C.cleanSpots(ed2.gate_spots, C.LIMITS.maxGates) : onPoints(t.gates);
+    state.jumpSpots = $('f-jumps-mode').value !== 'hand' ? [] : Array.isArray(ed2.jump_spots) ? C.cleanSpots(ed2.jump_spots, C.LIMITS.maxJumps) : onPoints(t.jumps);
     objUi.water = C.waterRings(t);
     objUi.selected = -1;
     objectsShown();
@@ -5562,7 +5721,7 @@ html.lang-km body { line-height: 1.55; }
   const DRAFT_FIELDS = {
     'f-name': 'value', 'f-id': 'value', 'f-author': 'value', 'f-laps': 'value', 'f-scale': 'value', 'f-vscale': 'value',
     'f-width': 'value', 'f-spacing': 'value', 'f-cp': 'value', 'f-smooth': 'value', 'f-narrow': 'checked', 'f-bridges': 'checked',
-    'f-gates': 'checked', 'f-relief': 'checked', 'f-rsmooth': 'value', 'f-photo-max': 'value', 'f-game-buggy': 'checked',
+    'f-gates-mode': 'value', 'f-jumps-mode': 'value', 'f-relief': 'checked', 'f-rsmooth': 'value', 'f-photo-max': 'value', 'f-game-buggy': 'checked',
     'f-game-rally': 'checked', 'allow-tracks': 'checked', 'f-scenery': 'checked'
   };
   // kept: what the browser's store holds. 'none'; 'earlier', the drawing of an
@@ -5620,7 +5779,7 @@ html.lang-km body { line-height: 1.55; }
     // The boxes loaded, each one once.
     const seen = {}, areas = roads.areas.filter((a) => { const k = C.boxKey(a); if (seen[k]) return false; seen[k] = true; return true; });
     return C.makeDraft(state.kind, state.waypoints.map((w) => [w.lat, w.lon]), formNow(), C.boxOf(lat, lon, draft.box), draft.ele, nowIso(), areas, state.photos,
-      state.objects, state.objectsMade);
+      state.objects, state.objectsMade, { gates: state.gateSpots, jumps: state.jumpSpots });
   }
 
   function offerDraft(d) {
@@ -5665,6 +5824,10 @@ html.lang-km body { line-height: 1.55; }
     state.waypoints = d.waypoints.map((w) => ({ lat: w[0], lon: w[1], edge: -1, t: 0 }));
     state.objects = (d.objects || []).map((o) => Object.assign({}, o));
     state.objectsMade = d.objects_made || '';
+    state.gateSpots = d.spots ? d.spots.gates.map((w) => w.slice()) : [];
+    state.jumpSpots = d.spots ? d.spots.jumps.map((w) => w.slice()) : [];
+    // A drawing kept before the gates had their own choice: unticked meant none.
+    if (typeof d.form['f-gates-mode'] !== 'string') $('f-gates-mode').value = d.form['f-gates'] === false ? 'none' : 'auto';
     objUi.selected = -1;
     objectsShown();
     // The photos come back with their images, kept on this computer under their id.
@@ -6718,6 +6881,7 @@ html.lang-km body { line-height: 1.55; }
   // Picks the kind a click on the map places (null: stop placing).
   function arm(kind) {
     objUi.armed = kind && libById.has(kind) ? kind : null;
+    if (objUi.armed && spotUi.armed) armSpot(null);
     objUi.anchor = null;
     if (!objUi.armed) { objUi.manual = false; layers.objGhost.clearLayers(); }
     $('map').classList.toggle('placing', !!objUi.armed);
@@ -7117,6 +7281,8 @@ html.lang-km body { line-height: 1.55; }
     { menu: 'edit', label: 'Annuler', keys: 'Ctrl+Z', run: press('undo'), ok: free('undo') },
     { menu: 'edit', label: 'Rétablir', keys: 'Ctrl+Y', run: press('redo'), ok: free('redo') },
     { menu: 'edit', sep: true },
+    { menu: 'edit', label: 'Poser des portes bonus', run: () => startSpots('gate'), words: 'porte bonus main' },
+    { menu: 'edit', label: 'Poser des tremplins', run: () => startSpots('jump'), words: 'tremplin saut rampe main' },
     { menu: 'edit', label: 'Outil : ajouter des points', keys: 'A', run: press('tool-add'), on: () => $('tool-add').classList.contains('on'), words: 'poser clic' },
     { menu: 'edit', label: 'Outil : modifier le tracé', keys: 'M', run: press('tool-edit'), on: () => $('tool-edit').classList.contains('on'), words: 'insérer' },
     { menu: 'edit', sep: true },
@@ -7243,6 +7409,7 @@ html.lang-km body { line-height: 1.55; }
     document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('done', !!done[b.dataset.tab]));
     $('trace-stats').hidden = state.waypoints.length < 2;
     renderWaypointList();
+    renderSpots();
     if ($('road-legend')) $('road-legend').hidden = !graph.ways.length;
     // What to do next on the map, while it is not obvious.
     const hint = !graph.ways.length || objUi.armed ? ''
@@ -7272,6 +7439,111 @@ html.lang-km body { line-height: 1.55; }
 
   // The waypoints as a list: where each one is along the course, a click goes there.
   let wpSig = '';
+  /* -------------------------------------------- Gates and ramps placed by hand */
+
+  // armed: 'gate' or 'jump' while a click on the course places one.
+  const spotUi = { armed: null, sig: '' };
+  const SPOT_PX = 28;                  // a click this close to the course (screen pixels) takes its nearest point
+  const spotList = (what) => (what === 'gate' ? state.gateSpots : state.jumpSpots);
+
+  function armSpot(what) {
+    spotUi.armed = what === 'gate' || what === 'jump' ? what : null;
+    if (spotUi.armed && objUi.armed) arm(null);
+    $('map').classList.toggle('placing', !!spotUi.armed || !!objUi.armed);
+    ['gate', 'jump'].forEach((w) => $('spot-' + w).setAttribute('aria-pressed', String(spotUi.armed === w)));
+    const hint = $('spot-hint');
+    hint.hidden = !spotUi.armed;
+    if (spotUi.armed) setText(hint, spotUi.armed === 'gate'
+      ? 'Cliquez sur le tracé pour poser une porte bonus. Un clic sur une marque la retire. Échap pour arrêter.'
+      : 'Cliquez sur le tracé pour poser un tremplin. Un clic sur une marque le retire. Échap pour arrêter.');
+  }
+  // From the menu: hand placement chosen for that kind, the box open, placing.
+  function startSpots(what) {
+    showTab('trace');
+    $('spots-box').open = true;
+    const sel = $(what === 'gate' ? 'f-gates-mode' : 'f-jumps-mode');
+    if (sel.value !== 'hand') { sel.value = 'hand'; refresh(); }
+    armSpot(what);
+  }
+  // The course's points on the map and their distance from the start (game metres).
+  function coursePoints() {
+    const r = current.result;
+    if (!r || !r.ok) return null;
+    const ll = C.trackToLatLon(r.track), pts = r.track.points, at = [0];
+    if (!ll) return null;
+    for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][2] - pts[i - 1][2]));
+    return { ll: ll, at: at };
+  }
+  function nearestPoint(cp, lat, lon) {
+    const p = map.latLngToContainerPoint([lat, lon]);
+    let best = Infinity, k = -1;
+    cp.ll.forEach((q, i) => {
+      const c = map.latLngToContainerPoint(q), d = (c.x - p.x) * (c.x - p.x) + (c.y - p.y) * (c.y - p.y);
+      if (d < best) { best = d; k = i; }
+    });
+    return { k: k, px: Math.sqrt(best) };
+  }
+  function addSpot(latlng) {
+    const what = spotUi.armed, cp = coursePoints();
+    if (!cp) { toast(what === 'gate' ? 'Tracez d\'abord le circuit : une porte se pose sur le tracé.' : 'Tracez d\'abord le circuit : un tremplin se pose sur le tracé.'); return; }
+    const near = nearestPoint(cp, latlng.lat, latlng.lng);
+    if (near.k < 0 || near.px > SPOT_PX) { toast('Cliquez sur le tracé, ou tout près.'); return; }
+    const list = spotList(what), most = what === 'gate' ? C.LIMITS.maxGates : C.LIMITS.maxJumps;
+    if (list.length >= most) { toast('Le format en accepte ' + most + ' au plus.'); return; }
+    pushUndo();
+    list.push([cp.ll[near.k][0], cp.ll[near.k][1]]);
+    refresh();
+  }
+  function removeSpot(what, i) {
+    pushUndo();
+    spotList(what).splice(i, 1);
+    refresh();
+  }
+  // The box, its buttons, its list and the marks to click away, after each change.
+  function renderSpots() {
+    if (!layers.spots || !map) return;
+    const gHand = $('f-gates-mode').value === 'hand', jHand = $('f-jumps-mode').value === 'hand';
+    $('spot-gate').hidden = !gHand;
+    $('spot-jump').hidden = !jHand;
+    if ((spotUi.armed === 'gate' && !gHand) || (spotUi.armed === 'jump' && !jHand)) armSpot(null);
+    const cp = coursePoints();
+    const sig = JSON.stringify([gHand, jHand, state.gateSpots, state.jumpSpots, cp ? cp.at.length : 0, cp ? cp.at[cp.at.length - 1] : 0]);
+    layers.spots.clearLayers();
+    const rows = [];
+    [['gate', gHand], ['jump', jHand]].forEach(([what, hand]) => {
+      if (!hand) return;
+      spotList(what).forEach((w, i) => {
+        const near = cp ? nearestPoint(cp, w[0], w[1]) : null;
+        rows.push({ what: what, i: i, w: w, at: near && near.k >= 0 ? cp.at[near.k] : -1 });
+        // A DOM marker (not a canvas ring): its click stops before the map's, which would place one again.
+        const ring = L.marker(w, { pane: 'objects', keyboard: false,
+          icon: L.divIcon({ className: '', html: '<div class="spot-ring ' + what + '"></div>', iconSize: [22, 22], iconAnchor: [11, 11] }) });
+        ring.bindTooltip(typo(what === 'gate' ? 'Porte ' + (i + 1) + ' : un clic la retire' : 'Tremplin ' + (i + 1) + ' : un clic le retire'), { direction: 'top' });
+        // Placing the other kind, a click on this mark places one there; otherwise it takes this one away.
+        ring.on('click', (ev) => { L.DomEvent.stopPropagation(ev); if (spotUi.armed && spotUi.armed !== what) addSpot(ev.latlng); else removeSpot(what, i); });
+        ring.addTo(layers.spots);
+      });
+    });
+    const n = state.gateSpots.length * gHand + state.jumpSpots.length * jHand;
+    setText($('spots-count'), n ? '(' + n + ')' : '');
+    if (sig === spotUi.sig) return;
+    spotUi.sig = sig;
+    rows.sort((a, b) => a.at - b.at);
+    const list = $('spot-list');
+    list.textContent = '';
+    rows.forEach((r) => {
+      const li = make('li');
+      li.appendChild(make('span', 'n ' + r.what, String(r.i + 1)));
+      li.appendChild(make('span', 'd', typo((r.what === 'gate' ? 'Porte' : 'Tremplin') + (r.at >= 0 ? ' · ' + fmtDist(r.at) + ' de jeu' : ''))));
+      const go = make('button', '', 'Voir'), del = make('button', 'del', 'Retirer');
+      go.type = del.type = 'button';
+      go.addEventListener('click', () => map.setView(r.w, Math.max(map.getZoom(), 17)));
+      del.addEventListener('click', () => removeSpot(r.what, r.i));
+      li.appendChild(go); li.appendChild(del);
+      list.appendChild(li);
+    });
+  }
+
   function renderWaypointList() {
     const wps = state.waypoints, route = current.route, legs = route && route.legs ? route.legs : [];
     const sig = JSON.stringify([wps.map((w) => [w.lat, w.lon, w.edge < 0]), legs.map((l) => (l.ok ? Math.round(l.length) : -1)), objScale()]);
@@ -7450,7 +7722,8 @@ html.lang-km body { line-height: 1.55; }
         refresh();
       });
     });
-    ['f-narrow', 'f-bridges', 'f-gates', 'f-game-buggy', 'f-game-rally'].forEach((id) => $(id).addEventListener('change', refresh));
+    ['f-narrow', 'f-bridges', 'f-gates-mode', 'f-jumps-mode', 'f-game-buggy', 'f-game-rally'].forEach((id) => $(id).addEventListener('change', refresh));
+    ['gate', 'jump'].forEach((w) => $('spot-' + w).addEventListener('click', () => armSpot(spotUi.armed === w ? null : w)));
     $('f-relief').addEventListener('change', () => { relief.error = null; refresh(); });
     $('f-rsmooth').addEventListener('change', refresh);
     $('relief-retry').addEventListener('click', () => { relief.error = null; refresh(); loadElevation(); });
@@ -7486,7 +7759,8 @@ html.lang-km body { line-height: 1.55; }
     document.addEventListener('keydown', (ev) => {
       if (ev.key === 'Escape') {
         closeMenus();
-        if (objUi.anchor) { objUi.anchor = null; sayArmed(); drawGhost(); } else if (objUi.armed) arm(null); else if (objUi.selected >= 0) selectObject(-1);
+        if (spotUi.armed) armSpot(null);
+        else if (objUi.anchor) { objUi.anchor = null; sayArmed(); drawGhost(); } else if (objUi.armed) arm(null); else if (objUi.selected >= 0) selectObject(-1);
         return;
       }
       if (!(ev.ctrlKey || ev.metaKey) || ev.altKey) return;

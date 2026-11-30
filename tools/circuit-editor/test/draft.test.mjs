@@ -84,3 +84,15 @@ test('boxes: a key to the metre, and whether one holds another', () => {
   assert.ok(!C.boxCovers(big, [10.46, 104.26, 10.52, 104.37]), 'nor to the east');
   assert.ok(!C.boxCovers([10.46, 104.26, 10.52, 104.35], big));
 });
+
+test('a draft keeps the gates and ramps placed by hand', () => {
+  const spots = { gates: [[13.41, 103.85]], jumps: [[13.412, 103.851], [13.413, 103.852]] };
+  const d = C.makeDraft('loop', [[13.41384, 103.856094], [13.415, 103.855]], {}, null, null, '2026-11-30T05:00:00Z', [], [], [], '', spots);
+  const back = C.parseDraft(JSON.stringify(d));
+  assert.deepEqual(JSON.parse(JSON.stringify(back.spots)), spots);
+  const none = C.parseDraft(JSON.stringify(C.makeDraft('loop', [[13.41384, 103.856094]], {}, null, null, '', [], [], [], '', { gates: [], jumps: [] })));
+  assert.equal(none.spots, undefined, 'none placed: nothing written');
+  const bad = C.parseDraft(JSON.stringify({ ...d, spots: { gates: [[200, 0], 'x'], jumps: [[13.4, 103.8]] } }));
+  assert.equal(bad.spots.gates.length, 0, 'a spot off the Earth is dropped');
+  assert.equal(bad.spots.jumps.length, 1);
+});
