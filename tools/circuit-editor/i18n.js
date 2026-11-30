@@ -4,6 +4,12 @@
 // A text missing here stays in French. The object library's names are here too.
 window.CIRCUIT_I18N = {
   en: {
+    "Zones des routes chargées": "Areas of the loaded roads",
+    "Spéciale (D → A)": "Stage (S → F)",
+    "D": "S",
+    "A": "F",
+    "Recherche du nom des deux lieux…": "Looking up the names of the two places…",
+    "Ce jeton peut lire {1} mais pas y écrire (403). Sur GitHub : Settings → Developer settings → Fine-grained tokens, ouvrez le jeton, mettez « Contents » sur « Read and write », puis « Update ». Le jeton reste le même.": "This token can read {1} but not write to it (403). On GitHub: Settings → Developer settings → Fine-grained tokens, open the token, set “Contents” to “Read and write”, then “Update”. The token stays the same.",
     "Circuits publiés": "Published circuits",
     "Ce que le catalogue du site propose aux jeux. Retirer un circuit enlève sa ligne du catalogue et son fichier du site : les jeux ne le proposent plus au téléchargement, ceux qui l'ont déjà le gardent.": "What the site's catalogue offers the games. Removing a circuit takes its line out of the catalogue and its file off the site: the games no longer offer it for download, those who have it already keep it.",
     "Afficher les circuits publiés": "Show the published circuits",
@@ -955,7 +961,6 @@ window.CIRCUIT_I18N = {
     "Spectateurs A": "Spectators A",
     "Spectateurs B": "Spectators B",
     "Spung A": "Spung A",
-    "Spéciale (A → B)": "Special stage (A → B)",
     "Spéciale (de A à B)": "Special stage (from A to B)",
     "Spéciale · {1} km de jeu · {2}": "Special stage · {1} km in game · {2}",
     "Spéciale · {1} m de jeu · {2}": "Special stage · {1} m in game · {2}",
@@ -1328,6 +1333,10 @@ window.CIRCUIT_I18N = {
     "✓ Prêt : {1}": "✓ Ready: {1}"
   },
   km: {
+    "Zones des routes chargées": "តំបន់នៃផ្លូវដែលបានផ្ទុក",
+    "Spéciale (D → A)": "វគ្គពិសេស (D → A)",
+    "Recherche du nom des deux lieux…": "កំពុងស្វែងរកឈ្មោះទីកន្លែងទាំងពីរ…",
+    "Ce jeton peut lire {1} mais pas y écrire (403). Sur GitHub : Settings → Developer settings → Fine-grained tokens, ouvrez le jeton, mettez « Contents » sur « Read and write », puis « Update ». Le jeton reste le même.": "token នេះអាចអាន {1} ប៉ុន្តែមិនអាចសរសេរបានទេ (403)។ នៅលើ GitHub៖ Settings → Developer settings → Fine-grained tokens បើក token ដាក់ «Contents» ជា «Read and write» រួចចុច «Update»។ token នៅដដែល។",
     "Circuits publiés": "សៀគ្វីដែលបានផ្សាយ",
     "Ce que le catalogue du site propose aux jeux. Retirer un circuit enlève sa ligne du catalogue et son fichier du site : les jeux ne le proposent plus au téléchargement, ceux qui l'ont déjà le gardent.": "អ្វីដែលបញ្ជីរបស់គេហទំព័រផ្តល់ជូនហ្គេម។ ការដកសៀគ្វីចេញ គឺដកជួររបស់វាចេញពីបញ្ជី និងឯកសាររបស់វាចេញពីគេហទំព័រ៖ ហ្គេមលែងផ្តល់ឱ្យទាញយកទៀត អ្នកដែលមានវារួចហើយនៅតែរក្សាវាទុក។",
     "Afficher les circuits publiés": "បង្ហាញសៀគ្វីដែលបានផ្សាយ",
@@ -2337,7 +2346,6 @@ window.CIRCUIT_I18N = {
     "Spectateurs B": "អ្នកទស្សនា B",
     "Spung A": "ដើមស្ពង់ A",
     "Spéciale": "វគ្គពិសេស",
-    "Spéciale (A → B)": "វគ្គពិសេស (A → B)",
     "Spéciale (de A à B)": "វគ្គពិសេស (ពី A ទៅ B)",
     "Spéciale · {1} de jeu · {2}": "វគ្គពិសេស · {1} ក្នុងហ្គេម · {2}",
     "Srah Srang": "ស្រះស្រង់",
