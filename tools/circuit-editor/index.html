@@ -423,6 +423,7 @@ html.lang-km body { line-height: 1.55; }
 .ready b { flex: 1 0 100%; }
 .ready span { flex: 1 1 auto; color: var(--ink-soft); font-size: .92em; }
 .ready.ok { border-left-color: var(--ok); background: #ebfbee; }
+.ready.warn { border-left-color: #f08c00; background: #fff4e6; }
 .ready .btn.small { min-height: 32px; padding: 3px 12px; font-size: .92em; }
 .wplist { margin: 0 0 10px; padding: 0; list-style: none; max-height: 260px; overflow-y: auto; }
 .wplist li { display: flex; align-items: center; gap: 8px; padding: 3px 0; border-bottom: 1px solid var(--paper-soft); }
@@ -2704,7 +2705,27 @@ html.lang-km body { line-height: 1.55; }
       var j3 = (lo + 1) % nPts, len = s[lo + 1] - s[lo], t = len > 0 ? (d - s[lo]) / len : 0, dx = x[j3] - x[lo], dy = y[j3] - y[lo], l = Math.sqrt(dx * dx + dy * dy) || 1;
       return { x: x[lo] + dx * t, y: y[lo] + dy * t, tx: dx / l, ty: dy / l };
     }
-    var pa = project(0, 0), pb = project((b.lon - a.lon) * m.lon, (b.lat - a.lat) * m.lat), from = pa.at, to = pb.at;
+    var pa = project(0, 0), from = pa.at;
+    // b on the course: where the course passes the same place twice (a road driven out and
+    // back), the pass within 3 m of the nearest that comes soonest after a, not one behind it.
+    function projectAfter(px, py) {
+      var near = Infinity, k, cand = [];
+      for (k = 0; k < segs; k++) {
+        var j2 = (k + 1) % nPts, dx = x[j2] - x[k], dy = y[j2] - y[k], l2 = dx * dx + dy * dy;
+        var t = l2 > 0 ? Math.max(0, Math.min(1, ((px - x[k]) * dx + (py - y[k]) * dy) / l2)) : 0;
+        var d = Math.sqrt((px - x[k] - dx * t) * (px - x[k] - dx * t) + (py - y[k] - dy * t) * (py - y[k] - dy * t));
+        cand.push([d, s[k] + t * (s[k + 1] - s[k])]);
+        if (d < near) near = d;
+      }
+      var bestAt = null, bestAhead = Infinity;
+      for (k = 0; k < cand.length; k++) {
+        if (cand[k][0] > near + 3) continue;
+        var ahead = closed ? ((cand[k][1] - from) % total + total) % total : Math.abs(cand[k][1] - from);
+        if (ahead < bestAhead) { bestAhead = ahead; bestAt = cand[k][1]; }
+      }
+      return { at: bestAt };
+    }
+    var pb = projectAfter((b.lon - a.lon) * m.lon, (b.lat - a.lat) * m.lat), to = pb.at;
     if (closed && to < from) to += total;
     if (!closed && to < from) { var tmp = from; from = to; to = tmp; }
     var count = Math.min(C.ROW_MAX - 1, Math.max(1, Math.round((to - from) / Math.max(spacing, 0.5)))), out = [];
@@ -3838,7 +3859,8 @@ html.lang-km body { line-height: 1.55; }
   const ROADS_FRESH_DAYS = 30;           // older than this, a box is asked for again (« Reprendre » takes it at any age)
 
   const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
-  const NOMINATIM_MIN_GAP_MS = 1000;     // usage policy: one request a second at most
+  const NOMINATIM_MIN_GAP_MS = 1000;
+  const PHOTO_ON_COURSE_M = 15;          // a photo this close to the course needs no waypoint of its own     // usage policy: one request a second at most
 
   const ELEVATION_URL = 'https://api.open-meteo.com/v1/elevation';
   const ELEVATION_BATCH = 100;           // coordinates per request, the API's maximum
@@ -5052,7 +5074,7 @@ html.lang-km body { line-height: 1.55; }
       case 'road_twice': return 'La même route est empruntée deux fois (sur ' + fmtDist(w.length) + ').';
       case 'self_cross': return w.count > 1 ? 'Le tracé se croise lui-même en ' + w.count + ' endroits.' : 'Le tracé se croise lui-même.';
       case 'hairpin': return (w.count > 1 ? w.count + ' épingles' : 'Une épingle') + ' de moins de ' + w.limit + ' m de rayon après lissage (la plus serrée : ' +
-        NUM(w.radius, 1) + ' m). Déplacez un point ou augmentez le rayon de lissage.';
+        NUM(w.radius, 1) + ' m) : trop serrée pour la voiture, qui s\'y bloquera. Déplacez un point ou augmentez le rayon de lissage.';
       case 'jump_bend': return 'Le tremplin ' + w.n + ' est dans un virage : la voiture risque de sauter hors de la route. Posez-le sur une ligne droite.';
       default: return w.code;
     }
@@ -6385,7 +6407,10 @@ html.lang-km body { line-height: 1.55; }
     if (hadCourse) {
       const line = current.route.line, closed = state.kind === 'loop';
       taken.forEach((ph) => {
-        if (C.nearestOnLine(ph.lat, ph.lon, line.lat, line.lon, closed).dist > max) { far++; return; }
+        const away = C.nearestOnLine(ph.lat, ph.lon, line.lat, line.lon, closed).dist;
+        if (away > max) { far++; return; }
+        // The course already passes there: no waypoint (it could only bend the route).
+        if (away <= PHOTO_ON_COURSE_M) return;
         // A place already shown by an earlier photo has its waypoint.
         const i = state.photos.indexOf(ph);
         if (state.photos.slice(0, i).some((q) => C.distance(q.lat, q.lon, ph.lat, ph.lon) <= C.PHOTO_SPOT_M)) return;
@@ -7045,6 +7070,8 @@ html.lang-km body { line-height: 1.55; }
   }
   function sayArmed() {
     const n = objUi.armed ? objName(objUi.armed) : '';
+    // The spacing « auto » would give the object chosen, shown in the empty field.
+    $('obj-gap').placeholder = objUi.armed ? typo('auto (≈ ' + NUM(Math.round(autoGap())) + ' m)') : 'auto';
     setText($('obj-armed'), !objUi.armed ? ''
       : objUi.mode === 'one' ? 'Cliquez sur la carte pour poser « ' + n + ' » (autant de fois que voulu). Échap pour arrêter.'
       : objUi.anchor ? 'Cliquez où la ligne de « ' + n + ' » finit. Échap pour l\'annuler.'
@@ -7067,8 +7094,17 @@ html.lang-km body { line-height: 1.55; }
   function rowGap() {
     const v = parseFloat(String($('obj-gap').value).replace(',', '.'));
     if (isFinite(v) && v >= 1) return Math.min(v, 500);
+    return autoGap();
+  }
+  // The spacing of a row left on « auto », in real metres: by the object's footprint (a
+  // fence, a stall, a house), and for a tall thin one (a lamp post, a sign, a flag, a
+  // person) by its height, about two and a half heights apart.
+  function autoGap() {
     const e = libById.get(objUi.armed);
-    return Math.max(3, (e ? Math.max(e.w, Math.min(e.d, e.w * 2)) : 4) * objScale() * 1.5);
+    if (!e) return Math.max(3, 4 * objScale() * 1.5);
+    let g = Math.max(e.w, Math.min(e.d, e.w * 2)) * 1.5;
+    if (e.h > 2 * Math.max(e.w, e.d) || (e.h >= 4 && Math.min(e.w, e.d) < 1)) g = Math.max(g, e.h * 2.5);
+    return Math.min(500, Math.max(3, g * objScale()));
   }
   // The heading of a new object at (lat, lon): the one turned by hand, else facing the course, else the last one.
   function newHeading(lat, lon) {
@@ -7205,7 +7241,13 @@ html.lang-km body { line-height: 1.55; }
       const arrow = L.polyline(sh.arrow, { pane: 'objshapes', interactive: false, color: colour, weight: sel ? 3 : 2 }).addTo(layers.objects);
       const mark = L.marker([o.lat, o.lon], { pane: 'objects', icon: objIcon(o, sel), draggable: true, keyboard: false, title: objName(o.kind),
         zIndexOffset: sel ? 1000 : 0, autoPan: true }).addTo(layers.objects);
-      mark.on('click', (ev) => { L.DomEvent.stopPropagation(ev); if (objUi.armed) arm(null); selectObject(i); });
+      mark.on('click', (ev) => {
+        L.DomEvent.stopPropagation(ev);
+        // Placing gates or ramps: a click on an object standing on the course places one there.
+        if (spotUi.armed) { addSpot(ev.latlng); return; }
+        if (objUi.armed) arm(null);
+        selectObject(i);
+      });
       mark.on('contextmenu', (ev) => { L.DomEvent.stopPropagation(ev); L.DomEvent.preventDefault(ev.originalEvent); deleteObject(i); });
       mark.on('dragstart', () => { pushUndo(); });
       mark.on('drag', (ev) => {
@@ -7582,12 +7624,19 @@ html.lang-km body { line-height: 1.55; }
       title = '✓ Prêt : ' + (name.trim() || 'circuit sans nom');
       text = sum + (state.objects.length ? ' · ' + plural(state.objects.length, 'objet', 'objets') : '') + (state.photos.length ? ' · ' + plural(state.photos.length, 'photo', 'photos') : '');
       if (!name.trim()) fix = ['Lui donner un nom', () => goTo('settings', 'f-name')];
+      // A hairpin the buggy cannot take: the file is valid, the race is not.
+      const pin = r.warnings.find((w) => w.code === 'hairpin');
+      if (pin) {
+        title = '⚠ Prêt, mais une épingle de ' + NUM(pin.radius, 1) + ' m de rayon : la voiture ne la passera pas';
+        fix = ['Voir l\'épingle', () => goTo('trace', 'messages')];
+      }
     } else if (n < 2) { title = 'Pas encore de circuit'; text = 'Posez au moins deux points sur les routes.'; fix = ['Aller au tracé', () => goTo('trace')]; }
     else if (s && s.relief && current.pending && !relief.error) { title = 'Presque prêt'; text = 'Le relief arrive…'; }
     else { title = 'Pas encore prêt'; text = sum || 'Le tracé a un problème.'; fix = ['Voir le problème', () => goTo('trace', 'messages')]; }
     setText($('send-ready-title'), typo(title));
     setText($('send-ready-text'), typo(text));
-    $('send-ready').classList.toggle('ok', ok);
+    $('send-ready').classList.toggle('ok', ok && !title.startsWith('⚠'));
+    $('send-ready').classList.toggle('warn', ok && title.startsWith('⚠'));
     go.hidden = !fix;
     if (fix) { setText(go, fix[0]); go.onclick = fix[1]; }
     if ($('f-id').classList.contains('invalid')) document.querySelector('#tab-settings details.adv').open = true;
