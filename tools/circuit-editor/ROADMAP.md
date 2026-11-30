@@ -28,14 +28,14 @@ téléphone.
 | 17 | **Spéciale entre deux lieux** : départ et arrivée par leur nom ou leurs coordonnées, routes chargées le long de la ligne qui les relie, points posés, spéciale tracée | branche `editor/next`, 29 nov. |
 | 18 | **Bibliothèque plus facile** : recherche par plusieurs mots et par mots de tous les jours (fr, en, km), intertitres par famille, favoris ; vignettes refaites (le nouveau krama) | idem, 29 nov. |
 | 14 | **Portes et tremplins posés à la main** : pour chacun, automatiques (ou par le jeu), à la main ou aucun ; un clic sur le tracé les pose, un clic sur la marque les retire. Champ `jumps` du format, dans le hash seulement quand il est là (un circuit fait sans ce choix garde son hash). 3D Buggy retire alors ses propres tremplins et pose ceux du fichier ; le pilote automatique les saute (2 par tour sur la boucle d'essai) | branches `editor/hand-jumps` (site) et `feature/hand-jumps` (3D Buggy), 30 nov. ; Cambodia Rally ne lit pas encore `jumps` (sa branche refuserait un fichier qui l'a) |
+| 10 | **Premier envoi réel** : « Otres Beach → Victory Hill » envoyé depuis l'éditeur publié ; dans 3D Buggy sur le téléphone, il apparaît sous « En ligne », se télécharge, se construit en 1,1 s et se court. Délais mesurés (README, Publication) : 311 s sur `raw`, 67 s sur Pages | `main` du site, 30 nov. |
+| 15 | **Retirer un circuit publié** : « Circuits publiés » et « Retirer » (deux fois), essayé pour de vrai sur un circuit d'essai envoyé puis retiré ; parti du catalogue en 305 s sur `raw`, 64 s sur Pages, son fichier supprimé | `main` du site (PR #9), 30 nov. |
 
 ## À faire, dans l'ordre
 
 | Étape | Contenu | Terminé quand | Attend |
 |---|---|---|---|
-| 10 | **Premier envoi réel** au catalogue avec « Envoyer au jeu », et le délai de mise à jour d'un catalogue déjà publié (`measure-publish-delay.mjs`, lancé avant l'envoi) | un circuit envoyé depuis l'éditeur apparaît dans « Circuits perso » du jeu ; le délai est écrit dans le README (section Publication) | **Stefan** : un jeton GitHub fine-grained (Contents, lecture et écriture, ce seul dépôt) |
 | 11 b | **La page 3D Buggy du site** dit que l'écran « Circuits perso » existe (page suivie : règle d'historique du `CLAUDE.md` du site) | l'historique de la page 3D Buggy est régénéré | **Stefan** : accord pour changer la page publiée |
-| 15 | **Retirer un circuit publié** depuis l'éditeur (son fichier et sa ligne du catalogue), avec confirmation : fait (branche `editor/unpublish`, 30 nov., essayé contre l'API simulée) ; reste l'essai réel | le circuit disparaît du catalogue, le jeu ne le propose plus au téléchargement | jeton avec *Contents : Read and write* (le premier donné, le 30 nov., n'avait que la lecture) |
 
 ## Laissé de côté, sauf demande
 

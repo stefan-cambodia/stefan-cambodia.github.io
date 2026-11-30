@@ -644,6 +644,23 @@ ne correspond pas.
 | `access-control-allow-origin` | `*` | `*` |
 | `ETag`, requête conditionnelle | oui : `If-None-Match` répond 304 | oui : `If-None-Match` répond 304 |
 
+**Mesuré le 30 novembre 2026**, avec un vrai « Envoyer au jeu » puis un vrai « Retirer »
+depuis l'éditeur publié (circuit d'essai `essai-retrait`), en interrogeant le catalogue
+toutes les 10 s depuis avant l'envoi (caches chauds, comme un téléphone qui vient de le
+lire ; `measure-publish-delay.mjs`) :
+
+| Délai jusqu'au nouveau catalogue | `raw.githubusercontent.com` | GitHub Pages |
+|---|---|---|
+| après l'envoi (le circuit apparaît) | 311 s | 67 s |
+| après le retrait (le circuit disparaît) | 305 s | 64 s |
+
+L'API de GitHub a accepté l'envoi en 12 s (fichier puis catalogue) et le retrait en 6 s.
+Sur le téléphone (3D Buggy, « Circuits perso → Actualiser »), « Otres Beach → Victory
+Hill », envoyé le même jour, est apparu sous « En ligne », s'est téléchargé et s'est
+construit en 1,1 s. Les jeux lisant `raw` d'abord, un circuit envoyé y paraît au bout de
+5 minutes au plus ; la copie Pages est plus rapide après un envoi, mais plus lente à
+servir un catalogue resté en cache (`max-age=600`).
+
 **Choix** : les jeux lisent d'abord
 `https://raw.githubusercontent.com/stefan-cambodia/stefan-cambodia.github.io/main/tracks/index.json`,
 et se rabattent sur `https://stefan-cambodia.github.io/tracks/index.json` si la première
