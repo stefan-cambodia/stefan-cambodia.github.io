@@ -124,6 +124,7 @@ small { color: var(--ink-soft); font-size: .86em; }
   background: var(--paper); color: var(--ink); font: inherit; font-size: 16px; }
 .field input:focus-visible, .field select:focus-visible, .search input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 .field input.invalid { border-color: var(--bad); }
+.field input:disabled, .field select:disabled { background: var(--paper-soft); color: #9aa4ae; cursor: not-allowed; }
 .field small { display: block; margin-top: 3px; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
 .check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 9px 0; cursor: pointer; }
@@ -237,6 +238,7 @@ kbd { padding: 0 4px; border: 1px solid var(--line); border-radius: 4px; font: i
 .checks-row { display: flex; gap: 18px; flex-wrap: wrap; }
 .checks-row .check { padding: 4px 0; min-height: 36px; }
 .help summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.help summary .muted { margin-left: .35em; }   /* a flex summary drops the space before its count */
 .help ul, .help ol { margin: 0 0 12px; padding-left: 20px; }
 .help li { margin-bottom: 5px; }
 .legend { color: var(--ink-soft); font-size: .9em; }
@@ -582,7 +584,7 @@ html.lang-km body { line-height: 1.55; }
         <div class="row">
           <div class="seg wide" role="group" aria-label="Type de parcours">
             <button type="button" id="kind-loop" class="seg-btn on" aria-pressed="true">Boucle</button>
-            <button type="button" id="kind-stage" class="seg-btn" aria-pressed="false">Spéciale (A → B)</button>
+            <button type="button" id="kind-stage" class="seg-btn" aria-pressed="false">Spéciale (D → A)</button>
           </div>
         </div>
         <label class="check"><input type="checkbox" id="allow-tracks" checked>
@@ -4152,7 +4154,9 @@ html.lang-km body { line-height: 1.55; }
     roadRenderer = L.canvas({ pane: 'roads', padding: 0.3 });
     routeRenderer = L.canvas({ pane: 'route', padding: 0.3 });
 
-    layers.areas = L.layerGroup().addTo(map);
+    layers.areas = L.layerGroup();
+    // The boxes whose roads are loaded: shown unless hidden from the « Affichage » menu (kept on this computer).
+    if (loadPref(AREAS_PREF) !== 'hidden') layers.areas.addTo(map);
     layers.roads = {};
     ['other', 'track', 'minor', 'major'].forEach((family) => { layers.roads[family] = L.layerGroup().addTo(map); });
     layers.imported = L.layerGroup().addTo(map);
@@ -4278,7 +4282,7 @@ html.lang-km body { line-height: 1.55; }
     const res = C.addOverpass(graph, data);
     drawWays(res.ways);
     L.rectangle([[box[0], box[1]], [box[2], box[3]]], {
-      renderer: roadRenderer, pane: 'roads', interactive: false, color: '#0b7285', weight: 1.5, dashArray: '5 5', fillOpacity: 0.04
+      renderer: roadRenderer, pane: 'roads', interactive: false, color: '#0b7285', weight: 1, opacity: 0.45, dashArray: '4 6', fillOpacity: 0.02
     }).addTo(layers.areas);
     roads.areas.push(box);
     return res.ways.length;
@@ -4628,6 +4632,26 @@ html.lang-km body { line-height: 1.55; }
     return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat: lat, lon: lon, name: q.trim() } : null;
   }
   // The first place Nominatim gives for `q`, or null; throws an Error ready to show.
+  // The name of what lies at a point (Nominatim reverse, one request a second):
+  // a village, a district, a road; '' when there is none or the service fails.
+  async function placeName(lat, lon) {
+    const wait = Math.max(0, NOMINATIM_MIN_GAP_MS - (Date.now() - search.last));
+    if (wait) await new Promise((done) => setTimeout(done, wait));
+    search.last = Date.now();
+    try {
+      const r = await fetchText(NOMINATIM_URL.replace(/\/search$/, '/reverse') + '?format=jsonv2&zoom=16&accept-language=' + LANG +
+        '&lat=' + lat.toFixed(6) + '&lon=' + lon.toFixed(6), { headers: { Accept: 'application/json' } }, 15000);
+      if (!r.ok) return '';
+      const d = JSON.parse(r.text);
+      if (!d || typeof d !== 'object' || Array.isArray(d)) return '';
+      const ad = d.address && typeof d.address === 'object' ? d.address : {};
+      const names = [d.name, ad.tourism, ad.amenity, ad.leisure, ad.neighbourhood, ad.suburb, ad.village, ad.hamlet, ad.road, ad.town, ad.city]
+        .filter((v) => typeof v === 'string' && v.trim());
+      // In French or English, a name in Latin letters first (a sangkat may be named in Khmer script only).
+      const pick = (LANG === 'km' ? null : names.find((v) => /[A-Za-z]/.test(v))) || names[0];
+      return pick ? pick.trim().slice(0, 36) : '';
+    } catch (e) { return ''; }
+  }
   async function geocodeOne(q) {
     const ll = parseLatLon(q);
     if (ll) return ll;
@@ -4713,9 +4737,15 @@ html.lang-km body { line-height: 1.55; }
       }
       if (!placed) { abStatus('Pas de route à moins de ' + NUM(AB_SNAP_M[AB_SNAP_M.length - 1] / 1000) + ' km de l\'un des deux lieux.', true); return; }
       if (!routed) { abStatus('Pas de chemin par la route entre les deux lieux dans la zone chargée : chargez les routes autour (« Charger les routes de la zone »), le tracé se fera.', true); return; }
-      const na = parseLatLon(qa) ? '' : qa.split(',')[0].trim(), nb = parseLatLon(qb) ? '' : qb.split(',')[0].trim();
+      let na = parseLatLon(qa) ? '' : qa.split(',')[0].trim(), nb = parseLatLon(qb) ? '' : qb.split(',')[0].trim();
+      // Given as coordinates: the place's own name from the map, for the circuit's name.
+      if (!$('f-name').value.trim() && (!na || !nb)) {
+        abStatus('Recherche du nom des deux lieux…');
+        if (!na) na = await placeName(a.lat, a.lon);
+        if (!nb) nb = await placeName(b.lat, b.lon);
+      }
       if (!$('f-name').value.trim() && na && nb) {
-        $('f-name').value = na + ' → ' + nb;
+        $('f-name').value = na === nb ? na : na + ' → ' + nb;
         $('f-name').dispatchEvent(new Event('input', { bubbles: true }));
         $('f-name').dispatchEvent(new Event('change', { bubbles: true }));
       }
@@ -4724,6 +4754,9 @@ html.lang-km body { line-height: 1.55; }
         map.fitBounds([[Math.min.apply(null, line.lat), Math.min.apply(null, line.lon)], [Math.max.apply(null, line.lat), Math.max.apply(null, line.lon)]], { padding: [60, 60], animate: false });
       }
       abStatus('Spéciale tracée : ' + fmtDist(current.route.length) + ' de route de « ' + (na || qa) + ' » à « ' + (nb || qb) + ' ». « Annuler » revient au tracé d\'avant.');
+      // Done: the box closes so the figures of the stage show; the toast says what happened.
+      $('ab-box').open = false;
+      toast($('ab-status').textContent);
     } finally {
       $('ab-go').disabled = false;
     }
@@ -4955,7 +4988,8 @@ html.lang-km body { line-height: 1.55; }
     state.waypoints.forEach((w, i) => {
       const finish = state.kind === 'stage' && i === n - 1 && n > 1;
       const cls = 'wp' + (w.edge < 0 ? ' lost' : i === 0 ? ' start' : finish ? ' finish' : '');
-      const label = i === 0 ? 'D' : finish ? 'A' : String(i + 1);
+      // D: départ, A: arrivée (S and F in English, through tr()).
+      const label = i === 0 ? tr('D') : finish ? tr('A') : String(i + 1);
       const name = i === 0 ? 'Départ' : finish ? 'Arrivée' : 'Point ' + (i + 1);
       const marker = L.marker([w.lat, w.lon], {
         icon: L.divIcon({ className: '', html: '<div class="' + cls + '">' + label + '</div>', iconSize: [30, 30], iconAnchor: [15, 15] }),
@@ -6551,8 +6585,12 @@ html.lang-km body { line-height: 1.55; }
     return new TextDecoder('utf-8').decode(bytes);
   }
 
-  function githubError(status, what) {
+  function githubError(status, what, said) {
     const repo = GITHUB_OWNER + '/' + GITHUB_REPO;
+    // GitHub's own words for a token that may read the repository but not write in it.
+    if (status === 403 && /not accessible by personal access token/i.test(said || '')) {
+      return new Error('Ce jeton peut lire ' + repo + ' mais pas y écrire (403). Sur GitHub : Settings → Developer settings → Fine-grained tokens, ouvrez le jeton, mettez « Contents » sur « Read and write », puis « Update ». Le jeton reste le même.');
+    }
     if (status === 401) return new Error('GitHub refuse le jeton (401) : il est faux, expiré ou révoqué. Créez-en un nouveau.');
     if (status === 403) return new Error('GitHub refuse l\'accès (403) : le jeton doit avoir la permission « Contents : Read and write » sur ' + repo + '. Si c\'est le cas, trop de requêtes ont été faites : réessayez dans une heure.');
     if (status === 404) return new Error('GitHub ne trouve pas ' + repo + ' avec ce jeton (404) : vérifiez qu\'il est limité à ce dépôt et qu\'il a la permission « Contents : Read and write ».');
@@ -6579,7 +6617,7 @@ html.lang-km body { line-height: 1.55; }
     // 404: no such file yet. (A token without access to the repository gets 404
     // too; the write that follows then fails with the same code and says so.)
     if (r.status === 404) return null;
-    if (!r.ok) throw githubError(r.status, path);
+    if (!r.ok) throw githubError(r.status, path, r.text);
     let info;
     try { info = JSON.parse(r.text); } catch (e) { throw new Error('Réponse illisible de GitHub pour ' + path + '.'); }
     if (!info || typeof info.sha !== 'string') throw new Error(path + ' n\'est pas un fichier sur GitHub.');
@@ -6605,7 +6643,7 @@ html.lang-km body { line-height: 1.55; }
       const r = await githubWrite(path, token, makeText(existing), existing ? existing.sha : null, message(existing));
       if (r.ok) { try { return JSON.parse(r.text); } catch (e) { return {}; } }
       if ((r.status === 409 || r.status === 422) && attempt === 0) continue;
-      throw githubError(r.status, path);
+      throw githubError(r.status, path, r.text);
     }
     return {};
   }
@@ -6687,7 +6725,7 @@ html.lang-km body { line-height: 1.55; }
       const there = C.isValidId(e.id) ? await githubRead(file, token, false) : null;
       if (there) {
         const r = await githubDelete(file, token, there.sha, 'Custom tracks: remove ' + e.id);
-        if (!r.ok) throw githubError(r.status, file);
+        if (!r.ok) throw githubError(r.status, file, r.text);
       }
       setText(status, gone || there
         ? '« ' + (e.name || e.id) + ' » est retiré. Les jeux ne le proposent plus au téléchargement (GitHub peut mettre jusqu\'à 5 minutes) ; ceux qui l\'ont déjà le gardent.'
@@ -7361,6 +7399,13 @@ html.lang-km body { line-height: 1.55; }
     $('app').classList.toggle('nopanel');
     setTimeout(() => { map.invalidateSize(); renderRelief(); }, 30);
   }
+  const AREAS_PREF = 'circuit-editor.show-areas';
+  function toggleAreas() {
+    const on = !map.hasLayer(layers.areas);
+    if (on) layers.areas.addTo(map); else map.removeLayer(layers.areas);
+    savePref(AREAS_PREF, on ? null : 'hidden');
+  }
+
   function setBase(name) {
     const layer = baseLayers[name];
     if (!layer || map.hasLayer(layer)) return;
@@ -7411,6 +7456,7 @@ html.lang-km body { line-height: 1.55; }
     { menu: 'view', label: 'Fond : satellite', run: () => setBase('Satellite (Esri)'), on: () => map && map.hasLayer(baseLayers['Satellite (Esri)']), words: 'photo aérienne vue' },
     { menu: 'view', label: 'Fond : relief', run: () => setBase('Relief (OpenTopoMap)'), on: () => map && map.hasLayer(baseLayers['Relief (OpenTopoMap)']), words: 'topographique courbes' },
     { menu: 'view', sep: true },
+    { menu: 'view', label: 'Zones des routes chargées', run: toggleAreas, on: () => !!(map && layers.areas && map.hasLayer(layers.areas)), words: 'cadres rectangles pointillés' },
     { menu: 'view', label: 'Panneau du circuit', keys: 'P', run: togglePanel, on: () => !$('app').classList.contains('nopanel'), words: 'masquer afficher plein écran carte' }
   ].concat(STEPS.map((st, i) => ({ menu: 'view', label: 'Étape ' + (i + 1) + ' : ' + st[1], keys: String(i + 1), run: () => goTo(st[0]), step: true }))).concat([
     { menu: 'help', label: 'Pour commencer', run: () => showWelcome(true), words: 'premiers pas guide' },
@@ -7668,7 +7714,7 @@ html.lang-km body { line-height: 1.55; }
     let at = 0, known = true;
     wps.forEach((w, i) => {
       const li = make('li', i === 0 ? 'start' : (w.edge < 0 ? 'lost' : ''));
-      li.appendChild(make('span', 'n', i === 0 ? 'D' : String(i + 1)));
+      li.appendChild(make('span', 'n', i === 0 ? tr('D') : String(i + 1)));
       li.appendChild(make('span', 'd', i === 0 ? 'départ' : known ? typo(fmtDist(at / k) + ' de jeu') : '—'));
       const go = make('button', '', 'Voir'), del = make('button', 'del', 'Retirer');
       go.type = del.type = 'button';

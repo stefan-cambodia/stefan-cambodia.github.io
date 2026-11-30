@@ -148,6 +148,12 @@ class Network:
             return self.overpass(route, request, host)
         if host == "api.open-meteo.com":
             return self.elevation(route, url)
+        if host == "nominatim.openstreetmap.org" and url.path == "/reverse":
+            # What lies at a point: a name made from the latitude, to tell the two ends apart.
+            q = dict(urllib.parse.parse_qsl(url.query))
+            self.reverse_calls = getattr(self, "reverse_calls", 0) + 1
+            body = {"name": "", "address": {"village": "Lieu %s" % q.get("lat", "?")[:7], "country": "Cambodge"}}
+            return route.fulfill(status=200, content_type="application/json", body=json.dumps(body), headers=CORS)
         if host == "nominatim.openstreetmap.org":
             self.nominatim_calls.append(url.query)
             body = [{"display_name": "Angkor Vat, Siem Reap, Cambodge", "lat": "13.4125", "lon": "103.8666",
@@ -1434,6 +1440,7 @@ def ab_run(context, net, errors, base, shots):
     page.fill("#ab-to", "%.6f %.6f" % b)
     page.press("#ab-to", "Enter")
     page.wait_for_function("document.getElementById('ab-status').textContent.includes('Spéciale tracée')", timeout=30000)
+    check(page.evaluate("document.getElementById('ab-box').open") is False, "two places: the box closes once the stage is drawn, its figures show")
     st = page.evaluate("""(() => { const e = window.circuitEditor, rt = e.current.route;
       return { kind: e.state.kind, wps: e.state.waypoints.map(w => [w.lat, w.lon]), ok: !!(rt && rt.ok), len: rt ? rt.length : 0,
                name: document.getElementById('f-name').value }; })()""")
@@ -1443,7 +1450,9 @@ def ab_run(context, net, errors, base, shots):
           "two places: a stage from the first to the second on the roads (%d m)" % st["len"])
     check(len(net.nominatim_calls) == nominatim and len(net.overpass_calls) > overpass,
           "two places: coordinates need no search; the roads between them are loaded")
-    check(st["name"] == "", "two places given as coordinates: no name made up from numbers")
+    want = "Lieu %s → Lieu %s" % (("%.6f" % a[0])[:7], ("%.6f" % b[0])[:7])
+    check(st["name"] == want and getattr(net, "reverse_calls", 0) == 2,
+          "two places given as coordinates: named after what the map has there (%s)" % st["name"])
     page.click("#undo")
     page.wait_for_function("window.circuitEditor.state.waypoints.length === 0")
     check(True, "two places: one « Annuler » takes the stage away")
