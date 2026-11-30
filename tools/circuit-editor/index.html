@@ -216,6 +216,11 @@ kbd { padding: 0 4px; border: 1px solid var(--line); border-radius: 4px; font: i
   font-size: 1.3em; font-weight: 700; pointer-events: none; }
 .circuits { margin: 0 0 12px; padding: 0; list-style: none; }
 .circuits li { display: flex; align-items: stretch; gap: 6px; margin: 0 0 6px; }
+#published li.circuit { align-items: center; flex-wrap: wrap; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+#published li .info { flex: 1 1 60%; min-width: 0; }
+#published li .info b, #published li .info small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#published li.asking { border-color: var(--bad); }
+#published li .ask { flex: 1 0 100%; font-weight: 600; }
 .circuit-open { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--radius);
   background: var(--paper); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .circuit-open:hover { background: var(--paper-soft); }
@@ -798,6 +803,13 @@ html.lang-km body { line-height: 1.55; }
         <label class="check"><input type="checkbox" id="f-remember"><span>Mémoriser le jeton sur cet appareil</span></label>
         <button type="button" id="send" class="btn primary wide" disabled>Envoyer au jeu</button>
         <div id="send-status" class="send-status" role="status" aria-live="polite"></div>
+
+        <h2>Circuits publiés</h2>
+        <p class="note">Ce que le catalogue du site propose aux jeux. Retirer un circuit enlève sa ligne du catalogue et son
+          fichier du site : les jeux ne le proposent plus au téléchargement, ceux qui l'ont déjà le gardent.</p>
+        <button type="button" id="published-load" class="btn small">Afficher les circuits publiés</button>
+        <ul id="published" class="circuits" aria-label="Circuits publiés"></ul>
+        <p id="published-status" class="note" role="status" aria-live="polite"></p>
 
         <details class="help">
           <summary>Créer le jeton</summary>
@@ -2604,6 +2616,17 @@ html.lang-km body { line-height: 1.55; }
     for (i = 0; i < tracks.length; i++) if (tracks[i] && tracks[i].id === entry.id) { tracks[i] = entry; found = true; }
     if (!found) tracks.push(entry);
     return { format: C.CATALOG_FORMAT, version: 1, updated: updated, tracks: tracks };
+  };
+
+  // The catalogue without the entry `id`: { catalog, removed } (removed: the
+  // entry taken out, or null when there was none). Throws as updateCatalog does.
+  C.removeFromCatalog = function (catalog, id, updated) {
+    if (!catalog || typeof catalog !== 'object' || catalog.format !== C.CATALOG_FORMAT || !Array.isArray(catalog.tracks)) throw new Error('bad_catalog');
+    var removed = null, tracks = catalog.tracks.filter(function (e) {
+      if (e && e.id === id) { removed = e; return false; }
+      return true;
+    });
+    return { catalog: { format: C.CATALOG_FORMAT, version: 1, updated: removed ? updated : catalog.updated, tracks: tracks }, removed: removed };
   };
 
   C.serializeCatalog = function (cat) {
@@ -6424,6 +6447,94 @@ html.lang-km body { line-height: 1.55; }
     return {};
   }
 
+  function githubDelete(path, token, sha, message) {
+    return github('DELETE', path, token, { message: message, sha: sha, branch: GITHUB_BRANCH });
+  }
+
+  // « Circuits publiés »: the catalogue as the branch has it now (the API, not a
+  // cache), each circuit with « Retirer », asked twice.
+  const published = { tracks: null, asking: '' };
+  // keep: leave what the status line says (the outcome of a removal).
+  async function loadPublished(keep) {
+    const token = $('f-token').value.trim(), status = $('published-status');
+    const say = (text) => { if (keep !== true) setText(status, text); };
+    if (!token) { setText(status, 'Collez d\'abord le jeton GitHub ci-dessus : la liste se lit sur GitHub même, sans attendre son cache.'); return; }
+    say('Lecture du catalogue…');
+    try {
+      const cur = await githubRead(TRACKS_DIR + '/' + CATALOG_FILE, token, true);
+      let cat = null;
+      if (cur) { try { cat = JSON.parse(cur.text); } catch (e) { cat = null; } }
+      published.tracks = cat && Array.isArray(cat.tracks) ? cat.tracks.filter((e) => e && typeof e.id === 'string') : [];
+      say(cur ? '' : 'Le site n\'a pas encore de catalogue.');
+    } catch (err) {
+      published.tracks = null;
+      setText(status, err.message);
+    }
+    renderPublished();
+  }
+  function renderPublished() {
+    const list = $('published');
+    list.textContent = '';
+    if (!published.tracks) return;
+    if (!published.tracks.length) { list.appendChild(make('li', 'note', 'Aucun circuit publié.')); return; }
+    published.tracks.forEach((e) => {
+      const li = make('li', 'circuit'), info = make('div', 'info');
+      info.appendChild(make('b', '', typeof e.name === 'string' ? e.name : e.id));
+      const km = isFinite(e.length_game_m) ? fmtDist(e.length_game_m) + ' de jeu' : '';
+      const when = isFinite(Date.parse(e.updated)) ? new Date(e.updated).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+      const kind = e.kind === 'stage' ? 'Spéciale' : 'Boucle';
+      info.appendChild(make('small', '', typo(km && when ? kind + ' · ' + km + ' · envoyé le ' + when : kind)));
+      li.appendChild(info);
+      if (published.asking === e.id) {
+        li.classList.add('asking');
+        li.appendChild(make('span', 'ask', typo('Retirer « ' + (e.name || e.id) + ' » du catalogue et du site ?')));
+        const yes = make('button', 'btn small danger', 'Oui, retirer'), no = make('button', 'btn small', 'Annuler');
+        yes.type = no.type = 'button';
+        yes.addEventListener('click', () => unpublish(e));
+        no.addEventListener('click', () => { published.asking = ''; renderPublished(); });
+        li.appendChild(yes); li.appendChild(no);
+      } else {
+        const del = make('button', 'btn small', 'Retirer');
+        del.type = 'button';
+        del.addEventListener('click', () => { published.asking = e.id; renderPublished(); });
+        li.appendChild(del);
+      }
+      list.appendChild(li);
+    });
+  }
+  // The catalogue first (the games stop offering it), then the file.
+  async function unpublish(e) {
+    const token = $('f-token').value.trim(), status = $('published-status');
+    published.asking = '';
+    if (!token) { setText(status, 'Collez d\'abord le jeton GitHub ci-dessus.'); renderPublished(); return; }
+    setText(status, 'Retrait de « ' + (e.name || e.id) + ' »…');
+    try {
+      let gone = false;
+      await githubPut(TRACKS_DIR + '/' + CATALOG_FILE, token, true, (existing) => {
+        let cat = null;
+        if (existing) { try { cat = JSON.parse(existing.text); } catch (err) { cat = null; } }
+        let r;
+        try { r = C.removeFromCatalog(cat, e.id, nowIso()); } catch (err) {
+          throw new Error('Le fichier ' + TRACKS_DIR + '/' + CATALOG_FILE + ' du site n\'est pas un catalogue : il n\'a pas été touché.');
+        }
+        gone = !!r.removed;
+        return C.serializeCatalog(r.catalog);
+      }, () => 'Custom tracks: catalogue without ' + e.id);
+      const file = TRACKS_DIR + '/' + (C.isValidId(e.id) ? e.id : '') + '.cambotrack.json';
+      const there = C.isValidId(e.id) ? await githubRead(file, token, false) : null;
+      if (there) {
+        const r = await githubDelete(file, token, there.sha, 'Custom tracks: remove ' + e.id);
+        if (!r.ok) throw githubError(r.status, file);
+      }
+      setText(status, gone || there
+        ? '« ' + (e.name || e.id) + ' » est retiré. Les jeux ne le proposent plus au téléchargement (GitHub peut mettre jusqu\'à 5 minutes) ; ceux qui l\'ont déjà le gardent.'
+        : '« ' + (e.name || e.id) + ' » n\'était déjà plus publié.');
+    } catch (err) {
+      setText(status, err.message);
+    }
+    await loadPublished(true).catch(() => {});
+  }
+
   async function onSend() {
     const box = $('send-status'), token = $('f-token').value.trim();
     const say = (text, bad) => { box.textContent = ''; box.className = 'send-status' + (bad ? ' bad' : ''); box.appendChild(make('p', '', text)); };
@@ -6450,6 +6561,7 @@ html.lang-km body { line-height: 1.55; }
       }, () => 'Custom tracks: catalogue entry for ' + id);
 
       keepCircuit(true);
+      if (published.tracks) loadPublished(true);
       box.textContent = ''; box.className = 'send-status';
       const done = make('div', 'done');
       done.appendChild(make('p', '', '« ' + out.track.name + ' » est envoyé.'));
@@ -7468,6 +7580,7 @@ html.lang-km body { line-height: 1.55; }
       onOpenFile(file);
     });
     $('send').addEventListener('click', onSend);
+    $('published-load').addEventListener('click', () => loadPublished());
     initToken();
   }
 
