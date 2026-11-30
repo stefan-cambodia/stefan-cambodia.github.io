@@ -199,7 +199,7 @@ class Network:
     def github(self, route, request, url):
         headers = dict(CORS)
         headers["access-control-allow-headers"] = "authorization, content-type, x-github-api-version, accept"
-        headers["access-control-allow-methods"] = "GET, PUT, OPTIONS"
+        headers["access-control-allow-methods"] = "GET, PUT, DELETE, OPTIONS"
         if request.method == "OPTIONS":
             return route.fulfill(status=204, headers=headers)
         path = urllib.parse.unquote(url.path).split("/contents/", 1)[-1]
@@ -239,6 +239,15 @@ class Network:
             self.github_files[path] = (sha, data)
             return reply(200 if existing else 201, {"content": {"path": path, "sha": sha},
                                                     "commit": {"sha": "c0ffee", "html_url": "https://github.com/example/commit/c0ffee"}})
+        if request.method == "DELETE":
+            body = json.loads(request.post_data)
+            existing = self.github_files.get(path)
+            if not existing:
+                return reply(404, {"message": "Not Found"})
+            if body.get("sha") != existing[0] or body.get("branch") != "main":
+                return reply(409, {"message": "sha mismatch"})
+            del self.github_files[path]
+            return reply(200, {"content": None, "commit": {"sha": "dead", "html_url": "https://github.com/example/commit/dead"}})
         return reply(405, {"message": "method"})
 
 
@@ -586,6 +595,38 @@ def desktop_run(context, net, errors, base, shots, tmp):
     page.uncheck("#f-remember")
     check(page.evaluate("localStorage.getItem('circuit-editor.github-token')") is None, "unticking forgets it at once")
     shot(page, shots, "desktop-sent.png")
+
+    # « Circuits publiés »: the list from GitHub, « Retirer » asked twice, the catalogue first, then the file.
+    page.fill("#f-token", "")
+    page.click("#published-load")
+    check("jeton" in page.inner_text("#published-status"), "the published circuits need the token")
+    page.fill("#f-token", FAKE_TOKEN)
+    page.click("#published-load")
+    page.wait_for_function("document.querySelectorAll('#published li.circuit').length === 2", timeout=30000)
+    names = page.inner_text("#published")
+    check("Autre" in names and "bout en bout" in names.lower(), "both circuits of the catalogue are listed")
+    row = page.locator("#published li.circuit", has_text="Autre")
+    row.locator("button", has_text="Retirer").click()
+    check(page.locator("#published li.asking").count() == 1, "« Retirer » asks first")
+    page.locator("#published li.asking button", has_text="Annuler").click()
+    check(page.locator("#published li.asking").count() == 0 and len(json.loads(net.github_files["tracks/index.json"][1])["tracks"]) == 2,
+          "« Annuler »: nothing is touched")
+    net.github_files["tracks/someone-else.cambotrack.json"] = ("f00d", b"{}")
+    net.github_log.clear()
+    page.locator("#published li.circuit", has_text="Autre").locator("button", has_text="Retirer").click()
+    page.locator("#published li.asking button", has_text="Oui, retirer").click()
+    try:
+        page.wait_for_function("document.getElementById('published-status').textContent.includes('retiré')", timeout=15000)
+    except Exception:
+        print("DEBUG", page.inner_text("#published-status"), net.github_log[-4:])
+        raise
+    page.wait_for_function("document.querySelectorAll('#published li.circuit').length === 1", timeout=30000)
+    left = json.loads(net.github_files["tracks/index.json"][1])["tracks"]
+    writes = [(m, p.split("/contents/")[-1]) for m, p, _, _, _ in net.github_log if m in ("PUT", "DELETE")]
+    check([e["id"] for e in left] == ["essai-de-bout-en-bout"] and "tracks/someone-else.cambotrack.json" not in net.github_files,
+          "« Oui, retirer »: its line leaves the catalogue and its file the site, the other circuit stays")
+    check(writes == [("PUT", "tracks/index.json"), ("DELETE", "tracks/someone-else.cambotrack.json")], "the catalogue first, then the file (%s)" % writes)
+    shot(page, shots, "desktop-published.png")
 
     # Stage mode, tracks off.
     page.click("#tabbtn-trace")

@@ -801,3 +801,22 @@ test('settings: defaults of the brief, values kept in range', () => {
   assert.equal(C.REF_SPEED, 17.75);
   near(21300 / C.REF_SPEED, 20 * 60, 0.5);       // the 21.3 km stage takes 20 minutes
 });
+
+test('catalogue: a circuit taken out, the others kept, and a catalogue that is not one refused', () => {
+  const when = '2026-11-30T05:00:00Z';
+  const a = { id: 'a', name: 'A' }, b = { id: 'b', name: 'B' };
+  const cat = { format: C.CATALOG_FORMAT, version: 1, updated: '2026-11-26T15:00:00Z', tracks: [a, b] };
+  const r = C.removeFromCatalog(cat, 'a', when);
+  assert.equal(r.removed.id, 'a');
+  assert.deepEqual(plain(r.catalog.tracks).map((e) => e.id), ['b']);
+  assert.equal(r.catalog.updated, when);
+  assert.equal(cat.tracks.length, 2, 'the catalogue read is left as it was');
+  const none = C.removeFromCatalog(cat, 'zzz', when);
+  assert.equal(none.removed, null);
+  assert.equal(none.catalog.updated, cat.updated, 'nothing taken out: the date stays');
+  assert.throws(() => C.removeFromCatalog({ tracks: [] }, 'a', when));
+  assert.throws(() => C.removeFromCatalog(null, 'a', when));
+  // What is written reads back as a catalogue.
+  const text = C.serializeCatalog(r.catalog);
+  assert.equal(JSON.parse(text).tracks.length, 1);
+});

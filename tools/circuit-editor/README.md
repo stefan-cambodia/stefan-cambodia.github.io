@@ -184,6 +184,13 @@ Onglet « Envoi » :
 
 Renvoyer un circuit avec le même identifiant **remplace** le précédent.
 
+« **Circuits publiés** » (même onglet, avec le jeton) : la liste que le catalogue du site
+propose aux jeux, lue sur GitHub même (pas dans un cache). « Retirer », puis « Oui,
+retirer », enlève d'abord la ligne du circuit du catalogue (les jeux cessent de le proposer
+au téléchargement, après au plus 5 minutes de cache), puis son fichier du site. Un joueur
+qui l'a déjà téléchargé le garde, avec ses meilleurs temps. Deux commits sur `main` :
+`Custom tracks: catalogue without <id>`, `Custom tracks: remove <id>`.
+
 ### 3. Jouer
 
 Dans le jeu : « **Circuits perso → Actualiser** ». Le nouveau circuit peut mettre quelques
@@ -552,7 +559,7 @@ chacun avec ses conditions.
 | **cdnjs** | Leaflet 1.9.4. | Fichiers épinglés par leur empreinte SRI (ci-dessous). |
 | **Overture Maps** `tiles.overturemaps.org` | Le décor du lieu réel, à l'export (bâtiments, eau, sol). | Données ODbL (OpenStreetMap, Microsoft ML Buildings) et CC BY 4.0 (ESA WorldCover) : la mention est écrite dans `scenery.source`. Archives publiques lues par requêtes « Range », sans clé. |
 | **jsDelivr** | Le décodeur des photos HEIC, libheif-js 1.23.5 (libheif en WebAssembly, LGPL-3.0, 2 Mo). | Chargé seulement quand une photo HEIC est importée, épinglé par son empreinte SRI (ci-dessous). |
-| **API GitHub** | « Envoyer au jeu ». | Seulement avec le jeton de l'utilisateur, seulement sur `tracks/` du dépôt du site. |
+| **API GitHub** | « Envoyer au jeu », « Circuits publiés » et « Retirer ». | Seulement avec le jeton de l'utilisateur, seulement sur `tracks/` du dépôt du site. |
 
 > **Open-Meteo est gratuit pour un usage non commercial.** Les deux jeux sont gratuits
 > aujourd'hui. Si l'un d'eux devenait payant, ce point serait à revoir : offre commerciale
@@ -678,7 +685,7 @@ que depuis le lancement.
 ## Tests
 
 ```sh
-node --test tools/circuit-editor/test/                 # 141 tests, sans dépendance (essayé avec Node 26)
+node --test tools/circuit-editor/test/                 # 142 tests, sans dépendance (essayé avec Node 26)
 python3 tools/circuit-editor/test/e2e_playwright.py    # un navigateur, réseau simulé
 node tools/circuit-editor/test/make-fixtures.mjs       # réécrit les fichiers d'exemple
 ```

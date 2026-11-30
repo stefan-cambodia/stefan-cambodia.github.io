@@ -35,7 +35,7 @@ téléphone.
 |---|---|---|---|
 | 10 | **Premier envoi réel** au catalogue avec « Envoyer au jeu », et le délai de mise à jour d'un catalogue déjà publié (`measure-publish-delay.mjs`, lancé avant l'envoi) | un circuit envoyé depuis l'éditeur apparaît dans « Circuits perso » du jeu ; le délai est écrit dans le README (section Publication) | **Stefan** : un jeton GitHub fine-grained (Contents, lecture et écriture, ce seul dépôt) |
 | 11 b | **La page 3D Buggy du site** dit que l'écran « Circuits perso » existe (page suivie : règle d'historique du `CLAUDE.md` du site) | l'historique de la page 3D Buggy est régénéré | **Stefan** : accord pour changer la page publiée |
-| 15 | **Retirer un circuit publié** depuis l'éditeur (son fichier et sa ligne du catalogue), avec confirmation | le circuit disparaît du catalogue, le jeu ne le propose plus au téléchargement | jeton, comme l'étape 10 |
+| 15 | **Retirer un circuit publié** depuis l'éditeur (son fichier et sa ligne du catalogue), avec confirmation : fait (branche `editor/unpublish`, 30 nov., essayé contre l'API simulée) ; reste l'essai réel | le circuit disparaît du catalogue, le jeu ne le propose plus au téléchargement | jeton avec *Contents : Read and write* (le premier donné, le 30 nov., n'avait que la lecture) |
 
 ## Laissé de côté, sauf demande
 
