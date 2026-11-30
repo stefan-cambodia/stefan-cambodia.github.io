@@ -219,6 +219,28 @@ test('a row along the course keeps its side and distance, faces the road, and go
   assert.deepEqual(plain(C.alongCourse({ lat: [O.lat], lon: [O.lon] }, true, ll(0, 0), ll(1, 1), 5)), []);
 });
 
+test('a row along a road the loop drives out and back stays between the two clicks', () => {
+  const m = C.metersPerDegree(O.lat);
+  const ll = (e, n) => ({ lat: O.lat + n / m.lat, lon: O.lon + e / m.lon });
+  // East 400 m along a street, round a little block at the end, back west on the same street
+  // 1 m to the side, then a big detour north back to the start.
+  const pts = [[0, 0], [400, 0], [400, 40], [440, 40], [440, -1], [0, -1], [-50, -1], [-50, 300], [0, 300]];
+  const lat = [], lon = [];
+  for (let i = 0; i < pts.length; i++) {
+    const [e0, n0] = pts[i], [e1, n1] = pts[(i + 1) % pts.length];
+    const k = Math.max(1, Math.round(Math.hypot(e1 - e0, n1 - n0) / 5));
+    for (let j = 0; j < k; j++) { lat.push(O.lat + (n0 + (n1 - n0) * j / k) / m.lat); lon.push(O.lon + (e0 + (e1 - e0) * j / k) / m.lon); }
+  }
+  // Two clicks beside the street, at 100 m and 200 m, the second nearer the way back (3 m off
+  // it, 4 m off the way out): 100 m of row, not the rest of the loop.
+  const row = plain(C.alongCourse({ lat, lon }, true, ll(100, 6), ll(200, -4), 10));
+  assert.ok(row.length >= 10 && row.length <= 12, `about 100 m of row (${row.length} objects)`);
+  row.forEach((o) => {
+    const e = (o.lon - O.lon) * m.lon;
+    assert.ok(e > 95 && e < 205, `between the two clicks (${e.toFixed(1)} m)`);
+  });
+});
+
 test('water rings: on the Earth from a scenery, and a point inside or out', () => {
   const t = { origin: O, scale: 2, scenery: { water: [{ kind: 'pond', ring: [[0, 0], [50, 0], [50, -50], [0, -50]] }] } };
   const rings = plain(C.waterRings(t));

@@ -805,6 +805,37 @@ def spots_run(page, shots):
     page.keyboard.press("Control+z")
     page.wait_for_function("window.circuitEditor.state.jumpSpots.length === 2")
     check(True, "Ctrl+Z puts it back")
+    # An object standing on the course: placing ramps, a click on its mark places a ramp, it does not select it.
+    page.keyboard.press("Escape")
+    page.click("#tabbtn-objects")
+    page.fill("#obj-search", "palmier")
+    page.click("#obj-lib .otile[data-kind=palm_a]")
+    page.click(".objmode .seg-btn[data-mode=one]")
+    mid = page.evaluate("""() => { const e = window.circuitEditor, l = e.current.route.line, m = e.map, size = m.getSize();
+        const marks = e.state.waypoints.map(w => [w.lat, w.lon]).concat(e.state.objects.map(o => [o.lat, o.lon]), e.state.jumpSpots, e.state.gateSpots)
+          .map(p => m.latLngToContainerPoint(p));
+        for (let f = 0.05; f < 0.95; f += 0.01) {
+          const i = Math.floor(l.lat.length * f), p = m.latLngToContainerPoint([l.lat[i], l.lon[i]]);
+          if (p.x < 40 || p.y < 40 || p.x > size.x - 40 || p.y > size.y - 40) continue;
+          if (!marks.some(q => q.distanceTo(p) < 45)) return [l.lat[i], l.lon[i]];
+        }
+        return null; }""")
+    n_obj = page.evaluate("window.circuitEditor.state.objects.length")
+    click_latlon(page, *mid)
+    page.wait_for_function("window.circuitEditor.state.objects.length === %d" % (n_obj + 1))
+    page.keyboard.press("Escape")
+    page.fill("#obj-search", "")
+    page.click("#tabbtn-trace")
+    page.click("#spot-jump")
+    n_j = page.evaluate("window.circuitEditor.state.jumpSpots.length")
+    page.evaluate("window.circuitEditor.objUi.selected = -1")
+    x, y = mark_point(page, n_obj)
+    page.mouse.click(x, y)
+    page.wait_for_function("window.circuitEditor.state.jumpSpots.length === %d" % (n_j + 1), timeout=5000)
+    check(page.evaluate("window.circuitEditor.objUi.selected") == -1, "placing ramps, a click on an object's mark places a ramp there (the object is not selected)")
+    page.keyboard.press("Control+z")
+    page.keyboard.press("Control+z")
+    page.wait_for_function("window.circuitEditor.state.objects.length === %d && window.circuitEditor.state.jumpSpots.length === %d" % (n_obj, n_j))
     page.keyboard.press("Escape")
     check(page.locator("#map.placing").count() == 0, "Échap stops placing")
     # Gates by hand: the automatic ones go, the one placed stays.

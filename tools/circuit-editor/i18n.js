@@ -4,6 +4,9 @@
 // A text missing here stays in French. The object library's names are here too.
 window.CIRCUIT_I18N = {
   en: {
+    "⚠ Prêt, mais une épingle de {1} m de rayon : la voiture ne la passera pas": "⚠ Ready, but a hairpin of {1} m radius: the car will not get round it",
+    "Voir l'épingle": "Show the hairpin",
+    "auto (≈ {1} m)": "auto (≈ {1} m)",
     "Zones des routes chargées": "Areas of the loaded roads",
     "Spéciale (D → A)": "Stage (S → F)",
     "D": "S",
@@ -1069,7 +1072,7 @@ window.CIRCUIT_I18N = {
     "Un tronçon sans chemin": "One section with no path",
     "Une photo de ce tracé n'est plus sur cet ordinateur : {1}. Importez-la de nouveau.": "One photo of this course is no longer on this computer: {1}. Import it again.",
     "Une spéciale n'a pas de tours.": "A special stage has no laps.",
-    "Une épingle de moins de {1} m de rayon après lissage (la plus serrée : {2} m). Déplacez un point ou augmentez le rayon de lissage.": "A hairpin tighter than {1} m radius after smoothing (the tightest: {2} m). Move a point or increase the smoothing radius.",
+    "Une épingle de moins de {1} m de rayon après lissage (la plus serrée : {2} m) : trop serrée pour la voiture, qui s'y bloquera. Déplacez un point ou augmentez le rayon de lissage.": "A hairpin tighter than {1} m radius after smoothing (the tightest: {2} m): too tight for the car, which will get stuck there. Move a point or increase the smoothing radius.",
     "Utilisés récemment": "Recently used",
     "Vache zébu": "Zebu cow",
     "Vendeur de ballons": "Balloon seller",
@@ -1270,7 +1273,7 @@ window.CIRCUIT_I18N = {
     "{1} · {2} photos": "{1} · {2} photos",
     "{1} × {2} m, {3} m de haut": "{1} × {2} m, {3} m high",
     "{1} × {2} m, {3} m de haut · construction": "{1} × {2} m, {3} m high · structure",
-    "{1} épingles de moins de {2} m de rayon après lissage (la plus serrée : {3} m). Déplacez un point ou augmentez le rayon de lissage.": "{1} hairpins tighter than {2} m radius after smoothing (the tightest: {3} m). Move a point or increase the smoothing radius.",
+    "{1} épingles de moins de {2} m de rayon après lissage (la plus serrée : {3} m) : trop serrée pour la voiture, qui s'y bloquera. Déplacez un point ou augmentez le rayon de lissage.": "{1} hairpins tighter than {2} m radius after smoothing (the tightest: {3} m): too tight for the car, which will get stuck there. Move a point or increase the smoothing radius.",
     "{1}, mais ses routes n'ont pas pu être chargées : réessayez avec « Charger les routes de la zone ».": "{1}, but its roads could not be loaded: try again with “Load roads here”.",
     "{1}. Chargement des routes de sa zone…": "{1}. Loading the roads of its area…",
     "{1}. Sa zone est trop grande pour charger ses routes d'un coup : cadrez-la par morceaux, avec « Charger les routes de la zone ».": "{1}. Its area is too big to load its roads in one go: frame it piece by piece, with “Load roads here”.",
@@ -1333,6 +1336,9 @@ window.CIRCUIT_I18N = {
     "✓ Prêt : {1}": "✓ Ready: {1}"
   },
   km: {
+    "⚠ Prêt, mais une épingle de {1} m de rayon : la voiture ne la passera pas": "⚠ រួចរាល់ ប៉ុន្តែមានកោងបត់សក់កាំ {1} ម៉ែត្រ៖ ឡាននឹងមិនអាចឆ្លងកាត់បានទេ",
+    "Voir l'épingle": "មើលកោងបត់សក់",
+    "auto (≈ {1} m)": "ស្វ័យប្រវត្តិ (≈ {1} ម៉ែត្រ)",
     "Zones des routes chargées": "តំបន់នៃផ្លូវដែលបានផ្ទុក",
     "Spéciale (D → A)": "វគ្គពិសេស (D → A)",
     "Recherche du nom des deux lieux…": "កំពុងស្វែងរកឈ្មោះទីកន្លែងទាំងពីរ…",
@@ -2460,7 +2466,7 @@ window.CIRCUIT_I18N = {
     "Un tronçon sans chemin": "កំណាត់មួយគ្មានផ្លូវតភ្ជាប់",
     "Une photo de ce tracé n'est plus sur cet ordinateur : {1}. Importez-la de nouveau.": "រូបថតមួយរបស់ខ្សែផ្លូវនេះ លែងនៅលើកុំព្យូទ័រនេះទៀតហើយ៖ {1}។ សូមនាំចូលវាម្ដងទៀត។",
     "Une spéciale n'a pas de tours.": "វគ្គពិសេសគ្មានជុំទេ។",
-    "Une épingle de moins de {1} m de rayon après lissage (la plus serrée : {2} m). Déplacez un point ou augmentez le rayon de lissage.": "មានកោងបត់សក់មួយ ដែលមានកាំតិចជាង {1} ម៉ែត្រ ក្រោយការធ្វើឱ្យរលោង (តឹងជាងគេ៖ {2} ម៉ែត្រ)។ ផ្លាស់ទីចំណុចមួយ ឬបង្កើនកាំរលោង។",
+    "Une épingle de moins de {1} m de rayon après lissage (la plus serrée : {2} m) : trop serrée pour la voiture, qui s'y bloquera. Déplacez un point ou augmentez le rayon de lissage.": "មានកោងបត់សក់មួយ ដែលមានកាំតិចជាង {1} ម៉ែត្រ ក្រោយការធ្វើឱ្យរលោង (តឹងជាងគេ៖ {2} ម៉ែត្រ)៖ តឹងពេកសម្រាប់ឡាន ដែលនឹងជាប់នៅទីនោះ។ ផ្លាស់ទីចំណុចមួយ ឬបង្កើនកាំរលោង។",
     "Utilisés récemment": "បានប្រើថ្មីៗ",
     "Vache zébu": "គោ",
     "Vendeur de ballons": "អ្នកលក់ប៉េងប៉ោង",
@@ -2658,7 +2664,7 @@ window.CIRCUIT_I18N = {
     "{1} × {2} m, {3} m de haut · construction · flotte sur l'eau · Dans l'eau : le jeu le pose au fond.": "{1} × {2} ម៉ែត្រ កម្ពស់ {3} ម៉ែត្រ · សំណង់ · អណ្ដែតលើទឹក · នៅក្នុងទឹក៖ ហ្គេមនឹងដាក់វានៅបាត។",
     "{1} × {2} m, {3} m de haut · flotte sur l'eau": "{1} × {2} ម៉ែត្រ កម្ពស់ {3} ម៉ែត្រ · អណ្ដែតលើទឹក",
     "{1} × {2} m, {3} m de haut · flotte sur l'eau · Dans l'eau : le jeu le pose au fond.": "{1} × {2} ម៉ែត្រ កម្ពស់ {3} ម៉ែត្រ · អណ្ដែតលើទឹក · នៅក្នុងទឹក៖ ហ្គេមនឹងដាក់វានៅបាត។",
-    "{1} épingles de moins de {2} m de rayon après lissage (la plus serrée : {3} m). Déplacez un point ou augmentez le rayon de lissage.": "មានកោងបត់សក់ {1} ដែលមានកាំតិចជាង {2} ម៉ែត្រ ក្រោយការធ្វើឱ្យរលោង (តឹងជាងគេ៖ {3} ម៉ែត្រ)។ ផ្លាស់ទីចំណុចមួយ ឬបង្កើនកាំរលោង។",
+    "{1} épingles de moins de {2} m de rayon après lissage (la plus serrée : {3} m) : trop serrée pour la voiture, qui s'y bloquera. Déplacez un point ou augmentez le rayon de lissage.": "មានកោងបត់សក់ {1} ដែលមានកាំតិចជាង {2} ម៉ែត្រ ក្រោយការធ្វើឱ្យរលោង (តឹងជាងគេ៖ {3} ម៉ែត្រ)៖ តឹងពេកសម្រាប់ឡាន ដែលនឹងជាប់នៅទីនោះ។ ផ្លាស់ទីចំណុចមួយ ឬបង្កើនកាំរលោង។",
     "{1}, mais ses routes n'ont pas pu être chargées : réessayez avec « Charger les routes de la zone ».": "{1} ប៉ុន្តែមិនអាចផ្ទុកផ្លូវរបស់វាបានទេ៖ សាកម្ដងទៀតដោយប្រើ «ផ្ទុកផ្លូវក្នុងតំបន់»។",
     "{1}. Chargement des routes de sa zone…": "{1}។ កំពុងផ្ទុកផ្លូវក្នុងតំបន់របស់វា…",
     "{1}. Sa zone est trop grande pour charger ses routes d'un coup : cadrez-la par morceaux, avec « Charger les routes de la zone ».": "{1}។ តំបន់របស់វាធំពេក មិនអាចផ្ទុកផ្លូវទាំងអស់ក្នុងពេលតែមួយបានទេ៖ ផ្ទុកវាម្ដងមួយផ្នែក ដោយប្រើ «ផ្ទុកផ្លូវក្នុងតំបន់»។",
