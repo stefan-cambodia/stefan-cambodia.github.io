@@ -473,6 +473,7 @@ def desktop_run(context, net, errors, base, shots, tmp):
     shot(page, shots, "desktop-relief.png")
 
     objects_run(page, shots)
+    spots_run(page, shots)
 
     # Settings, then download.
     page.click("#tabbtn-settings")
@@ -752,6 +753,66 @@ def hover_latlon(page, lat, lon):
     x, y = page.evaluate("""([lat, lon]) => { const p = window.circuitEditor.map.latLngToContainerPoint([lat, lon]),
         r = document.getElementById('map').getBoundingClientRect(); return [r.left + p.x, r.top + p.y]; }""", [lat, lon])
     page.mouse.move(x, y)
+
+
+def spots_run(page, shots):
+    """Gates and ramps placed by hand: on the course, in the file, a click on a mark takes it away, undo; then back to the defaults."""
+    page.click("#tabbtn-trace")
+    page.evaluate("document.getElementById('spots-box').open = true")
+    check(page.locator("#spot-jump").is_hidden(), "ramps left to the game: nothing to place")
+    page.select_option("#f-jumps-mode", "hand")
+    page.wait_for_function("window.circuitEditor.current.result && Array.isArray(window.circuitEditor.current.result.track.jumps)")
+    check(page.evaluate("window.circuitEditor.current.result.track.jumps.length") == 0, "ramps by hand, none placed yet: an empty list in the file")
+    page.click("#spot-jump")
+    check(page.locator("#map.placing").count() == 1 and page.locator("#spot-hint").is_visible(), "« Poser des tremplins »: the map waits for a click on the course")
+    # Two points of the course on the screen, clear of the waypoints, the objects and each other.
+    l = page.evaluate("""() => { const e = window.circuitEditor, l = e.current.route.line, m = e.map, size = m.getSize();
+        const marks = e.state.waypoints.map(w => m.latLngToContainerPoint([w.lat, w.lon])).concat(e.state.objects.map(o => m.latLngToContainerPoint([o.lat, o.lon])));
+        const got = [];
+        for (let f = 0.2; f < 0.9 && got.length < 2; f += 0.01) {
+          const i = Math.floor(l.lat.length * f), p = m.latLngToContainerPoint([l.lat[i], l.lon[i]]);
+          if (p.x < 40 || p.y < 40 || p.x > size.x - 40 || p.y > size.y - 40) continue;
+          if (marks.some(q => q.distanceTo(p) < 45) || got.some(g => g.p.distanceTo(p) < 120)) continue;
+          got.push({ p: p, ll: [l.lat[i], l.lon[i]] });
+        }
+        return got.length === 2 ? got[0].ll.concat(got[1].ll) : null; }""")
+    check(l is not None, "two clear points of the course on the screen")
+    click_latlon(page, l[0] + 0.0012, l[1] + 0.0012)
+    check(page.evaluate("window.circuitEditor.state.jumpSpots.length") == 0, "a click away from the course places nothing")
+    click_latlon(page, l[0], l[1])
+    click_latlon(page, l[2], l[3])
+    try:
+        page.wait_for_function("window.circuitEditor.current.result.track.jumps.length === 2", timeout=8000)
+    except Exception:
+        print("DEBUG", page.evaluate("""() => { const e = window.circuitEditor; return { spots: e.state.jumpSpots, jumps: e.current.result.track.jumps,
+            notes: e.current.result.notes, warn: e.current.result.warnings.map(w => w.code), zoom: e.map.getZoom() }; }"""))
+        raise
+    check(True, "two clicks on the course: two ramps in the file")
+    check(page.locator("#spot-list li").count() == 2 and page.inner_text("#st-jumps").strip() == "2", "the list and the figures say two ramps")
+    page.wait_for_function("document.querySelectorAll('.jump-mark').length === 2", timeout=5000)
+    check(True, "the file's two ramps drawn on the course")
+    shot(page, shots, "desktop-ramps.png")
+    s = page.evaluate("window.circuitEditor.state.jumpSpots[0]")
+    click_latlon(page, s[0], s[1])
+    page.wait_for_function("window.circuitEditor.state.jumpSpots.length === 1")
+    check(True, "a click on a ramp's mark takes it away")
+    page.keyboard.press("Control+z")
+    page.wait_for_function("window.circuitEditor.state.jumpSpots.length === 2")
+    check(True, "Ctrl+Z puts it back")
+    page.keyboard.press("Escape")
+    check(page.locator("#map.placing").count() == 0, "Échap stops placing")
+    # Gates by hand: the automatic ones go, the one placed stays.
+    page.select_option("#f-gates-mode", "hand")
+    page.click("#spot-gate")
+    click_latlon(page, l[0], l[1])
+    page.wait_for_function("window.circuitEditor.current.result.track.gates.length === 1")
+    check(True, "gates by hand: the one placed, none of the automatic ones")
+    page.keyboard.press("Escape")
+    # Back to the defaults: the file is the one it was (no jumps field, gates on the straights).
+    page.select_option("#f-gates-mode", "auto")
+    page.select_option("#f-jumps-mode", "game")
+    page.wait_for_function("window.circuitEditor.current.result.track.jumps === undefined")
+    check(page.locator("#spot-jump").is_hidden(), "ramps back to the game: no field in the file, the spots kept aside")
 
 
 def rows_run(page, shots):

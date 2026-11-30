@@ -181,6 +181,8 @@ export function canonicalText(t) {
     t.points.map((p) => [q2(p[0]), q2(p[1]), q2(p[2]), q2(p[3]), p[4], p[5]].join(',')).join(';'),
     `checkpoints=${t.checkpoints.join(',')}`,
     `gates=${t.gates === undefined ? 'auto' : t.gates.join(',')}`,
+    // Ramps placed by hand: a line only when the file has the field.
+    ...(t.jumps === undefined ? [] : [`jumps=${t.jumps.join(',')}`]),
   ];
   return lines.map((l) => l + '\n').join('');
 }
@@ -228,7 +230,7 @@ export function formatRuleErrors(t) {
   if (laps * length > 300000) errors.push('laps × length is over 300 km');
   if (!loop && t.laps !== undefined && t.laps !== 1) errors.push('a stage has no laps (or 1)');
   const upper = loop ? n - 1 : n - 2;
-  for (const name of ['checkpoints', 'gates']) {
+  for (const name of ['checkpoints', 'gates', 'jumps']) {
     const list = t[name];
     if (list === undefined) continue;
     list.forEach((idx, i) => {
@@ -238,6 +240,7 @@ export function formatRuleErrors(t) {
   }
   if (t.checkpoints.length > 200) errors.push('more than 200 checkpoints');
   if ((t.gates ?? []).length > 400) errors.push('more than 400 gates');
+  if ((t.jumps ?? []).length > 100) errors.push('more than 100 jumps');
   if (t.hash !== referenceHash(t)) errors.push('hash does not match the canonical form');
   return { errors, length };
 }
@@ -321,14 +324,14 @@ export function elevationStore() {
 }
 
 // Builds one of the samples. Returns { result, text, route, plan }.
-export function buildSample(which, store = null) {
+export function buildSample(which, store = null, more = {}) {
   const C = loadCore();
   const sample = SAMPLES[which];
   const g = graphOf(SMALL_FIXTURE);
   const allowed = C.DEFAULT_ALLOWED;
   const { wps, route } = routeThrough(g, sample.waypoints, sample.settings.kind, allowed);
   if (!route.ok) throw new Error(`sample ${which}: no route`);
-  const settings = { ...sample.settings, allowed_classes: allowed, waypoints: wps.map((w) => [w.lat, w.lon]) };
+  const settings = { ...sample.settings, ...more, allowed_classes: allowed, waypoints: wps.map((w) => [w.lat, w.lon]) };
   let ele = null, plan = null;
   if (settings.relief) {
     const clean = C.cleanLine({ lat: route.line.lat, lon: route.line.lon, seg: route.line.seg, closed: settings.kind === 'loop' }, C.RULES.spikeMax);

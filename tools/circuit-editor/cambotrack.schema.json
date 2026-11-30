@@ -84,6 +84,11 @@
       "maxItems": 400,
       "items": { "type": "integer", "minimum": 1, "maximum": 19999 }
     },
+    "jumps": {
+      "type": "array",
+      "maxItems": 100,
+      "items": { "type": "integer", "minimum": 1, "maximum": 19999 }
+    },
     "waypoints": {
       "type": "array",
       "maxItems": 2000,
