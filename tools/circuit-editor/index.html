@@ -206,6 +206,10 @@ kbd { padding: 0 4px; border: 1px solid var(--line); border-radius: 4px; font: i
 .photos li.place:first-child { margin-top: 0; }
 .photos .what small.mon { color: var(--accent, #862e9c); white-space: normal; }
 .monh { margin: 18px 0 4px; font-size: 1rem; }
+.geobox { margin: 0 0 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); }
+.geobox .buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.geobox .btn { min-height: 36px; }
+.photos .what label.pub { display: flex; align-items: center; gap: 6px; font-size: .85rem; }
 .monuments { list-style: none; margin: 0; padding: 0; }
 .monuments li { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 6px; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--radius); }
 .monuments li b { flex: 1 1 100%; }
@@ -762,6 +766,15 @@ html.lang-km body { line-height: 1.55; }
         <div class="field"><label for="f-photo-max">Écart admis avec le circuit</label>
           <input id="f-photo-max" type="number" inputmode="numeric" min="5" max="2000" step="5" value="100">
           <small>En mètres réels. Une photo prise plus loin du parcours est refusée.</small></div>
+        <div class="geobox">
+          <p id="geo-status" class="note"></p>
+          <div class="buttons">
+            <button type="button" id="geo-open" class="btn">Ouvrir la médiathèque…</button>
+            <button type="button" id="geo-reopen" class="btn primary" hidden>Rouvrir la médiathèque</button>
+            <button type="button" id="geo-near" class="btn primary" hidden>Prendre les photos près du tracé</button>
+            <button type="button" id="geo-close" class="btn" hidden>Fermer</button>
+          </div>
+        </div>
         <p id="photos-status" class="note" role="status" aria-live="polite"></p>
         <ul id="photos-refused" class="refused" aria-label="Photos refusées"></ul>
         <ul id="photos" class="photos" aria-label="Photos du circuit"></ul>
@@ -2160,6 +2173,8 @@ html.lang-km body { line-height: 1.55; }
       row.side = (Z[pb] - Z[pa]) * (px - X[at]) - (X[pb] - X[pa]) * (pz - Z[at]) > 0 ? 'left' : 'right';
       row.offset_m = cm(away); row.x = cm(px); row.z = cm(pz);
       row.w = ph.w; row.h = ph.h; row.image = ph.image;
+      if (ph.media) row.media = ph.media;
+      if (ph.publish) row.publish = true;
       fate = { kept: true, dist_m: real, point: at, at_m: dist[at], side: row.side, spot: 0, view: '', auto: true, look: null };
       // Where the camera looked against the road ahead (compass bearing of the course: x east, z south).
       if (ph.bearing !== null) fate.look = Math.round(C.lookAngle(ph.bearing, Math.atan2(X[pb] - X[pa], Z[pa] - Z[pb]) * 180 / Math.PI));
@@ -3054,6 +3069,10 @@ html.lang-km body { line-height: 1.55; }
     o.h = typeof ph.h === 'number' && ph.h >= 1 && ph.h <= 4096 ? Math.round(ph.h) : 0;
     // The view chosen for it (null: given by its order, C.photoViews).
     o.view = C.PHOTO_VIEWS.indexOf(ph.view) >= 0 ? ph.view : null;
+    // Its item in the owner's library of photos (geomedia), and whether it may go
+    // into a circuit sent to the public catalogue (the owner ticks it).
+    if (typeof ph.media === 'string' && C.MEDIA_ID.test(ph.media)) o.media = ph.media;
+    if (ph.publish === true) o.publish = true;
     if (withImage) {
       if (typeof ph.image !== 'string' || ph.image.length > L.maxPhotoImage || !o.w || !o.h) return null;
       if (!/^data:image\/jpeg;base64,[A-Za-z0-9+\/]+={0,2}$/.test(ph.image)) return null;
@@ -3066,7 +3085,47 @@ html.lang-km body { line-height: 1.55; }
   // ahead, its left side, its right side, more of the place, or a monument
   // standing there (to be modelled, then placed by itself: C.knownMonuments).
   C.PHOTO_VIEWS = ['front', 'left', 'right', 'extra', 'monument'];
-  C.PHOTO_SPOT_M = 30;   // real metres: photos taken this close to the first one of a place show that place
+  C.PHOTO_SPOT_M = 30;
+  C.MEDIA_ID = /^[0-9a-f]{16}$/;
+
+  // An item of the owner's library (phlov-footage/geomedia/items/<id>.json,
+  // geomedia/README.md there) as the editor uses it, or null.
+  C.cleanMediaItem = function (it) {
+    if (!it || typeof it !== 'object' || Array.isArray(it) || it.v !== 1 || typeof it.id !== 'string' || !C.MEDIA_ID.test(it.id)) return null;
+    if (it.kind !== 'photo' && it.kind !== 'video') return null;
+    var ok = function (v, lim) { return typeof v === 'number' && isFinite(v) && Math.abs(v) <= lim; };
+    var o = { id: it.id, kind: it.kind, name: typeof it.name === 'string' ? it.name.slice(0, 120) : it.id,
+      file: it.kind === 'photo' && typeof it.file === 'string' && /^[^\/][^\\]*$/.test(it.file) && it.file.indexOf('..') < 0 ? it.file : null,
+      lat: ok(it.lat, 90) ? it.lat : null, lon: ok(it.lon, 180) ? it.lon : null,
+      taken: typeof it.taken === 'string' ? it.taken.slice(0, 19) : null, recording: typeof it.recording === 'string' ? it.recording.slice(0, 40) : null,
+      publish: it.kind === 'photo' && it.publish === true, monument: null, track: [] };
+    if (o.lat === null || o.lon === null || (o.lat === 0 && o.lon === 0)) o.lat = o.lon = null;
+    var m = it.monument;
+    if (m && typeof m === 'object' && !Array.isArray(m)) {
+      o.monument = { landmark: typeof m.landmark === 'string' && C.MONUMENT_ID.test(m.landmark) ? m.landmark : null,
+        lat: ok(m.lat, 90) ? m.lat : o.lat, lon: ok(m.lon, 180) ? m.lon : o.lon,
+        heading: typeof m.heading === 'number' && isFinite(m.heading) ? C.cleanHeading(m.heading) : null };
+      if (o.monument.lat === null || o.monument.lon === null) o.monument = null;
+    }
+    if (it.kind === 'video' && Array.isArray(it.track)) {
+      it.track.forEach(function (p) { if (Array.isArray(p) && ok(p[1], 90) && ok(p[2], 180)) o.track.push([p[1], p[2]]); });
+    }
+    if (o.kind === 'photo' && (!o.file || o.lat === null)) return o.file ? o : null;
+    return o;
+  };
+
+  // The track as it goes to the public catalogue: only the photos the owner
+  // ticked « publiable » (each photo's place, time and picture are his). The
+  // photos are outside the hash: the copy has the same one.
+  C.publicTrack = function (t) {
+    var out = {}, k;
+    for (k in t) if (Object.prototype.hasOwnProperty.call(t, k)) out[k] = t[k];
+    if (Array.isArray(t.photos)) {
+      var kept = t.photos.filter(function (p) { return p && p.publish === true; });
+      if (kept.length) out.photos = kept; else delete out.photos;
+    }
+    return out;
+  };   // real metres: photos taken this close to the first one of a place show that place
 
   // The place and the view of each photo, given in the order they were taken.
   // A photo belongs to the first place whose first photo is within PHOTO_SPOT_M,
@@ -4316,6 +4375,8 @@ html.lang-km body { line-height: 1.55; }
     map.createPane('objshapes').style.zIndex = 430;
     map.createPane('objects').style.zIndex = 590;
     layers.objects = L.layerGroup().addTo(map);
+    map.createPane('geomedia').style.zIndex = 415;
+    layers.geomedia = L.layerGroup().addTo(map);
     map.createPane('monuments').style.zIndex = 420;
     layers.monuments = L.layerGroup().addTo(map);
     layers.spots = L.layerGroup().addTo(map);
@@ -4487,7 +4548,7 @@ html.lang-km body { line-height: 1.55; }
     if (!keptDb) {
       keptDb = new Promise((done) => {
         try {
-          const q = window.indexedDB.open(ROADS_DB, 4);
+          const q = window.indexedDB.open(ROADS_DB, 5);
           q.onupgradeneeded = () => {
             // Version 1 had the roads ("meta", "data"); version 2 adds « Mes circuits »,
             // version 3 the images of the photos ("photos": { id, image, saved }),
@@ -4498,6 +4559,8 @@ html.lang-km body { line-height: 1.55; }
             if (!have.contains('meta')) q.result.createObjectStore('meta', { keyPath: 'key' });
             if (!have.contains('data')) q.result.createObjectStore('data', { keyPath: 'key' });
             if (!have.contains('circuits')) q.result.createObjectStore('circuits', { keyPath: 'id' });
+            // Version 5: the folder of the owner's library of photos (geomedia), { key, handle }.
+            if (!have.contains('handles')) q.result.createObjectStore('handles', { keyPath: 'key' });
           };
           q.onsuccess = () => {
             // Another page wants to change or delete the database: let it, and open again next time.
@@ -5282,6 +5345,7 @@ html.lang-km body { line-height: 1.55; }
     renderRelief();
     renderPhotos();
     renderMonuments();
+    renderGeo();
     updateButtons();
     schedulePreview();
     saveDraftSoon();
@@ -6454,7 +6518,7 @@ html.lang-km body { line-height: 1.55; }
     const items = [];
     for (const f of files) {
       if (isZip(f)) items.push(...await zipPhotos(f, refused));
-      else items.push({ name: f.name || 'photo', size: f.size, blob: async () => f });
+      else items.push({ name: f.name || 'photo', size: f.size, blob: async () => f, media: f.geomedia || null });
     }
     return items;
   }
@@ -6508,7 +6572,7 @@ html.lang-km body { line-height: 1.55; }
         ({ gps, heif } = await photoGps(blob));
       } catch (e) { no('unreadable'); continue; }
       if (!gps.ok) { no(gps.error); continue; }
-      found.push({ name: name, blob: blob, gps: gps, heif: heif });
+      found.push({ name: name, blob: blob, gps: gps, heif: heif, media: item.media || null });
       if (items.length > 1) { photosSaid.text = 'Lecture… ' + (i + 1) + ' sur ' + items.length; renderPhotos(); }
     }
     // In the order taken: at one place, the road ahead, then left, then right (C.photoViews).
@@ -6525,6 +6589,12 @@ html.lang-km body { line-height: 1.55; }
       if (!ph) { no('unreadable'); continue; }
       ph.id = photoId(ph);
       if (state.photos.some((q) => q.id === ph.id) || taken.some((q) => q.id === ph.id)) { no('twice'); continue; }
+      if (c.media) {
+        ph.media = c.media.id; ph.publish = c.media.publish;
+        if (c.media.monument) ph.view = 'monument';
+      } else if (GEO.state === 'open') {
+        await geoFile_in(ph, c);
+      }
       taken.push(ph);
     }
     const n = items.length + listed, plural = (k, one, many) => k + ' ' + (k > 1 ? many : one);
@@ -6635,6 +6705,15 @@ html.lang-km body { line-height: 1.55; }
     refresh();
   }
 
+  function setPhotoPublish(id, on) {
+    const i = state.photos.findIndex((q) => q.id === id);
+    if (i < 0 || !!state.photos[i].publish === !!on) return;
+    pushUndo();
+    state.photos[i] = Object.assign({}, state.photos[i], { publish: !!on });
+    if (state.photos[i].media) geoPatch(state.photos[i].media, (it) => { it.publish = !!on; });
+    refresh();
+  }
+
   // The Photos tab, place by place along the course (the road ahead, left,
   // right, more), then the photos left out; and the photos on the map.
   function renderPhotos() {
@@ -6676,6 +6755,12 @@ html.lang-km body { line-height: 1.55; }
       }
       what.appendChild(make('small', '', line));
       if (ph.view === 'monument') what.appendChild(make('small', 'mon', monumentLine(ph)));
+      const pub = make('label', 'pub'), box = document.createElement('input');
+      box.type = 'checkbox'; box.checked = !!ph.publish;
+      box.addEventListener('change', () => setPhotoPublish(ph.id, box.checked));
+      pub.title = typo('Cochée : la photo part avec le circuit envoyé au catalogue public. Décochée : elle reste sur cet ordinateur (et dans le fichier téléchargé).');
+      pub.appendChild(box); pub.appendChild(document.createTextNode(typo('publiable')));
+      what.appendChild(pub);
       const warn = lookWarning(fate);
       if (warn) what.appendChild(make('small', 'look', warn));
       del.type = 'button';
@@ -6910,7 +6995,9 @@ html.lang-km body { line-height: 1.55; }
       const out = await prepareExport();
       const id = out.track.id, file = id + '.cambotrack.json';
       say('Envoi de ' + file + '…');
-      const sent = await githubPut(TRACKS_DIR + '/' + file, token, false, () => out.text,
+      // The catalogue is public: only the photos ticked « publiable » go with the circuit.
+      const publicText = C.serializeTrack(C.publicTrack(out.track));
+      const sent = await githubPut(TRACKS_DIR + '/' + file, token, false, () => publicText,
         (existing) => 'Custom tracks: ' + (existing ? 'update ' : 'add ') + id);
       say('Mise à jour du catalogue…');
       const when = nowIso(), entry = C.catalogEntry(out.track, out.bbox, when);
@@ -6975,18 +7062,24 @@ html.lang-km body { line-height: 1.55; }
     return Array.isArray(list) ? list.map((e) => Object.assign(C.cleanLandmark(e) || {}, { marked: e && e.marked })).filter((e) => e.id) : [];
   }
   function saveMarked(list) { savePref(STORE.monuments, list.length ? JSON.stringify(list) : null); }
-  const markId = (ph) => 'photo:' + ph.id;
+  const markId = (ph) => (ph.media && GEO.state === 'open' ? 'media:' + ph.media : 'photo:' + ph.id);
+  // The monuments marked in the library (shared with phlov's editor), not yet modelled.
+  function geoMarks() {
+    return GEO.items.filter((it) => it.monument && !it.monument.landmark)
+      .map((it) => ({ id: 'media:' + it.id, kind: C.MONUMENT_PENDING, lat: it.monument.lat, lon: it.monument.lon, heading: it.monument.heading, size: 1, photo: it.name }));
+  }
   // A « Monument » photo of a file opened here is remembered here too.
   function knownNow() {
     const marked = loadMarked();
     let added = false;
     state.photos.forEach((ph) => {
       if (ph.view !== 'monument' || !ph.id || marked.some((m) => m.id === markId(ph))) return;
+      if (ph.media && GEO.state === 'open') return;             // the library's own mark (geoMarks)
       marked.push({ id: markId(ph), kind: C.MONUMENT_PENDING, lat: ph.lat, lon: ph.lon, heading: null, size: 1, photo: ph.name, marked: nowIso() });
       added = true;
     });
     if (added) saveMarked(marked);
-    return C.knownMonuments(MODELLED, marked);
+    return C.knownMonuments(MODELLED, geoMarks().concat(marked));
   }
   // Where a monument seen on a photo first stands: the photo was taken from the
   // road, the monument is beside it. MONUMENT_AHEAD_M along the camera's
@@ -7010,6 +7103,12 @@ html.lang-km body { line-height: 1.55; }
     return go(re + side * -dn / len * MONUMENT_ASIDE_M, rn + side * de / len * MONUMENT_ASIDE_M);
   }
   function markMonument(ph) {
+    if (ph.media && GEO.state === 'open') {
+      const at = monumentGuess(ph);
+      geoPatch(ph.media, (it) => { if (!it.monument) it.monument = { landmark: null, lat: at.lat, lon: at.lon, heading: null }; });
+      state.monumentsOff = state.monumentsOff.filter((id) => id !== markId(ph));
+      return;
+    }
     const marked = loadMarked();
     if (!marked.some((m) => m.id === markId(ph))) {
       const at = monumentGuess(ph);
@@ -7020,17 +7119,28 @@ html.lang-km body { line-height: 1.55; }
   }
   // The photo no longer shows a monument: forgotten, and its stand-in taken away.
   function unmarkMonument(ph) {
-    const marked = loadMarked(), m = marked.find((q) => q.id === markId(ph));
+    let m = null;
+    if (ph.media && GEO.state === 'open') {
+      m = geoMarks().find((q) => q.id === markId(ph)) || null;
+      geoPatch(ph.media, (it) => { if (it.monument && !it.monument.landmark) it.monument = null; });
+    } else {
+      const marked = loadMarked();
+      m = marked.find((q) => q.id === markId(ph)) || null;
+      if (m) saveMarked(marked.filter((q) => q !== m));
+    }
     if (!m) return;
-    saveMarked(marked.filter((q) => q !== m));
     const i = state.objects.findIndex((o) => o.kind === C.MONUMENT_PENDING && C.distance(o.lat, o.lon, m.lat, m.lon) <= C.MONUMENT_MATCH_M);
     if (i >= 0) { state.objects.splice(i, 1); objectsChanged(-1); }
   }
   // A stand-in moved or turned: the monument it stands for is there now.
   function standInMoved(before, o) {
     if (!o || o.kind !== C.MONUMENT_PENDING) return;
-    const marked = loadMarked(), m = C.monumentOf({ kind: o.kind, lat: before.lat, lon: before.lon }, marked);
+    const marked = loadMarked(), m = C.monumentOf({ kind: o.kind, lat: before.lat, lon: before.lon }, geoMarks().concat(marked));
     if (!m) return;
+    if (m.id.startsWith('media:')) {
+      geoPatch(m.id.slice(6), (it) => { if (it.monument) { it.monument.lat = Math.round(o.lat * 1e7) / 1e7; it.monument.lon = Math.round(o.lon * 1e7) / 1e7; it.monument.heading = o.heading; } });
+      return;
+    }
     m.lat = o.lat; m.lon = o.lon; m.heading = o.heading;
     saveMarked(marked);
   }
@@ -7105,6 +7215,182 @@ html.lang-km body { line-height: 1.55; }
         .bindTooltip(typo(objName(m.kind) + (m.kind === C.MONUMENT_PENDING ? ' : à modéliser' : ' : monument connu, posé tout seul à moins de 150 m du tracé')))
         .addTo(layers.monuments);
     });
+  }
+
+  /* ---------------------------------------- 12 d. The library of photos (geomedia) */
+
+  // The owner's geolocated photos and videos, one library shared with phlov's
+  // editor: the folder phlov-footage on this computer (geomedia/README.md in
+  // it). Chrome opens it on the owner's say-so (File System Access) and keeps
+  // the right to; the page lists geomedia/items/*.json, shows them on the map,
+  // takes the photos near the course, files there the photos imported here, and
+  // writes back what is decided here (publiable, monument).
+  const GEO = { dir: null, items: [], raw: new Map(), state: 'none' };   // state: none | ask | open
+  const GEO_KEY = 'geomedia-dir';
+  async function handleIo(write, value) {
+    const db = await openKept();
+    if (!db) return null;
+    return new Promise((done) => {
+      try {
+        const st = db.transaction('handles', write ? 'readwrite' : 'readonly').objectStore('handles');
+        const q = !write ? st.get(GEO_KEY) : value ? st.put({ key: GEO_KEY, handle: value }) : st.delete(GEO_KEY);
+        q.onsuccess = () => done(!write && q.result ? q.result.handle : null);
+        q.onerror = () => done(null);
+      } catch (e) { done(null); }
+    });
+  }
+  async function geoDir(parts, create) {
+    let d = GEO.dir;
+    for (const part of parts) d = await d.getDirectoryHandle(part, { create: !!create });
+    return d;
+  }
+  async function geoRead(rel) {
+    const parts = rel.split('/'), name = parts.pop();
+    return (await (await geoDir(parts)).getFileHandle(name)).getFile();
+  }
+  async function geoWrite(rel, data) {
+    const parts = rel.split('/'), name = parts.pop();
+    const w = await (await (await geoDir(parts, true)).getFileHandle(name, { create: true })).createWritable();
+    await w.write(data);
+    await w.close();
+  }
+  async function geoUse(dir, keep) {
+    try { await (await dir.getDirectoryHandle('geomedia')).getDirectoryHandle('items'); } catch (e) {
+      toast('« ' + dir.name + ' » n\'est pas la médiathèque : choisissez le dossier phlov-footage (celui qui contient geomedia).', 'bad', 9000);
+      return false;
+    }
+    GEO.dir = dir; GEO.state = 'open';
+    if (keep) handleIo(true, dir);
+    await geoLoad();
+    return true;
+  }
+  async function geoLoad() {
+    const items = [], raw = new Map();
+    try {
+      for await (const [name, h] of (await geoDir(['geomedia', 'items'])).entries()) {
+        if (h.kind !== 'file' || !/^[0-9a-f]{16}\.json$/.test(name)) continue;
+        try {
+          const it = JSON.parse(await (await h.getFile()).text()), c = C.cleanMediaItem(it);
+          if (c) { items.push(c); raw.set(c.id, it); }
+        } catch (e) { /* an item that cannot be read is left out */ }
+      }
+    } catch (e) { toast('La médiathèque n\'a pas pu être lue : ' + (e && e.message ? e.message : e), 'bad'); }
+    GEO.items = items; GEO.raw = raw;
+    drawGeo();
+    refresh();
+  }
+  async function geoPick() {
+    if (!window.showDirectoryPicker) { toast('Ce navigateur ne sait pas ouvrir un dossier : utilisez Chrome ou Edge.', 'bad'); return; }
+    let dir;
+    try { dir = await window.showDirectoryPicker({ id: 'geomedia', mode: 'readwrite' }); } catch (e) { return; }
+    if (await geoUse(dir, true)) toast('Médiathèque ouverte : l\'éditeur s\'en souviendra.');
+  }
+  async function geoRestore() {
+    const h = await handleIo(false);
+    if (!h) { renderGeo(); return; }
+    let perm = 'prompt';
+    try { perm = h.queryPermission ? await h.queryPermission({ mode: 'readwrite' }) : 'granted'; } catch (e) { perm = 'prompt'; }
+    if (perm === 'granted') { await geoUse(h, false); return; }
+    GEO.dir = h; GEO.state = 'ask';
+    renderGeo();
+  }
+  async function geoReopen() {
+    try { if (await GEO.dir.requestPermission({ mode: 'readwrite' }) === 'granted') await geoUse(GEO.dir, false); } catch (e) { /* refused: stays closed */ }
+  }
+  function geoClose() {
+    GEO.dir = null; GEO.items = []; GEO.raw = new Map(); GEO.state = 'none';
+    handleIo(true, null);
+    drawGeo();
+    refresh();
+  }
+  // An item changed here: at once in what the page uses, then on the disk (the
+  // fields this page does not know are kept as they are).
+  function geoPatch(id, change) {
+    const it = GEO.raw.get(id);
+    if (GEO.state !== 'open' || !it) return;
+    change(it);
+    const c = C.cleanMediaItem(it), i = GEO.items.findIndex((q) => q.id === id);
+    if (c && i >= 0) GEO.items[i] = c;
+    geoWrite('geomedia/items/' + id + '.json', JSON.stringify(it, null, 1) + '\n')
+      .catch((e) => toast('La médiathèque n\'a pas pu être mise à jour : ' + (e && e.message ? e.message : e), 'bad'));
+    drawGeo();
+  }
+  // A photo imported from this computer goes into the library too: its original
+  // under geomedia/photos/<day it was taken>/, its item beside the others.
+  async function geoFile_in(ph, c) {
+    try {
+      const bytes = new Uint8Array(await c.blob.arrayBuffer());
+      const sha = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), (b) => b.toString(16).padStart(2, '0')).join('');
+      const id = sha.slice(0, 16);
+      if (!GEO.raw.has(id)) {
+        const day = (c.gps.taken || nowIso()).slice(0, 10), safe = c.name.replace(/[\\/:*?"<>|]/g, '_');
+        const file = 'geomedia/photos/' + day + '/' + safe;
+        await geoWrite(file, bytes);
+        const it = { v: 1, id: id, kind: 'photo', file: file, name: c.name, bytes: bytes.length, sha256: sha, taken: c.gps.taken || null, utc_offset: null,
+          lat: Math.round(c.gps.lat * 1e7) / 1e7, lon: Math.round(c.gps.lon * 1e7) / 1e7, ele: c.gps.ele, bearing: c.gps.bearing,
+          source: 'phone', recording: null, publish: false, monument: null, added: nowIso(), by: 'circuit-editor' };
+        await geoWrite('geomedia/items/' + id + '.json', JSON.stringify(it, null, 1) + '\n');
+        GEO.raw.set(id, it);
+        GEO.items.push(C.cleanMediaItem(it));
+      }
+      const it = GEO.items.find((q) => q.id === id);
+      ph.media = id; ph.publish = !!(it && it.publish);
+    } catch (e) {
+      toast('« ' + c.name + ' » n\'a pas pu être rangée dans la médiathèque : ' + (e && e.message ? e.message : e), 'bad');
+    }
+  }
+  // The library's photos within the distance allowed of the course, not yet in it.
+  function geoNear() {
+    const route = current.route, max = readNumber('f-photo-max', C.DEFAULTS.photo_max_m);
+    if (!route || !route.ok) return [];
+    const line = route.line, closed = state.kind === 'loop', have = new Set(state.photos.map((p) => p.media).filter(Boolean));
+    return GEO.items.filter((it) => it.kind === 'photo' && it.file && it.lat !== null && !have.has(it.id) &&
+      C.nearestOnLine(it.lat, it.lon, line.lat, line.lon, closed).dist <= max);
+  }
+  async function geoTakeNear() {
+    const list = geoNear(), files = [];
+    if (!list.length) { toast('Aucune photo de la médiathèque près du tracé qui n\'y soit déjà.'); return; }
+    for (const it of list) {
+      try { const f = await geoRead(it.file); f.geomedia = it; files.push(f); } catch (e) { /* missing on this computer */ }
+    }
+    if (!files.length) { toast('Les photos de la médiathèque près du tracé ne sont pas sur cet ordinateur.', 'bad'); return; }
+    await importPhotos(files);
+  }
+  function renderGeo() {
+    const n = GEO.items.filter((it) => it.kind === 'photo').length, v = GEO.items.length - n, near = GEO.state === 'open' ? geoNear().length : 0;
+    setText($('geo-status'), GEO.state === 'open' ? 'Médiathèque « ' + GEO.dir.name + ' » (partagée avec phlov) : photos : ' + NUM(n) + ', vidéos : ' + NUM(v) +
+        ', près du tracé et pas encore prises : ' + NUM(near) + '.'
+      : GEO.state === 'ask' ? 'Médiathèque « ' + GEO.dir.name + ' » : Chrome demande de nouveau l\'autorisation de l\'ouvrir.'
+      : 'Médiathèque (les photos et vidéos partagées avec phlov) : pas ouverte. Choisissez le dossier phlov-footage.');
+    $('geo-open').hidden = GEO.state === 'open';
+    $('geo-reopen').hidden = GEO.state !== 'ask';
+    $('geo-near').hidden = GEO.state !== 'open';
+    $('geo-near').disabled = !near;
+    $('geo-close').hidden = GEO.state === 'none';
+  }
+  // On the map: a dot for each photo of the library, each video's track.
+  function drawGeo() {
+    if (!layers.geomedia) return;
+    layers.geomedia.clearLayers();
+    GEO.items.forEach((it) => {
+      const when = it.taken ? ' · ' + it.taken.replace('T', ' ') : '';
+      if (it.kind === 'video') {
+        if (it.track.length > 1) L.polyline(it.track, { pane: 'geomedia', color: '#5f3dc4', weight: 3, opacity: 0.7, dashArray: '2 6' })
+          .bindTooltip(typo('Vidéo ' + it.name + when)).addTo(layers.geomedia);
+        return;
+      }
+      if (it.lat === null) return;
+      L.circleMarker([it.lat, it.lon], { pane: 'geomedia', radius: 4, color: '#fff', weight: 1, fillColor: it.publish ? '#2b8a3e' : '#1971c2', fillOpacity: 0.9 })
+        .bindTooltip(typo(it.name + when + (it.publish ? ' · publiable' : ''))).addTo(layers.geomedia);
+    });
+    renderGeo();
+  }
+  function initGeomedia() {
+    $('geo-open').addEventListener('click', geoPick);
+    $('geo-reopen').addEventListener('click', geoReopen);
+    $('geo-near').addEventListener('click', geoTakeNear);
+    $('geo-close').addEventListener('click', geoClose);
+    geoRestore();
   }
 
   /* --------------------------------------------- 12 b. Objects placed by hand */
@@ -8330,6 +8616,7 @@ html.lang-km body { line-height: 1.55; }
     initTools();
     initPanel();
     initPhotos();
+    initGeomedia();
     initObjects();
     initDraft();
     initChrome();
@@ -8338,6 +8625,7 @@ html.lang-km body { line-height: 1.55; }
     refresh();
     // For the end-to-end test and for the console.
     window.circuitEditor = { lang: LANG, tr: tr, i18nMissing: () => Array.from(trMissing), map: map, graph: graph, state: state, current: current, probe: probe, prepareExport: prepareExport, refresh: refresh, objUi: objUi,
+      geomedia: GEO, useGeomedia: (dir) => geoUse(dir, false),
       forgetScenery: () => { scenery.archives = {}; scenery.tiles.clear(); } };
   }
 

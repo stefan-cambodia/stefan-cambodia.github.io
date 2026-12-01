@@ -1396,6 +1396,60 @@ def photos_run(context, net, errors, base, shots, tmp):
     page.wait_for_function("window.circuitEditor.state.objects.length === %d" % n_objects)
     check(page.evaluate("localStorage.getItem('circuit-editor.monuments')") is None, "the photo no longer a monument: forgotten")
 
+    # The owner's library of photos (geomedia, shared with phlov's editor): the browser's private file system
+    # stands for the folder phlov-footage. A photo of the library near the course is taken with its item; a
+    # photo imported from the disk is filed in the library; « publiable » is written back to its item.
+    n_photos = page.evaluate("window.circuitEditor.state.photos.length")
+    at = page.evaluate("(() => { const p = window.circuitEditor.state.photos.find(q => q.name === 'photo-near.jpg'); return [p.lat, p.lon]; })()")
+    page.evaluate("""async ([b64, lat, lon]) => {
+        const root = await navigator.storage.getDirectory();
+        for await (const [n] of root.entries()) await root.removeEntry(n, { recursive: true });
+        const dir = async (d, parts) => { for (const p of parts) d = await d.getDirectoryHandle(p, { create: true }); return d; };
+        const put = async (d, name, data) => { const w = await (await d.getFileHandle(name, { create: true })).createWritable(); await w.write(data); await w.close(); };
+        await put(await dir(root, ['geomedia', 'photos', '2026-12-01']), 'lib.jpg', Uint8Array.from(atob(b64), c => c.charCodeAt(0)));
+        const items = await dir(root, ['geomedia', 'items']);
+        await put(items, 'aaaaaaaaaaaaaaaa.json', JSON.stringify({ v: 1, id: 'aaaaaaaaaaaaaaaa', kind: 'photo', file: 'geomedia/photos/2026-12-01/lib.jpg',
+            name: 'lib.jpg', lat: lat, lon: lon, taken: '2026-12-01T09:00:00', publish: true, monument: null, by: 'phlov', extra: 'kept' }));
+        await put(items, 'bbbbbbbbbbbbbbbb.json', JSON.stringify({ v: 1, id: 'bbbbbbbbbbbbbbbb', kind: 'video', name: 'ride', publish: true,
+            track: [[0, lat, lon], [2, lat + 0.001, lon]] }));
+        await window.circuitEditor.useGeomedia(root); }""", [base64.b64encode(pathlib.Path(near).read_bytes()).decode("ascii"), at[0], at[1]])
+    page.wait_for_function("document.getElementById('geo-status').textContent.replace(/\u00a0/g, ' ').includes('photos : 1, vidéos : 1')")
+    geo = page.evaluate("[document.getElementById('geo-status').textContent.replace(/\\u00a0/g, ' '), document.querySelectorAll('.leaflet-geomedia-pane path').length]")
+    check("près du tracé et pas encore prises : 1" in geo[0] and geo[1] == 2,
+          "the library opened: its photo and its video's track on the map, one photo near the course (« %s »)" % geo[0])
+    page.click("#geo-near")
+    page.wait_for_function("window.circuitEditor.state.photos.some(p => p.name === 'lib.jpg')", timeout=30000)
+    lib = page.evaluate("window.circuitEditor.state.photos.find(p => p.name === 'lib.jpg')")
+    check(lib.get("media") == "aaaaaaaaaaaaaaaa" and lib.get("publish") is True, "« Prendre les photos près du tracé »: the photo comes with its item and its « publiable »")
+    copy = pathlib.Path(tmp) / "copie.jpg"
+    copy.write_bytes(pathlib.Path(near).read_bytes())
+    page.set_input_files("#photos-file", str(copy))
+    page.wait_for_function("window.circuitEditor.state.photos.some(p => p.name === 'copie.jpg' && p.media)", timeout=30000)
+    filed = page.evaluate("""async () => { const root = await navigator.storage.getDirectory(), g = await root.getDirectoryHandle('geomedia');
+        const ph = window.circuitEditor.state.photos.find(p => p.name === 'copie.jpg');
+        const item = JSON.parse(await (await (await (await g.getDirectoryHandle('items')).getFileHandle(ph.media + '.json')).getFile()).text());
+        const file = await (await (await (await g.getDirectoryHandle('photos')).getDirectoryHandle('2026-11-25')).getFileHandle('copie.jpg')).getFile();
+        return [item.file, item.by, item.publish, file.size, ph.publish === true]; }""")
+    check(filed[:3] == ["geomedia/photos/2026-11-25/copie.jpg", "circuit-editor", False] and filed[3] == copy.stat().st_size and not filed[4],
+          "a photo imported from the disk is filed in the library (original and item), not publiable: %s" % filed[:3])
+    page.locator("#photos li.photo", has_text="lib.jpg").locator("label.pub input").uncheck()
+    page.wait_for_function("window.circuitEditor.state.photos.find(p => p.name === 'lib.jpg').publish !== true")
+    page.locator("#photos li.photo", has_text="copie.jpg").locator("label.pub input").check()
+    page.wait_for_function("window.circuitEditor.state.photos.find(p => p.name === 'copie.jpg').publish === true")
+    back = page.evaluate("""async () => { const items = await (await (await navigator.storage.getDirectory()).getDirectoryHandle('geomedia')).getDirectoryHandle('items');
+        for (let i = 0; i < 50; i++) { const it = JSON.parse(await (await (await items.getFileHandle('aaaaaaaaaaaaaaaa.json')).getFile()).text());
+          if (it.publish === false) return [it.publish, it.extra, it.by]; await new Promise(r => setTimeout(r, 100)); } return null; }""")
+    check(back == [False, "kept", "phlov"], "« publiable » unticked is written back to the item, its other fields kept: %s" % back)
+    pub = page.evaluate("""window.circuitEditor.prepareExport().then(o => [o.track.photos.filter(p => p.publish).map(p => p.name),
+        o.track.photos.filter(p => p.media).map(p => p.name).sort()])""")
+    check(pub == [["copie.jpg"], ["copie.jpg", "lib.jpg"]], "the file says which photos are publiable and their items: %s" % pub)
+    for _ in range(4):
+        page.click("#undo")
+    page.wait_for_function("window.circuitEditor.state.photos.length === %d" % n_photos)
+    page.click("#geo-close")
+    page.wait_for_function("window.circuitEditor.geomedia.state === 'none'")
+    check(page.locator("#geo-open").is_visible(), "the library closed: « Ouvrir la médiathèque… » again")
+
     # A photo of a phone's size: 1600 x 1200, drawn in the page, with the GPS block of photo-near-2.jpg.
     raw = pathlib.Path(near2).read_bytes()
     seg = raw.index(b"\xff\xe1")

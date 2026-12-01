@@ -178,7 +178,14 @@ qu'une photo montre un monument. Le tableau est rangé lieu par lieu, dans l'ord
 | `offset_m` | nombre, 2 décimales au plus | oui | Distance de la photo à ce point, en mètres de jeu. |
 | `x`, `z` | nombres, 2 décimales au plus | oui | La place de la photo dans le repère des points (`+x` est, `+z` sud), en mètres de jeu. |
 | `w`, `h` | entiers de 1 à 4096 | oui | Taille de l'image en pixels. |
+| `media` | 16 chiffres hexadécimaux | non | L'élément de la médiathèque de l'auteur (`phlov-footage/geomedia`, partagée avec l'éditeur de phlov) d'où vient la photo. |
+| `publish` | `true` | non | L'auteur a coché « publiable » : la photo peut partir avec le circuit envoyé au catalogue public. Absent : elle n'y part pas. |
 | `image` | URI `data:image/jpeg;base64,…` de 400 000 caractères au plus | oui | L'image, réduite par l'éditeur (320 pixels au plus grand côté, 512 avant le 27 novembre 2026 au soir) et réencodée : elle ne porte plus aucune métadonnée. |
+
+Le catalogue est public : un circuit **envoyé** n'y emporte que ses photos marquées
+`"publish": true` (les autres, leur image comme leur position, restent dans le fichier
+téléchargé et sur l'ordinateur de l'auteur). Les photos étant hors du hash, le fichier
+envoyé a le même hash.
 
 Qui lit le fichier écarte une photo qu'il ne peut pas utiliser (image qui n'est
 pas un JPEG en `data:`, indice hors du parcours, `spot` ou `view` qui n'en est pas
