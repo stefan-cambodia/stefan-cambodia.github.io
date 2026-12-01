@@ -1370,6 +1370,10 @@ def photos_run(context, net, errors, base, shots, tmp):
           and len(mon["list"]) == 1 and "à modéliser" in mon["list"][0] and "dont 1 à modéliser" in mon["status"]
           and mon["line"] == ["Monument à modéliser : posé en attente de son modèle."],
           "« Monument » on a photo: a stand-in placed there, remembered on this computer, listed near the course (%s)" % mon["status"])
+    look = page.evaluate("""() => [document.querySelectorAll('.leaflet-objects-pane .mmark.pending .mtag').length,
+        document.querySelectorAll('.photo-pin.mon').length, document.querySelectorAll('.leaflet-monuments-pane .mmark:not(.pending)').length]""")
+    check(look[0] == 1 and look[1] == 1 and look[2] >= 1,
+          "on the map: the stand-in framed as a monument with its name, the photo linked to it, the modelled statue of Kampot shown where it stands (%s)" % look)
     views = page.evaluate("window.circuitEditor.prepareExport().then(o => [o.track.photos.map(p => p.view), o.track.objects.items.map(i => i[0])])")
     check("monument" in views[0] and "monument_pending" in views[1], "the file says which photo shows a monument, and holds its stand-in: %s" % views)
     title = page.evaluate("(() => { const e = (window.CIRCUIT_OBJECTS || {objects: []}).objects.find(o => o.id === 'monument_pending'); return e ? e.n : 'monument_pending'; })()")
@@ -1388,6 +1392,11 @@ def photos_run(context, net, errors, base, shots, tmp):
         window.circuitEditor.refresh(); }""", at)
     page.wait_for_function(pending + ".length === 0")
     got = page.evaluate("window.circuitEditor.state.objects.filter(o => o.kind === 'pagoda' && Math.abs(o.lat - %r) < 1e-6).map(o => o.heading)" % (at["lat"] + 0.0001))
+    page.locator(".photo-pin.mon").first.click()
+    page.wait_for_selector(".leaflet-popup .mon-pop .model")
+    model = page.inner_text(".leaflet-popup .mon-pop .model").replace("\u00a0", " ")
+    check(model.startswith("Modèle : "), "the photo's popup shows the model of the monument it shows (« %s »)" % model)
+    page.evaluate("() => { window.circuitEditor.map.closePopup(); }")
     check(got == [90] and any("Monument connu posé" in x for x in page.evaluate("window.__toasts.slice(-1)")),
           "modelled since: the stand-in is swapped for the model, at the model's place and heading")
     page.evaluate("""(at) => { const e = window.circuitEditor; window.CIRCUIT_LANDMARKS.items.pop();

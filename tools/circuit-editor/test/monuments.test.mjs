@@ -121,3 +121,15 @@ test('the public catalogue gets only the photos ticked « publiable », with the
   assert.equal(ph.publish, true);
   assert.deepEqual(plain(C.cleanPhoto({ lat: 1, lon: 1, media: 'nope', publish: 'yes' }, false)).media, undefined);
 });
+
+test('the monument a photo shows: its item\'s landmark, else the nearest to a photo marked « Monument », a modelled one first', () => {
+  const pending = { id: 'photo:0123456789abcdef', kind: 'anything', lat: at(5, 12).lat, lon: at(5, 12).lon, heading: null };
+  const known = C.knownMonuments([STATUE], [pending, { id: 'photo:fedcba9876543210', kind: 'x', lat: at(0, 400).lat, lon: at(0, 400).lon }]);
+  const photo = Object.assign({ view: 'monument' }, at(6, 13));
+  assert.equal(C.photoMonument(photo, null, known).id, 'kampot-equestrian-statue');
+  assert.equal(C.photoMonument(Object.assign({}, photo, { view: 'front' }), null, known), null, 'a photo not marked shows none');
+  assert.equal(C.photoMonument(photo, { landmark: 'kampot-equestrian-statue' }, known).id, 'kampot-equestrian-statue');
+  const far = Object.assign({ view: 'monument' }, at(0, 395));
+  assert.equal(C.photoMonument(far, null, known).id, 'photo:fedcba9876543210', 'only a stand-in near: that one');
+  assert.equal(C.photoMonument(Object.assign({ view: 'monument' }, at(0, 1200)), null, known), null);
+});
