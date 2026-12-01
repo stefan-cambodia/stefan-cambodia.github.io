@@ -477,3 +477,31 @@ test('HEIC: what is not one, or is broken, is refused, never a crash', () => {
     assert.ok(r.ok || ['no_exif', 'no_gps', 'bad_gps'].includes(r.error), `byte ${k}: ${JSON.stringify(r)}`);
   }
 });
+
+test('photos-brief: the photos marked « Monument » are listed apart, with the stand-in the author placed', async () => {
+  const { brief } = await import('../photos-brief.mjs');
+  const near2 = PHOTO_FIXTURES['photo-near-2.jpg'];
+  const res = loopWith({
+    photos: [photo('photo-near.jpg', { name: 'road.jpg' }), photo('photo-near.jpg', { name: 'statue.jpg', view: 'monument' })],
+    objects: [{ kind: C.MONUMENT_PENDING, lat: NEAR.lat + 0.0001, lon: NEAR.lon, heading: 30, size: 1 }], objects_made: '2026-12-01T09:00:00Z',
+    monuments_off: ['kampot-equestrian-statue', 'Not An Id'],
+  }).res;
+  assert.ok(res.ok, JSON.stringify(res.errors));
+  const t = res.track;
+  assert.deepEqual(validateSchema(readSchema(), t), []);
+  assert.deepEqual(plain(t.photos.map((p) => p.view)), ['front', 'monument']);
+  // The monuments taken off are the editor's, outside the hash.
+  assert.deepEqual(plain(t.editor.monuments_off), ['kampot-equestrian-statue']);
+  const without = loopWith({ photos: [photo('photo-near.jpg', { name: 'road.jpg' }), photo('photo-near.jpg', { name: 'statue.jpg', view: 'monument' })] }).res.track;
+  assert.equal(without.hash, t.hash);
+  assert.equal(without.editor.monuments_off, undefined);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'brief-'));
+  try {
+    const r = brief(C.serializeTrack(t), dir, C);
+    assert.equal(r.photos, 2);
+    assert.ok(fs.readdirSync(dir).includes('lieu-01-monument-1.jpg'));
+    assert.match(r.md, /## Monuments à modéliser/);
+    assert.match(r.md, /`lieu-01-monument-1\.jpg` \(lieu 1\) : photo prise à [\d.]+, [\d.]+ ; posé par l'auteur à [\d.]+, [\d.]+, cap 30° \(à 11 m de la photo\)/);
+  } finally { fs.rmSync(dir, { recursive: true }); }
+  assert.ok(near2);
+});

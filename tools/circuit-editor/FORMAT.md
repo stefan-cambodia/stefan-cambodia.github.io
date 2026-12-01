@@ -77,7 +77,8 @@ contiennent aucun code géographique : ils ne lisent ni `origin`, ni `waypoints`
 Un champ inconnu est **ignoré** par les jeux (compatibilité ascendante). L'éditeur
 conserve les champs qu'il connaît seulement. Il ajoute un champ `editor` (ses
 réglages : lissage, pistes rétrécies, largeur des ponts, espacement des
-checkpoints, portes automatiques, lissage du relief, distance admise pour les photos) pour les retrouver à la réouverture : les jeux
+checkpoints, portes automatiques, lissage du relief, distance admise pour les photos,
+monuments connus retirés par l'auteur) pour les retrouver à la réouverture : les jeux
 ne le lisent pas et il n'entre pas dans le hash.
 
 ## Géométrie
@@ -149,9 +150,11 @@ qui ne connaît pas ce champ l'ignore, comme tout champ inconnu.
 Les photos prises au même endroit forment un **lieu** (`spot`, numéroté de 1 le long
 du parcours). Dans un lieu, chaque photo a un **rôle** (`view`) : `front` la route
 qui vient, `left` et `right` ses deux côtés pour qui roule dans le sens du circuit,
-`extra` ce qui décrit davantage l'endroit. Par défaut l'éditeur les donne dans l'ordre
-de prise de vue (devant, gauche, droite, puis en plus) ; on peut les changer. Le
-tableau est rangé lieu par lieu, dans l'ordre `front`, `left`, `right`, `extra`.
+`extra` ce qui décrit davantage l'endroit, `monument` un monument qui se dresse là
+(voir « Monuments »). Par défaut l'éditeur les donne dans l'ordre de prise de vue
+(devant, gauche, droite, puis en plus) ; on peut les changer, et seul l'auteur dit
+qu'une photo montre un monument. Le tableau est rangé lieu par lieu, dans l'ordre
+`front`, `left`, `right`, `extra`, `monument`.
 
 ```json
 {"name":"20261125_172646.jpg","spot":1,"view":"front","lat":13.416314,"lon":103.853748,"ele":23.4,
@@ -164,7 +167,7 @@ tableau est rangé lieu par lieu, dans l'ordre `front`, `left`, `right`, `extra`
 |---|---|---|---|
 | `name` | chaîne, 1 à 120 caractères | oui | Nom du fichier d'origine. Informatif. |
 | `spot` | entier de 1 à 24 | non | Le lieu : les photos prises à moins de 30 m réels de la première photo d'un lieu en sont. Numéroté le long du parcours. Absent des fichiers écrits avant le 27 novembre 2026 au soir. |
-| `view` | `"front"`, `"left"`, `"right"` ou `"extra"` | non | Ce que montre la photo à ce lieu (voir plus haut). Absent comme `spot`. |
+| `view` | `"front"`, `"left"`, `"right"`, `"extra"` ou `"monument"` | non | Ce que montre la photo à ce lieu (voir plus haut). Absent comme `spot`. |
 | `lat`, `lon` | nombres, 6 décimales au plus | oui | Où la photo a été prise (WGS84), lu dans ses métadonnées. |
 | `ele` | nombre, en mètres | non | Altitude lue dans les métadonnées. |
 | `taken` | `AAAA-MM-JJTHH:MM:SS` | non | Date de prise de vue, à l'heure de l'appareil (sans fuseau). |
@@ -253,6 +256,32 @@ lieu réel (`scenery`) ne touche pas aux objets posés.
 
 Qui lit le fichier écarte un objet malformé (sorte qui n'en est pas une, nombre
 non fini ou hors des bornes) sans refuser le circuit.
+
+## Monuments
+
+Les monuments ne sont pas un champ du fichier : ce sont des **objets posés** que
+l'éditeur met lui-même. Il connaît :
+
+- les monuments **modélisés**, dans `landmarks.js` à côté de l'éditeur
+  (`window.CIRCUIT_LANDMARKS = {v: 1, items: [...]}`), un par ligne : `id` (fixe pour
+  toujours), `kind` (l'objet de la bibliothèque qui est son modèle), `lat`, `lon`
+  (où il se dresse), `heading` (où regarde sa face avant, en degrés depuis le nord ;
+  `null` : vers la route), `size`, `photo` (la photo d'où il vient), `osm` (son
+  élément OpenStreetMap, quand il y en a un) ;
+- les monuments **à modéliser** : chaque photo dont l'auteur a dit `"view":
+  "monument"`. L'éditeur pose à sa place l'objet `monument_pending` (« Monument
+  (modèle à venir) » : un socle et une statue bâchée), que l'auteur déplace là où
+  le monument se dresse ; il s'en souvient sur cet ordinateur pour tout autre
+  circuit qui passe là. Sa photo dit à qui le modélise à quoi il ressemble
+  (`photos-brief.mjs` les range à part).
+
+Quand un parcours passe à moins de 150 m réels d'un monument connu, l'éditeur le
+pose parmi les objets (`objects`) s'il n'y est pas déjà (un objet de sa sorte à
+moins de 15 m) ; un `monument_pending` à moins de 40 m d'un monument modélisé
+depuis est remplacé par son modèle. Un monument que l'auteur retire d'un circuit
+y reste retiré : son `id` est dans `editor.monuments_off` (photo marquée :
+`photo:<id de la photo>`). Les jeux ne lisent que `objects` : un jeu qui ne connaît
+pas encore un modèle saute l'objet, comme toute sorte inconnue.
 
 ## Hash
 
