@@ -90,3 +90,34 @@ test('a photo can say it shows a monument; it takes none of the place\'s views',
   assert.equal(C.cleanPhoto({ lat: 1, lon: 1, view: 'monument' }, false).view, 'monument');
   assert.equal(C.cleanPhoto({ lat: 1, lon: 1, view: 'statue' }, false).view, null);
 });
+
+test('the owner\'s library: an item as the editor uses it, what it refuses', () => {
+  const it = { v: 1, id: '0b97821e42cc5ac4', kind: 'photo', file: 'geomedia/photos/2026-12-01/20261201_093838.heic', name: '20261201_093838.heic',
+    lat: 10.5991654, lon: 104.1838874, taken: '2026-12-01T09:38:38', publish: false, future_field: 1,
+    monument: { landmark: 'kampot-equestrian-statue', lat: 10.599058, lon: 104.1838276, heading: 29 } };
+  const c = plain(C.cleanMediaItem(it));
+  assert.equal(c.file, it.file);
+  assert.equal(c.publish, false);
+  assert.deepEqual(c.monument, { landmark: 'kampot-equestrian-statue', lat: 10.599058, lon: 104.1838276, heading: 29 });
+  assert.equal(C.cleanMediaItem(Object.assign({}, it, { id: 'XYZ' })), null);
+  assert.equal(C.cleanMediaItem(Object.assign({}, it, { v: 2 })), null);
+  assert.equal(C.cleanMediaItem(Object.assign({}, it, { file: '../secret.jpg' })), null, 'a photo outside the library is no item');
+  // A video is never publiable; its track is kept as [lat, lon].
+  const v = plain(C.cleanMediaItem({ v: 1, id: '1c6b3784cb486ca6', kind: 'video', name: 'r', publish: true, lat: 10.6, lon: 104.18,
+    track: [[0, 10.6, 104.18], [2, 10.6001, 104.1801], ['x']] }));
+  assert.equal(v.publish, false);
+  assert.deepEqual(v.track, [[10.6, 104.18], [10.6001, 104.1801]]);
+});
+
+test('the public catalogue gets only the photos ticked « publiable », with the same hash', () => {
+  const t = { id: 'x', hash: 'h', photos: [{ name: 'a', publish: true, image: 'data:' }, { name: 'b', image: 'data:' }, { name: 'c', media: '0123456789abcdef' }] };
+  const p = C.publicTrack(t);
+  assert.deepEqual(plain(p.photos.map((q) => q.name)), ['a']);
+  assert.equal(p.hash, 'h');
+  assert.equal(t.photos.length, 3, 'the track itself is left as it was');
+  assert.equal('photos' in C.publicTrack({ id: 'x', photos: [{ name: 'b' }] }), false);
+  const ph = plain(C.cleanPhoto({ lat: 1, lon: 1, media: '0123456789abcdef', publish: true }, false));
+  assert.equal(ph.media, '0123456789abcdef');
+  assert.equal(ph.publish, true);
+  assert.deepEqual(plain(C.cleanPhoto({ lat: 1, lon: 1, media: 'nope', publish: 'yes' }, false)).media, undefined);
+});

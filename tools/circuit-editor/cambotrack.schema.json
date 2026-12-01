@@ -172,6 +172,8 @@
           "name": { "type": "string", "minLength": 1, "maxLength": 120 },
           "spot": { "type": "integer", "minimum": 1, "maximum": 24 },
           "view": { "enum": ["front", "left", "right", "extra", "monument"] },
+          "media": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+          "publish": { "const": true },
           "lat": { "type": "number", "minimum": -90, "maximum": 90 },
           "lon": { "type": "number", "minimum": -180, "maximum": 180 },
           "ele": { "type": "number", "minimum": -10000, "maximum": 10000 },

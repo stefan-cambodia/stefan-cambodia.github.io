@@ -469,6 +469,29 @@ pub du moteur) et les pièces qui n'ont de sens que posées en ligne par les rè
 étape (murs d'enceinte, ponts, digue). À relancer quand un objet est ajouté au jeu. Sans ce
 fichier, l'onglet le dit et les objets déjà posés restent dans le fichier.
 
+## La médiathèque (partagée avec phlov)
+
+Les photos et vidéos géolocalisées de l'auteur forment **une seule médiathèque** pour cet
+éditeur et pour l'éditeur de phlov : le dossier `phlov-footage` de l'ordinateur (dépôt privé),
+une fiche par photo ou vidéo dans `geomedia/items/` (où, quand, publiable, monument ; jamais
+de pixels), les originaux à côté (`geomedia/README.md` dans ce dépôt).
+
+- **Ouvrir la médiathèque…** (onglet Photos) : Chrome demande une fois l'accès au dossier
+  `phlov-footage` ; l'éditeur s'en souvient (aux visites suivantes, au plus un clic sur
+  « Rouvrir la médiathèque » quand Chrome redemande l'autorisation). Sur la carte, un point
+  bleu par photo (vert : publiable), le trajet de chaque vidéo en pointillé violet.
+- **Prendre les photos près du tracé** : les photos de la médiathèque à moins de la distance
+  admise du parcours entrent dans le circuit, avec leur fiche.
+- Une photo **importée du disque** pendant que la médiathèque est ouverte y est rangée
+  aussi : l'original sous `geomedia/photos/<jour de prise>/`, sa fiche à côté des autres.
+  phlov la voit donc comme ses propres photos.
+- **publiable** (une case par photo, décochée par défaut) : seules les photos cochées
+  partent avec le circuit envoyé au catalogue public ; le fichier téléchargé, lui, les garde
+  toutes. La case est écrite dans la fiche, pour les deux éditeurs. Une vidéo, ou ce qui en
+  est tiré, n'est jamais publiable.
+- Une photo marquée « Monument » l'est dans sa fiche (`monument`) : l'éditeur de phlov sait
+  aussi qu'un monument se dresse là.
+
 ## Les monuments
 
 L'éditeur **se souvient des monuments** et les pose tout seul. Quand un parcours passe à
