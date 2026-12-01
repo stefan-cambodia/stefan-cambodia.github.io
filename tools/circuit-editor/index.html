@@ -204,6 +204,14 @@ kbd { padding: 0 4px; border: 1px solid var(--line); border-radius: 4px; font: i
 .photos li.out .what small { color: var(--bad); white-space: normal; }
 .photos li.place { display: block; margin: 12px 0 6px; padding: 0; border: 0; font-weight: 600; }
 .photos li.place:first-child { margin-top: 0; }
+.photos .what small.mon { color: var(--accent, #862e9c); white-space: normal; }
+.monh { margin: 18px 0 4px; font-size: 1rem; }
+.monuments { list-style: none; margin: 0; padding: 0; }
+.monuments li { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 6px; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--radius); }
+.monuments li b { flex: 1 1 100%; }
+.monuments li small { flex: 1 1 auto; }
+.monuments li small.off { color: var(--bad); }
+.monuments li .btn { min-height: 32px; padding: 0 10px; }
 .photos .what select { display: block; width: 100%; margin: 4px 0 2px; min-height: 32px; font: inherit; font-size: 13px; }
 .photos .what small.look { color: var(--warn); white-space: normal; }
 .photos .btn.icon { flex: 0 0 40px; width: 40px; min-height: 40px; }
@@ -757,6 +765,12 @@ html.lang-km body { line-height: 1.55; }
         <p id="photos-status" class="note" role="status" aria-live="polite"></p>
         <ul id="photos-refused" class="refused" aria-label="Photos refusées"></ul>
         <ul id="photos" class="photos" aria-label="Photos du circuit"></ul>
+        <h3 class="monh">Monuments</h3>
+        <p class="note">Une photo d'un monument : choisissez « Monument » dans sa liste. L'éditeur le pose à cet endroit (en attente de son
+          modèle, déplacez-le là où il se dresse) et s'en souvient. Une fois modélisé, il est posé tout seul sur chaque circuit qui passe à
+          moins de 150 m. Un clic droit sur lui le retire de ce circuit.</p>
+        <p id="monuments-status" class="note"></p>
+        <ul id="monuments" class="monuments" aria-label="Monuments près du tracé"></ul>
       </section>
 
       <!-- Objets -->
@@ -884,6 +898,8 @@ html.lang-km body { line-height: 1.55; }
 
 <!-- The library of the game's objects, beside the page (made by 3D Buggy's tools/object_library.gd). -->
 <script src="objects-library.js"></script>
+<!-- The monuments already modelled and where they stand (FORMAT.md, « Monuments »). -->
+<script src="landmarks.js"></script>
 <!-- The page's texts in English and Khmer (French is the source, in this file). -->
 <script src="i18n.js"></script>
 <script id="core">
@@ -1877,6 +1893,8 @@ html.lang-km body { line-height: 1.55; }
     // Spots placed by hand, [lat, lon] on the Earth: they keep their place when the route changes.
     o.gate_spots = C.cleanSpots(s.gate_spots, C.LIMITS.maxGates);
     o.jump_spots = C.cleanSpots(s.jump_spots, C.LIMITS.maxJumps);
+    // The known monuments the author took off this course (C.monumentsToPlace).
+    o.monuments_off = C.cleanMonumentIds(s.monuments_off);
     o.relief = s.relief === undefined ? d.relief : !!s.relief;
     o.relief_smooth_m = Math.round(num(s.relief_smooth_m, d.relief_smooth_m, C.RULES.elevationSmooth, 1000));
     o.photo_max_m = Math.round(num(s.photo_max_m, d.photo_max_m, 5, 2000));
@@ -2206,6 +2224,7 @@ html.lang-km body { line-height: 1.55; }
     if (S.gates_mode === 'hand') { t.editor.gates_mode = 'hand'; t.editor.gate_spots = S.gate_spots; }
     if (S.jumps_mode !== 'game') t.editor.jumps_mode = S.jumps_mode;
     if (S.jumps_mode === 'hand') t.editor.jump_spots = S.jump_spots;
+    if (S.monuments_off && S.monuments_off.length) t.editor.monuments_off = S.monuments_off.slice();
     // Written only when it is not the default: a file made with the defaults stays what it was.
     if (S.relief && S.relief_smooth_m !== C.DEFAULTS.relief_smooth_m) t.editor.relief_smooth_m = S.relief_smooth_m;
     if (!S.scenery) t.editor.scenery = false;
@@ -2615,6 +2634,105 @@ html.lang-km body { line-height: 1.55; }
     return out;
   };
 
+  // Monuments the editor knows: where a real monument stands and the object of
+  // the library that is its model. Those modelled are listed in landmarks.js
+  // beside the page; those the author marked on a photo and that are still to be
+  // modelled stand as MONUMENT_PENDING (kept on this computer). A course passing
+  // within MONUMENT_REACH_M of one gets it among its objects, by itself.
+  C.MONUMENT_PENDING = 'monument_pending';
+  C.MONUMENT_REACH_M = 150;  // real metres from the course (the scenery reads the place this far)
+  C.MONUMENT_SAME_M = 15;    // an object of the monument's kind this near it is the monument
+  C.MONUMENT_MATCH_M = 40;   // a stand-in this near a monument stands for it
+  C.MONUMENT_ID = /^[a-z0-9][a-z0-9:_-]{0,79}$/;
+  C.MONUMENTS_OFF_MAX = 200;
+  // A list of monument ids, cleaned: strings of the right form, each once.
+  C.cleanMonumentIds = function (list) {
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function (id) {
+      if (typeof id === 'string' && C.MONUMENT_ID.test(id) && out.indexOf(id) < 0 && out.length < C.MONUMENTS_OFF_MAX) out.push(id);
+    });
+    return out;
+  };
+
+  // A monument as the editor keeps it, or null.
+  C.cleanLandmark = function (e) {
+    if (!e || typeof e !== 'object' || Array.isArray(e)) return null;
+    if (typeof e.id !== 'string' || !C.MONUMENT_ID.test(e.id) || typeof e.kind !== 'string' || !C.OBJECT_KIND.test(e.kind)) return null;
+    if (typeof e.lat !== 'number' || typeof e.lon !== 'number' || !isFinite(e.lat) || !isFinite(e.lon) || Math.abs(e.lat) > 90 || Math.abs(e.lon) > 180) return null;
+    return { id: e.id, kind: e.kind, lat: Math.round(e.lat * 1e7) / 1e7, lon: Math.round(e.lon * 1e7) / 1e7,
+      heading: typeof e.heading === 'number' && isFinite(e.heading) ? C.cleanHeading(e.heading) : null,
+      size: typeof e.size === 'number' ? C.cleanSize(e.size) : 1,
+      photo: typeof e.photo === 'string' ? e.photo.slice(0, 80) : '', osm: typeof e.osm === 'string' ? e.osm.slice(0, 40) : '' };
+  };
+
+  // The monuments to go by: the modelled ones, then the marked ones that no
+  // modelled one stands within MONUMENT_MATCH_M of. Each cleaned, ids unique.
+  C.knownMonuments = function (modelled, marked) {
+    var out = [], ids = {}, real;
+    (Array.isArray(modelled) ? modelled : []).forEach(function (e) {
+      var m = C.cleanLandmark(e);
+      if (m && m.kind !== C.MONUMENT_PENDING && !ids[m.id]) { ids[m.id] = true; out.push(m); }
+    });
+    real = out.slice();
+    (Array.isArray(marked) ? marked : []).forEach(function (e) {
+      var m = C.cleanLandmark(e);
+      if (!m || ids[m.id]) return;
+      if (real.some(function (r) { return C.distance(r.lat, r.lon, m.lat, m.lon) <= C.MONUMENT_MATCH_M; })) return;
+      m.kind = C.MONUMENT_PENDING;
+      ids[m.id] = true; out.push(m);
+    });
+    return out;
+  };
+
+  // The monument an object stands for, or null: an object of its kind within
+  // MONUMENT_SAME_M of it, or a stand-in within MONUMENT_MATCH_M.
+  C.monumentOf = function (o, known) {
+    var i, m, d;
+    if (!o) return null;
+    for (i = 0; i < known.length; i++) {
+      m = known[i]; d = C.distance(m.lat, m.lon, o.lat, o.lon);
+      if ((o.kind === m.kind && d <= C.MONUMENT_SAME_M) || (o.kind === C.MONUMENT_PENDING && d <= C.MONUMENT_MATCH_M)) return m;
+    }
+    return null;
+  };
+
+  // What the known monuments change in the objects of a course. objects: editor
+  // objects; line: { lat: [], lon: [], closed } the course on the Earth; known:
+  // from C.knownMonuments; off: the ids the author took away; face(lat, lon):
+  // the heading towards the road, for a monument that has none (null: north).
+  // Returns { add: [object], swap: [[index, object]], near: [monument] }. A
+  // monument already standing (of its kind, or a stand-in the author may have
+  // moved) is left as it is; a stand-in for a monument modelled since is
+  // swapped for the model, at the model's place; near: those within reach.
+  C.monumentsToPlace = function (objects, line, known, off, face) {
+    var out = { add: [], swap: [], near: [] }, taken = {};
+    if (!line || !line.lat || line.lat.length < 2 || !Array.isArray(known)) return out;
+    off = Array.isArray(off) ? off : [];
+    known.forEach(function (m) {
+      var j, o, h, stand = -1;
+      if (C.nearestOnLine(m.lat, m.lon, line.lat, line.lon, !!line.closed).dist > C.MONUMENT_REACH_M) return;
+      out.near.push(m);
+      if (off.indexOf(m.id) >= 0) return;
+      if (objects.some(function (q) { return q.kind === m.kind && C.distance(q.lat, q.lon, m.lat, m.lon) <= C.MONUMENT_SAME_M; })) return;
+      for (j = 0; j < objects.length && stand < 0; j++) {
+        o = objects[j];
+        if (o.kind === C.MONUMENT_PENDING && !taken[j] && C.distance(o.lat, o.lon, m.lat, m.lon) <= C.MONUMENT_MATCH_M) stand = j;
+      }
+      if (stand >= 0) {
+        taken[stand] = true;
+        if (m.kind !== C.MONUMENT_PENDING) {
+          o = C.cleanObject({ kind: m.kind, lat: m.lat, lon: m.lon, heading: m.heading !== null ? m.heading : objects[stand].heading, size: m.size });
+          if (o) out.swap.push([stand, o]);
+        }
+        return;
+      }
+      h = m.heading !== null ? m.heading : face ? face(m.lat, m.lon) : null;
+      o = C.cleanObject({ kind: m.kind, lat: m.lat, lon: m.lon, heading: typeof h === 'number' ? h : 0, size: m.size });
+      if (o) out.add.push(o);
+    });
+    return out;
+  };
+
   // Where an object stands on the map: its rectangle (the model's box seen from
   // above) and the tip of its front arrow, as [east, north] real metres from its
   // place. entry: its line of the library (w, d: the box across X and Z of the
@@ -2834,6 +2952,8 @@ html.lang-km body { line-height: 1.55; }
     if (ele) d.ele = ele;
     // Gates and ramps placed by hand.
     if (spots && (spots.gates.length || spots.jumps.length)) d.spots = { gates: C.cleanSpots(spots.gates, C.LIMITS.maxGates), jumps: C.cleanSpots(spots.jumps, C.LIMITS.maxJumps) };
+    // Known monuments taken off this course.
+    if (spots && spots.monumentsOff && spots.monumentsOff.length) d.monuments_off = C.cleanMonumentIds(spots.monumentsOff);
     if (areas && areas.length) d.areas = areas.slice(0, C.DRAFT_MAX_AREAS).map(function (a) { return a.slice(); });
     // Photos by reference: { id, name, lat, lon, ... } without the image, kept elsewhere under its id.
     if (photos && photos.length) {
@@ -2908,6 +3028,8 @@ html.lang-km body { line-height: 1.55; }
     if (d.spots && typeof d.spots === 'object') {
       out.spots = { gates: C.cleanSpots(d.spots.gates, C.LIMITS.maxGates), jumps: C.cleanSpots(d.spots.jumps, C.LIMITS.maxJumps) };
     }
+    var off = C.cleanMonumentIds(d.monuments_off);
+    if (off.length) out.monuments_off = off;
     return out;
   };
 
@@ -2941,8 +3063,9 @@ html.lang-km body { line-height: 1.55; }
   };
 
   // What a photo shows of its place, for whoever dresses the circuit: the road
-  // ahead, its left side, its right side, or more of the place.
-  C.PHOTO_VIEWS = ['front', 'left', 'right', 'extra'];
+  // ahead, its left side, its right side, more of the place, or a monument
+  // standing there (to be modelled, then placed by itself: C.knownMonuments).
+  C.PHOTO_VIEWS = ['front', 'left', 'right', 'extra', 'monument'];
   C.PHOTO_SPOT_M = 30;   // real metres: photos taken this close to the first one of a place show that place
 
   // The place and the view of each photo, given in the order they were taken.
@@ -3897,7 +4020,8 @@ html.lang-km body { line-height: 1.55; }
     { name: 'Phnom Penh', lat: 11.5564, lon: 104.9282, zoom: 13 }
   ];
 
-  const STORE = { token: 'circuit-editor.github-token', view: 'circuit-editor.view', author: 'circuit-editor.author', draft: 'circuit-editor.draft', recent: 'circuit-editor.recent-objects', fav: 'circuit-editor.favorite-objects' };
+  const STORE = { token: 'circuit-editor.github-token', view: 'circuit-editor.view', author: 'circuit-editor.author', draft: 'circuit-editor.draft', recent: 'circuit-editor.recent-objects', fav: 'circuit-editor.favorite-objects',
+    monuments: 'circuit-editor.monuments' };
 
   const ROAD_STYLE = {
     major: { color: '#e8590c', weight: 3.2, opacity: 0.85 },
@@ -4106,7 +4230,8 @@ html.lang-km body { line-height: 1.55; }
   // An object placed by hand is { kind, lat, lon, heading, size } (core, section 10 b);
   // objectsMade: when they last changed (the file's objects.made).
   // gateSpots, jumpSpots: gates and ramps placed by hand, [lat, lon] on the course.
-  const state = { kind: 'loop', waypoints: [], photos: [], objects: [], objectsMade: '', gateSpots: [], jumpSpots: [] };
+  // monumentsOff: ids of known monuments the author took off this course.
+  const state = { kind: 'loop', waypoints: [], photos: [], objects: [], objectsMade: '', gateSpots: [], jumpSpots: [], monumentsOff: [] };
   const undoStack = [], redoStack = [];
   let tool = 'add';
   let idTouched = false;                // the user typed an identifier: stop deriving it from the name
@@ -4191,6 +4316,8 @@ html.lang-km body { line-height: 1.55; }
     map.createPane('objshapes').style.zIndex = 430;
     map.createPane('objects').style.zIndex = 590;
     layers.objects = L.layerGroup().addTo(map);
+    map.createPane('monuments').style.zIndex = 420;
+    layers.monuments = L.layerGroup().addTo(map);
     layers.spots = L.layerGroup().addTo(map);
     layers.objGhost = L.layerGroup().addTo(map);
     layers.probe = L.circleMarker([0, 0], { pane: 'probe', radius: 8, color: '#fff', weight: 3, fillColor: '#e8590c', fillOpacity: 1, interactive: false });
@@ -4793,7 +4920,7 @@ html.lang-km body { line-height: 1.55; }
   function snapshot() {
     return { kind: state.kind, waypoints: state.waypoints.map((w) => ({ lat: w.lat, lon: w.lon, edge: w.edge, t: w.t })), photos: state.photos.slice(),
       objects: state.objects.map((o) => Object.assign({}, o)), objectsMade: state.objectsMade,
-      gateSpots: state.gateSpots.map((w) => w.slice()), jumpSpots: state.jumpSpots.map((w) => w.slice()) };
+      gateSpots: state.gateSpots.map((w) => w.slice()), jumpSpots: state.jumpSpots.map((w) => w.slice()), monumentsOff: state.monumentsOff.slice() };
   }
   function pushUndo() {
     undoStack.push(snapshot());
@@ -4808,6 +4935,7 @@ html.lang-km body { line-height: 1.55; }
     state.objectsMade = snap.objectsMade || '';
     state.gateSpots = snap.gateSpots || [];
     state.jumpSpots = snap.jumpSpots || [];
+    state.monumentsOff = snap.monumentsOff || [];
     if (objUi.selected >= state.objects.length) objUi.selected = -1;
     objectsShown();
     // A restored waypoint may sit on a class that is no longer allowed.
@@ -4956,6 +5084,7 @@ html.lang-km body { line-height: 1.55; }
     state.photos = [];
     state.objects = [];
     state.objectsMade = '';
+    state.monumentsOff = [];
     objUi.selected = -1;
     objectsShown();
     photosSaid = null;
@@ -5115,7 +5244,7 @@ html.lang-km body { line-height: 1.55; }
       jumps_mode: $('f-jumps-mode').value, gate_spots: state.gateSpots, jump_spots: state.jumpSpots,
       relief: $('f-relief').checked, relief_smooth_m: readNumber('f-rsmooth', D.relief_smooth_m), allowed_classes: allowedClasses(),
       photos: state.photos, photo_max_m: readNumber('f-photo-max', D.photo_max_m), scenery: $('f-scenery').checked,
-      objects: state.objects, objects_made: state.objectsMade,
+      objects: state.objects, objects_made: state.objectsMade, monuments_off: state.monumentsOff,
       waypoints: state.waypoints.map((w) => [w.lat, w.lon])
     });
   }
@@ -5139,6 +5268,7 @@ html.lang-km body { line-height: 1.55; }
       }
       current.result = C.buildTrack(graph, current.route.line, ele ? s : Object.assign({}, s, { relief: false }), ele);
     }
+    placeMonuments();
     // The scenery drawn belongs to the course it was read for (same route, same scale).
     const was = scenery.last && scenery.last.track, now = current.result && current.result.ok && current.result.track;
     if (was && (!now || now.hash !== was.hash || now.origin.lat !== was.origin.lat || now.origin.lon !== was.origin.lon)) {
@@ -5151,6 +5281,7 @@ html.lang-km body { line-height: 1.55; }
     renderInfo();
     renderRelief();
     renderPhotos();
+    renderMonuments();
     updateButtons();
     schedulePreview();
     saveDraftSoon();
@@ -5757,6 +5888,7 @@ html.lang-km body { line-height: 1.55; }
     const onPoints = (list) => (Array.isArray(list) ? list : []).filter((i) => Number.isInteger(i) && ll[i]).map((i) => [ll[i][0], ll[i][1]]);
     state.gateSpots = $('f-gates-mode').value !== 'hand' ? [] : Array.isArray(ed2.gate_spots) ? C.cleanSpots(ed2.gate_spots, C.LIMITS.maxGates) : onPoints(t.gates);
     state.jumpSpots = $('f-jumps-mode').value !== 'hand' ? [] : Array.isArray(ed2.jump_spots) ? C.cleanSpots(ed2.jump_spots, C.LIMITS.maxJumps) : onPoints(t.jumps);
+    state.monumentsOff = C.cleanMonumentIds(ed2.monuments_off);
     objUi.water = C.waterRings(t);
     objUi.selected = -1;
     objectsShown();
@@ -5858,7 +5990,7 @@ html.lang-km body { line-height: 1.55; }
     // The boxes loaded, each one once.
     const seen = {}, areas = roads.areas.filter((a) => { const k = C.boxKey(a); if (seen[k]) return false; seen[k] = true; return true; });
     return C.makeDraft(state.kind, state.waypoints.map((w) => [w.lat, w.lon]), formNow(), C.boxOf(lat, lon, draft.box), draft.ele, nowIso(), areas, state.photos,
-      state.objects, state.objectsMade, { gates: state.gateSpots, jumps: state.jumpSpots });
+      state.objects, state.objectsMade, { gates: state.gateSpots, jumps: state.jumpSpots, monumentsOff: state.monumentsOff });
   }
 
   function offerDraft(d) {
@@ -5905,6 +6037,7 @@ html.lang-km body { line-height: 1.55; }
     state.objectsMade = d.objects_made || '';
     state.gateSpots = d.spots ? d.spots.gates.map((w) => w.slice()) : [];
     state.jumpSpots = d.spots ? d.spots.jumps.map((w) => w.slice()) : [];
+    state.monumentsOff = (d.monuments_off || []).slice();
     // A drawing kept before the gates had their own choice: unticked meant none.
     if (typeof d.form['f-gates-mode'] !== 'string') $('f-gates-mode').value = d.form['f-gates'] === false ? 'none' : 'auto';
     objUi.selected = -1;
@@ -6119,6 +6252,7 @@ html.lang-km body { line-height: 1.55; }
     state.photos = [];
     state.objects = [];
     state.objectsMade = '';
+    state.monumentsOff = [];
     objUi.selected = -1;
     objectsShown();
     photosSaid = null;
@@ -6472,8 +6606,8 @@ html.lang-km body { line-height: 1.55; }
     const r = current.result;
     return r && r.photos && r.photos[i] ? r.photos[i] : null;
   }
-  const VIEW_WORDS = { front: 'devant', left: 'à gauche', right: 'à droite', extra: 'en plus', back: 'derrière' };
-  const VIEW_CHOICES = [['front', 'Devant'], ['left', 'Gauche'], ['right', 'Droite'], ['extra', 'En plus']];
+  const VIEW_WORDS = { front: 'devant', left: 'à gauche', right: 'à droite', extra: 'en plus', back: 'derrière', monument: 'un monument' };
+  const VIEW_CHOICES = [['front', 'Devant'], ['left', 'Gauche'], ['right', 'Droite'], ['extra', 'En plus'], ['monument', 'Monument']];
   function photoLine(ph, fate) {
     if (!fate) return 'en attente du tracé';
     if (!fate.kept) {
@@ -6484,7 +6618,7 @@ html.lang-km body { line-height: 1.55; }
   }
   // What the camera's compass says against the view given, when they disagree.
   function lookWarning(fate) {
-    if (!fate || !fate.kept || fate.look === null || fate.view === 'extra') return '';
+    if (!fate || !fate.kept || fate.look === null || fate.view === 'extra' || fate.view === 'monument') return '';
     const seen = C.viewOfLook(fate.look);
     if (seen === fate.view) return '';
     return 'D\'après la boussole de l\'appareil, elle regarde ' + VIEW_WORDS[seen] + ' (' + (fate.look > 0 ? '+' : '') + fate.look + '° par rapport à la route).';
@@ -6493,8 +6627,11 @@ html.lang-km body { line-height: 1.55; }
     const i = state.photos.findIndex((q) => q.id === id);
     if (i < 0 || (state.photos[i].view || null) === (view || null)) return;
     pushUndo();
+    const was = state.photos[i].view;
     // A new object: the undo history holds the old one.
     state.photos[i] = Object.assign({}, state.photos[i], { view: view || null });
+    if (view === 'monument') markMonument(state.photos[i]);
+    else if (was === 'monument') unmarkMonument(state.photos[i]);
     refresh();
   }
 
@@ -6538,6 +6675,7 @@ html.lang-km body { line-height: 1.55; }
         what.appendChild(sel);
       }
       what.appendChild(make('small', '', line));
+      if (ph.view === 'monument') what.appendChild(make('small', 'mon', monumentLine(ph)));
       const warn = lookWarning(fate);
       if (warn) what.appendChild(make('small', 'look', warn));
       del.type = 'button';
@@ -6824,6 +6962,151 @@ html.lang-km body { line-height: 1.55; }
   }
 
 
+  /* ------------------------------------------------------- 12 c. Monuments */
+
+  // Modelled: landmarks.js beside the page (written when a monument gets its
+  // model in the game). Marked: the author's « Monument » photos still to be
+  // modelled, kept on this computer, [{ id, kind, lat, lon, heading, photo, marked }].
+  const MODELLED = window.CIRCUIT_LANDMARKS && Array.isArray(window.CIRCUIT_LANDMARKS.items) ? window.CIRCUIT_LANDMARKS.items : [];
+  const monUi = { near: [] };
+  function loadMarked() {
+    let list = [];
+    try { list = JSON.parse(loadPref(STORE.monuments) || '[]'); } catch (e) { list = []; }
+    return Array.isArray(list) ? list.map((e) => Object.assign(C.cleanLandmark(e) || {}, { marked: e && e.marked })).filter((e) => e.id) : [];
+  }
+  function saveMarked(list) { savePref(STORE.monuments, list.length ? JSON.stringify(list) : null); }
+  const markId = (ph) => 'photo:' + ph.id;
+  // A « Monument » photo of a file opened here is remembered here too.
+  function knownNow() {
+    const marked = loadMarked();
+    let added = false;
+    state.photos.forEach((ph) => {
+      if (ph.view !== 'monument' || !ph.id || marked.some((m) => m.id === markId(ph))) return;
+      marked.push({ id: markId(ph), kind: C.MONUMENT_PENDING, lat: ph.lat, lon: ph.lon, heading: null, size: 1, photo: ph.name, marked: nowIso() });
+      added = true;
+    });
+    if (added) saveMarked(marked);
+    return C.knownMonuments(MODELLED, marked);
+  }
+  // Where a monument seen on a photo first stands: the photo was taken from the
+  // road, the monument is beside it. MONUMENT_AHEAD_M along the camera's
+  // bearing when the photo has one, else MONUMENT_ASIDE_M off the course on the
+  // side the photo was taken. The author moves it where it really stands.
+  const MONUMENT_AHEAD_M = 20, MONUMENT_ASIDE_M = 14;
+  function monumentGuess(ph) {
+    const m = C.metersPerDegree(ph.lat), go = (e, n) => ({ lat: ph.lat + n / m.lat, lon: ph.lon + e / m.lon });
+    if (typeof ph.bearing === 'number') {
+      const b = ph.bearing * Math.PI / 180;
+      return go(MONUMENT_AHEAD_M * Math.sin(b), MONUMENT_AHEAD_M * Math.cos(b));
+    }
+    const line = current.route && current.route.ok ? current.route.line : null;
+    if (!line || line.lat.length < 2) return { lat: ph.lat, lon: ph.lon };
+    const near = C.nearestOnLine(ph.lat, ph.lon, line.lat, line.lon, state.kind === 'loop');
+    const i = near.index, j = i + 1 < line.lat.length ? i + 1 : 0;
+    const de = (line.lon[j] - line.lon[i]) * m.lon, dn = (line.lat[j] - line.lat[i]) * m.lat, len = Math.hypot(de, dn) || 1;
+    // The road's own point under the photo, then aside: left of the way the course runs is (-dn, de).
+    const re = (line.lon[i] - ph.lon) * m.lon + de * near.t, rn = (line.lat[i] - ph.lat) * m.lat + dn * near.t;
+    const i0 = state.photos.indexOf(ph), fate = i0 >= 0 ? photoFate(i0) : null, side = fate && fate.side === 'right' ? -1 : 1;
+    return go(re + side * -dn / len * MONUMENT_ASIDE_M, rn + side * de / len * MONUMENT_ASIDE_M);
+  }
+  function markMonument(ph) {
+    const marked = loadMarked();
+    if (!marked.some((m) => m.id === markId(ph))) {
+      const at = monumentGuess(ph);
+      marked.push({ id: markId(ph), kind: C.MONUMENT_PENDING, lat: at.lat, lon: at.lon, heading: null, size: 1, photo: ph.name, marked: nowIso() });
+      saveMarked(marked);
+    }
+    state.monumentsOff = state.monumentsOff.filter((id) => id !== markId(ph));
+  }
+  // The photo no longer shows a monument: forgotten, and its stand-in taken away.
+  function unmarkMonument(ph) {
+    const marked = loadMarked(), m = marked.find((q) => q.id === markId(ph));
+    if (!m) return;
+    saveMarked(marked.filter((q) => q !== m));
+    const i = state.objects.findIndex((o) => o.kind === C.MONUMENT_PENDING && C.distance(o.lat, o.lon, m.lat, m.lon) <= C.MONUMENT_MATCH_M);
+    if (i >= 0) { state.objects.splice(i, 1); objectsChanged(-1); }
+  }
+  // A stand-in moved or turned: the monument it stands for is there now.
+  function standInMoved(before, o) {
+    if (!o || o.kind !== C.MONUMENT_PENDING) return;
+    const marked = loadMarked(), m = C.monumentOf({ kind: o.kind, lat: before.lat, lon: before.lon }, marked);
+    if (!m) return;
+    m.lat = o.lat; m.lon = o.lon; m.heading = o.heading;
+    saveMarked(marked);
+  }
+  // Objects taken off the course: the monuments among them stay off it.
+  function monumentsTakenOff(list) {
+    const known = knownNow();
+    list.forEach((o) => {
+      const m = C.monumentOf(o, known);
+      if (m && state.monumentsOff.indexOf(m.id) < 0) state.monumentsOff.push(m.id);
+    });
+  }
+  // The known monuments within reach of the course take their place among its
+  // objects (no step of its own to undo: it follows the course).
+  function placeMonuments() {
+    monUi.near = [];
+    const route = current.route;
+    if (!route || !route.ok || !route.line || route.line.lat.length < 2) return;
+    const res = C.monumentsToPlace(state.objects, { lat: route.line.lat, lon: route.line.lon, closed: state.kind === 'loop' }, knownNow(),
+      state.monumentsOff, faceCourse);
+    monUi.near = res.near;
+    if (!res.add.length && !res.swap.length) return;
+    res.swap.forEach(([i, o]) => { state.objects[i] = o; });
+    const room = Math.max(0, C.LIMITS.maxObjects - state.objects.length);
+    res.add.slice(0, room).forEach((o) => state.objects.push(o));
+    state.objectsMade = nowIso();
+    objectsShown();
+    const names = res.swap.map(([, o]) => o.kind).concat(res.add.map((o) => o.kind)).map(objName);
+    const real = res.swap.length + res.add.filter((o) => o.kind !== C.MONUMENT_PENDING).length;
+    toast(real ? (names.length > 1 ? 'Monuments connus posés : ' : 'Monument connu posé : ') + names.join(', ') + '. Un clic droit dessus le retire de ce circuit.'
+      : 'Monument posé à l\'endroit de la photo, en attente de son modèle : déplacez-le là où il se dresse.');
+  }
+  // What a « Monument » photo has become.
+  function monumentLine(ph) {
+    const known = knownNow(), mine = known.find((m) => m.id === markId(ph));
+    if (!mine) {
+      const real = known.find((m) => m.kind !== C.MONUMENT_PENDING && C.distance(m.lat, m.lon, ph.lat, ph.lon) <= C.MONUMENT_REACH_M);
+      return real ? 'Monument modélisé : ' + objName(real.kind) + '.' : 'Monument.';
+    }
+    return state.monumentsOff.indexOf(mine.id) >= 0 ? 'Monument à modéliser, retiré de ce circuit.' : 'Monument à modéliser : posé en attente de son modèle.';
+  }
+  // The monuments within reach of the course, and on the map every one known.
+  function renderMonuments() {
+    const known = knownNow(), list = $('monuments'), modelled = known.filter((m) => m.kind !== C.MONUMENT_PENDING).length;
+    setText($('monuments-status'), 'Monuments connus de l\'éditeur : ' + NUM(known.length) + ' (dont ' + NUM(known.length - modelled) + ' à modéliser). Près du tracé : ' + NUM(monUi.near.length) + '.');
+    list.textContent = '';
+    monUi.near.forEach((m) => {
+      const li = make('li'), go = make('button', 'btn small', 'Voir');
+      const off = state.monumentsOff.indexOf(m.id) >= 0;
+      li.appendChild(make('b', '', objName(m.kind)));
+      li.appendChild(make('small', '', m.kind === C.MONUMENT_PENDING ? 'à modéliser' + (m.photo ? ' (« ' + m.photo + ' »)' : '') : 'modélisé'));
+      if (off) {
+        const back = make('button', 'btn small', 'Remettre');
+        back.type = 'button';
+        back.addEventListener('click', () => {
+          pushUndo();
+          state.monumentsOff = state.monumentsOff.filter((id) => id !== m.id);
+          refresh();
+        });
+        li.appendChild(make('small', 'off', 'retiré de ce circuit'));
+        li.appendChild(back);
+      }
+      go.type = 'button';
+      go.addEventListener('click', () => map.setView([m.lat, m.lon], Math.max(map.getZoom(), 17)));
+      li.appendChild(go);
+      list.appendChild(li);
+    });
+    if (!layers.monuments) return;
+    layers.monuments.clearLayers();
+    known.forEach((m) => {
+      L.circleMarker([m.lat, m.lon], { pane: 'monuments', radius: 7, color: '#fff', weight: 2, fillColor: m.kind === C.MONUMENT_PENDING ? '#f08c00' : '#862e9c',
+        fillOpacity: 0.9, interactive: true })
+        .bindTooltip(typo(objName(m.kind) + (m.kind === C.MONUMENT_PENDING ? ' : à modéliser' : ' : monument connu, posé tout seul à moins de 150 m du tracé')))
+        .addTo(layers.monuments);
+    });
+  }
+
   /* --------------------------------------------- 12 b. Objects placed by hand */
 
   // The library of the game's objects: objects-library.js beside the page, made
@@ -6839,7 +7122,7 @@ html.lang-km body { line-height: 1.55; }
     'khmer_faith_props', 'khmer_festive_props', 'khmer_scenes_props', 'khmer_rites_props', 'khmer_crafts_props', 'khmer_market_props', 'khmer_roadlife_props', 'khmer_trades_props', 'khmer_waterside_props', 'khmer_tourism_props', 'khmer_sports_props', 'khmer_plantation_props', 'khmer_life', 'khmer_props', 'khmer_village_props', 'khmer_infra_props',
     'road_sign_props', 'kampot_town_props', 'kampot_road_props', 'kampot_river_props', 'kampot_land_props', 'kampot_hill_props',
     'kampot_props', 'khmer_farm_props', 'khmer_flora', 'khmer_jungle', 'khmer_fauna', 'paddy_props', 'temple_props', 'khmer_village', 'angkor',
-    'kampot_town', 'kampot_water', 'kampot_bokor', 'kampot_land'];
+    'landmark_props', 'kampot_town', 'kampot_water', 'kampot_bokor', 'kampot_land'];
   const libOrder = LIB ? LIB.objects.slice().sort((a, b) => {
     const ra = LIB_FIRST.indexOf(a.g), rb = LIB_FIRST.indexOf(b.g);
     return (ra < 0 ? LIB_FIRST.length : ra) - (rb < 0 ? LIB_FIRST.length : rb) || a.t - b.t;
@@ -7249,7 +7532,8 @@ html.lang-km body { line-height: 1.55; }
         selectObject(i);
       });
       mark.on('contextmenu', (ev) => { L.DomEvent.stopPropagation(ev); L.DomEvent.preventDefault(ev.originalEvent); deleteObject(i); });
-      mark.on('dragstart', () => { pushUndo(); });
+      let from = null;
+      mark.on('dragstart', () => { pushUndo(); from = { lat: o.lat, lon: o.lon }; });
       mark.on('drag', (ev) => {
         const p = ev.target.getLatLng();
         o.lat = p.lat; o.lon = p.lng;
@@ -7257,6 +7541,7 @@ html.lang-km body { line-height: 1.55; }
       });
       mark.on('dragend', () => {
         state.objects[i] = C.cleanObject(o) || o;
+        if (from) standInMoved(from, state.objects[i]);
         objectsChanged(i);
       });
       objUi.drawn.push({ ring: ring, arrow: arrow, mark: mark });
@@ -7279,6 +7564,7 @@ html.lang-km body { line-height: 1.55; }
   function deleteObject(i) {
     if (i < 0 || i >= state.objects.length) return;
     pushUndo();
+    monumentsTakenOff([state.objects[i]]);
     state.objects.splice(i, 1);
     objectsChanged(objUi.selected === i ? -1 : objUi.selected > i ? objUi.selected - 1 : objUi.selected);
   }
@@ -7287,6 +7573,7 @@ html.lang-km body { line-height: 1.55; }
     if (!o) return;
     pushUndo();
     o.heading = C.cleanHeading(o.heading + by);
+    standInMoved(o, o);
     objectsChanged();
   }
 
@@ -7394,6 +7681,7 @@ html.lang-km body { line-height: 1.55; }
     $('obj-clear').addEventListener('click', () => {
       if (!state.objects.length) return;
       pushUndo();
+      monumentsTakenOff(state.objects);
       state.objects = [];
       objectsChanged(-1);
       toast('Objets retirés. « Annuler » les fait revenir.');

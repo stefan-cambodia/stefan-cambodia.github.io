@@ -12,8 +12,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 
-const VIEW = { front: 'devant', left: 'à gauche', right: 'à droite', extra: 'en plus', back: 'derrière' };
-const SLUG = { front: 'devant', left: 'gauche', right: 'droite', extra: 'plus' };
+const VIEW = { front: 'devant', left: 'à gauche', right: 'à droite', extra: 'en plus', back: 'derrière', monument: 'monument' };
+const SLUG = { front: 'devant', left: 'gauche', right: 'droite', extra: 'plus', monument: 'monument' };
 
 function loadCore() {
   const html = fs.readFileSync(new URL('index.html', import.meta.url), 'utf8');
@@ -54,6 +54,7 @@ export function brief(text, outDir, C = loadCore()) {
       ' (réels entre parenthèses).', '');
   }
   const order = (v) => C.PHOTO_VIEWS.indexOf(v);
+  const monuments = [];
   [...places.keys()].sort((a, b) => a - b).forEach((spot) => {
     const list = places.get(spot).sort((a, b) => order(a.view) - order(b.view));
     const first = list.reduce((m, x) => (x.p.at_m < m.p.at_m ? x : m), list[0]).p;
@@ -62,7 +63,8 @@ export function brief(text, outDir, C = loadCore()) {
     const counts = {};
     list.forEach(({ p, view }) => {
       counts[view] = (counts[view] || 0) + 1;
-      const file = `lieu-${String(spot).padStart(2, '0')}-${SLUG[view]}${view === 'extra' || counts[view] > 1 ? '-' + counts[view] : ''}.jpg`;
+      const file = `lieu-${String(spot).padStart(2, '0')}-${SLUG[view]}${view === 'extra' || view === 'monument' || counts[view] > 1 ? '-' + counts[view] : ''}.jpg`;
+      if (view === 'monument') monuments.push({ file, p, spot });
       fs.writeFileSync(path.join(outDir, file), Buffer.from(p.image.slice(p.image.indexOf(',') + 1), 'base64'));
       const bits = [`**${VIEW[view]}**`, `prise ${num(Math.round(p.offset_m * scale))} m à ${p.side === 'left' ? 'gauche' : 'droite'} de la route`];
       if (typeof p.bearing === 'number') {
@@ -71,7 +73,7 @@ export function brief(text, outDir, C = loadCore()) {
         const from = ends && p.point === 0 ? t.points[0] : a, to = ends && p.point === n - 1 ? t.points[n - 1] : b;
         const look = Math.round(C.lookAngle(p.bearing, Math.atan2(to[0] - from[0], from[2] - to[2]) * 180 / Math.PI));
         const seen = C.viewOfLook(look);
-        bits.push(`boussole : ${look > 0 ? '+' : ''}${look}° par rapport à la route (${VIEW[seen]})` + (seen !== view && view !== 'extra' ? ', pas comme son rôle' : ''));
+        bits.push(`boussole : ${look > 0 ? '+' : ''}${look}° par rapport à la route (${VIEW[seen]})` + (seen !== view && view !== 'extra' && view !== 'monument' ? ', pas comme son rôle' : ''));
       }
       if (p.taken) bits.push(p.taken.replace('T', ' '));
       bits.push(`${p.w} × ${p.h}`, `« ${p.name} »`);
@@ -79,6 +81,24 @@ export function brief(text, outDir, C = loadCore()) {
     });
     lines.push('');
   });
+  // The monuments the author marked: to model, then to list in landmarks.js.
+  if (monuments.length) {
+    const stand = Array.isArray(t.objects && t.objects.items) ? t.objects.items.filter((it) => it[0] === C.MONUMENT_PENDING) : [];
+    lines.push('## Monuments à modéliser', '');
+    lines.push('Photos que l\'auteur a marquées « Monument ». Chacune devient un objet de la bibliothèque du jeu, puis une ligne de' +
+      ' `landmarks.js` (FORMAT.md, « Monuments ») : l\'éditeur le pose alors tout seul sur chaque circuit qui passe à moins de 150 m.', '');
+    monuments.forEach(({ file, p, spot }) => {
+      // The stand-in the author moved where the monument stands, when there is one near the photo.
+      let best = null;
+      stand.forEach((it) => {
+        const ll = C.makeEnu(t.origin.lat, t.origin.lon).inverse(it[1] * scale, -it[2] * scale), d = C.distance(ll[0], ll[1], p.lat, p.lon);
+        if (d <= 150 && (!best || d < best.d)) best = { d, ll, heading: it[3] };
+      });
+      lines.push(`- \`${file}\` (lieu ${spot}) : photo prise à ${p.lat}, ${p.lon}` +
+        (best ? ` ; posé par l'auteur à ${best.ll[0].toFixed(7)}, ${best.ll[1].toFixed(7)}, cap ${best.heading}° (à ${num(Math.round(best.d))} m de la photo)` : ' ; pas de monument posé dans le fichier'));
+    });
+    lines.push('');
+  }
   const md = lines.join('\n');
   fs.writeFileSync(path.join(outDir, 'brief.md'), md);
   return { md, photos: rows.length, places: places.size };

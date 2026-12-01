@@ -1355,6 +1355,47 @@ def photos_run(context, net, errors, base, shots, tmp):
     page.wait_for_function("window.circuitEditor.state.photos.every(p => !p.view)")
     check(photo_state(page)["rows"][0][0] == "photo-near.jpg", "« Annuler » takes the choice back")
 
+    # A photo of a monument: « Monument » places a stand-in where it was taken and the editor remembers it on this
+    # computer; taken off the circuit it stays off; once modelled (a line of landmarks.js) the model takes its place.
+    pending = "window.circuitEditor.state.objects.filter(o => o.kind === 'monument_pending')"
+    n_objects = page.evaluate("window.circuitEditor.state.objects.length")
+    page.evaluate("""() => { if (window.__toasts) return; window.__toasts = []; new MutationObserver(() => window.__toasts.push(document.getElementById('toast').textContent))
+      .observe(document.getElementById('toast'), { childList: true, subtree: true, characterData: true }); }""")
+    page.locator("#photos li.photo").nth(2).locator("select").select_option("monument")
+    page.wait_for_function(pending + ".length === 1")
+    mon = page.evaluate("""() => { const t = (s) => Array.from(document.querySelectorAll(s)).map(e => e.textContent.replace(/\\u00a0/g, ' '));
+        return { marked: JSON.parse(localStorage.getItem('circuit-editor.monuments') || '[]').map(m => [m.id.slice(0, 6), m.kind, m.photo]),
+                 toasts: window.__toasts.slice(-2), list: t('#monuments li'), status: t('#monuments-status')[0], line: t('#photos small.mon') }; }""")
+    check(mon["marked"] == [["photo:", "monument_pending", "photo-near-2.jpg"]] and any("en attente de son modèle" in x for x in mon["toasts"])
+          and len(mon["list"]) == 1 and "à modéliser" in mon["list"][0] and "dont 1 à modéliser" in mon["status"]
+          and mon["line"] == ["Monument à modéliser : posé en attente de son modèle."],
+          "« Monument » on a photo: a stand-in placed there, remembered on this computer, listed near the course (%s)" % mon["status"])
+    views = page.evaluate("window.circuitEditor.prepareExport().then(o => [o.track.photos.map(p => p.view), o.track.objects.items.map(i => i[0])])")
+    check("monument" in views[0] and "monument_pending" in views[1], "the file says which photo shows a monument, and holds its stand-in: %s" % views)
+    title = page.evaluate("(() => { const e = (window.CIRCUIT_OBJECTS || {objects: []}).objects.find(o => o.id === 'monument_pending'); return e ? e.n : 'monument_pending'; })()")
+    page.evaluate("(at) => { window.circuitEditor.map.setView([at.lat, at.lon], 19, { animate: false }); }", page.evaluate(pending + "[0]"))
+    page.locator(".leaflet-marker-icon[title=\"%s\"]" % title).click(button="right")
+    page.wait_for_function(pending + ".length === 0")
+    page.wait_for_function("window.circuitEditor.state.monumentsOff.length === 1")
+    off = page.evaluate("window.circuitEditor.prepareExport().then(o => o.track.editor.monuments_off)")
+    check(len(off) == 1 and off[0].startswith("photo:") and "retiré de ce circuit" in page.inner_text("#monuments"),
+          "a right click takes it off this circuit, and it stays off (editor.monuments_off = %s)" % off)
+    page.locator("#monuments .btn", has_text="Remettre").click()
+    page.wait_for_function(pending + ".length === 1")
+    check(page.evaluate("window.circuitEditor.state.monumentsOff.length") == 0, "« Remettre » puts it back")
+    at = page.evaluate(pending + "[0]")
+    page.evaluate("""(at) => { window.CIRCUIT_LANDMARKS.items.push({ id: 'e2e-monument', kind: 'pagoda', lat: at.lat + 0.0001, lon: at.lon, heading: 90, size: 1 });
+        window.circuitEditor.refresh(); }""", at)
+    page.wait_for_function(pending + ".length === 0")
+    got = page.evaluate("window.circuitEditor.state.objects.filter(o => o.kind === 'pagoda' && Math.abs(o.lat - %r) < 1e-6).map(o => o.heading)" % (at["lat"] + 0.0001))
+    check(got == [90] and any("Monument connu posé" in x for x in page.evaluate("window.__toasts.slice(-1)")),
+          "modelled since: the stand-in is swapped for the model, at the model's place and heading")
+    page.evaluate("""(at) => { const e = window.circuitEditor; window.CIRCUIT_LANDMARKS.items.pop();
+        e.state.objects = e.state.objects.filter(o => !(o.kind === 'pagoda' && Math.abs(o.lat - at.lat - 0.0001) < 1e-6)); }""", at)
+    page.locator("#photos li.photo").nth(2).locator("select").select_option("")
+    page.wait_for_function("window.circuitEditor.state.objects.length === %d" % n_objects)
+    check(page.evaluate("localStorage.getItem('circuit-editor.monuments')") is None, "the photo no longer a monument: forgotten")
+
     # A photo of a phone's size: 1600 x 1200, drawn in the page, with the GPS block of photo-near-2.jpg.
     raw = pathlib.Path(near2).read_bytes()
     seg = raw.index(b"\xff\xe1")

@@ -469,6 +469,38 @@ pub du moteur) et les pièces qui n'ont de sens que posées en ligne par les rè
 étape (murs d'enceinte, ponts, digue). À relancer quand un objet est ajouté au jeu. Sans ce
 fichier, l'onglet le dit et les objets déjà posés restent dans le fichier.
 
+## Les monuments
+
+L'éditeur **se souvient des monuments** et les pose tout seul. Quand un parcours passe à
+moins de 150 m réels d'un monument qu'il connaît, le monument apparaît parmi les objets
+du circuit, à sa place et tourné comme il l'est (un message le dit). Un clic droit dessus
+le retire de ce circuit, et il y reste retiré (« Remettre » dans l'onglet Photos le fait
+revenir) ; il revient sur les autres circuits qui passent là.
+
+**Un monument sur une photo** : dans l'onglet Photos, choisir « Monument » dans la liste de
+la photo. L'éditeur pose un **monument en attente de modèle** (« Monument (modèle à
+venir) » : un socle et une statue bâchée) à côté de la route, devant l'appareil quand la
+photo dit où il regardait ; le glisser là où le monument se dresse, le tourner (sa flèche :
+sa face avant). L'éditeur s'en souvient sur cet ordinateur (clé
+`circuit-editor.monuments`) : un autre circuit qui passe là l'aura aussi. L'encadré
+« Monuments » de l'onglet Photos les compte et liste ceux qui sont près du tracé ; sur la
+carte, un rond violet marque chaque monument modélisé, un rond orange chaque monument à
+modéliser.
+
+**Le modèle**, lui, se fait dans le jeu : l'éditeur ne sait pas faire un modèle 3D d'une
+photo. Le circuit (fichier téléchargé ou envoyé) porte la photo marquée « Monument » et
+l'objet en attente là où l'auteur l'a mis ; `node photos-brief.mjs <fichier>` les range
+dans « Monuments à modéliser ». Le monument devient un objet de la bibliothèque de 3D Buggy
+(`src/art/props/landmark_props.gd`), la bibliothèque est refaite
+(`tools/object_library.gd`) et une ligne s'ajoute à [`landmarks.js`](landmarks.js) (où il
+se dresse, sa sorte, son cap ; [`FORMAT.md`](FORMAT.md), « Monuments »). Dès lors, tout
+circuit qui passe là l'a : un monument en attente à moins de 40 m est remplacé par son
+modèle la prochaine fois que le circuit est ouvert ; un circuit déjà publié l'a quand on le
+rouvre et le renvoie.
+
+Le premier : la statue équestre du bord de rivière à Kampot (photo du 1er décembre 2026,
+nœud OpenStreetMap 6612806308).
+
 ## Mes circuits
 
 L'onglet « Envoi » garde une liste de circuits sur l'ordinateur, dans la même base
@@ -702,7 +734,7 @@ que depuis le lancement.
 ## Tests
 
 ```sh
-node --test tools/circuit-editor/test/                 # 142 tests, sans dépendance (essayé avec Node 26)
+node --test tools/circuit-editor/test/                 # 149 tests, sans dépendance (essayé avec Node 26)
 python3 tools/circuit-editor/test/e2e_playwright.py    # un navigateur, réseau simulé
 node tools/circuit-editor/test/make-fixtures.mjs       # réécrit les fichiers d'exemple
 ```
@@ -725,7 +757,7 @@ extraient ce bloc et l'évaluent dans un contexte `node:vm` vide.
 | `petit-circuit.test.mjs` | **Recette** : les points de passage du Petit Circuit des jeux, recalés et routés sur la carte d'aujourd'hui, donnent 7 089 m de jeu pour un tour à l'échelle 2,5, soit −0,15 % par rapport aux 7,1 km du circuit existant (tolérance : 3 %). Aucun point n'a dû être déplacé ; le plus éloigné de sa route en est à 50 m. |
 | `property.test.mjs` | 160 parcours tirés au hasard sur les routes d'Angkor, avec des réglages et un relief au hasard (tirage à graine fixe) : tout fichier que le code accepte d'exporter respecte le schéma et les règles. |
 | `fixtures.test.mjs` | Les fichiers d'exemple sont bien ceux que le code produit, le validateur de schéma refuse ce qu'il doit, la page n'appelle que Leaflet avec les bonnes empreintes et la bibliothèque des objets à côté d'elle, aucun jeton dans le dossier. |
-| `e2e_playwright.py` | Dans un navigateur : charger les routes (avec un serveur Overpass en panne, puis une zone que tous refusent, chargée en quatre quarts), tracer une spéciale entre deux lieux donnés par leurs coordonnées puis l'annuler, poser quatre points, annuler, insérer, supprimer, déplacer, télécharger et valider le fichier, pointer le profil d'altitude et voir l'endroit sur la carte, changer le lissage du relief, l'envoyer à une API GitHub simulée (avec un conflit sur le catalogue), le rouvrir avec les routes gardées puis sans ; recharger une zone déjà gardée ; garder deux circuits dans « Mes circuits », passer de l'un à l'autre, en retirer un ; importer cinq fichiers (une photo près du parcours, une loin gardée en rouge, une sans position, une image PNG, un doublon), annuler l'import, resserrer l'écart admis, déposer une photo sur la carte, retrouver les photos après « Reprendre » et « Ouvrir… », importer un album en `.zip`, changer le rôle d'une photo et l'annuler, poser deux tremplins et une porte à la main sur le tracé (un clic à côté ne pose rien, un clic sur une marque la retire, Ctrl+Z la remet), chercher un objet dans la bibliothèque, en poser deux sur la carte, les tourner, les agrandir, les déplacer, les supprimer, annuler, et les retrouver dans le fichier puis après « Ouvrir… », réduire une photo de 1 600 × 1 200 à 320 × 240, décoder deux photos HEIC avec le vrai décodeur chargé depuis jsDelivr (une seule fois), lire le décor depuis deux archives Overture simulées (requêtes « Range »), le retirer, l'export quand Overture est en panne ; commencer par un album sans aucun tracé (routes chargées autour des photos, tracé proposé par leurs lieux, un seul « Annuler ») ; les menus de la barre, la recherche de commandes (Ctrl+K), la feuille des raccourcis, le nom dans la barre, l'anglais et le khmer (aucun texte resté en français, le passage d'une langue à l'autre sans perdre le tracé), les étapes cochées, masquer le panneau (P), garder avec Ctrl+S ; laisser un tracé, le reprendre à la visite suivante sans redemander ni ses routes ni ses altitudes, puis une fois les routes oubliées, l'ignorer, l'effacer ; le redessiner à une autre visite sans redemander ses altitudes ; l'attente quand Open-Meteo a donné ses 600 altitudes de la minute. |
+| `e2e_playwright.py` | Dans un navigateur : charger les routes (avec un serveur Overpass en panne, puis une zone que tous refusent, chargée en quatre quarts), tracer une spéciale entre deux lieux donnés par leurs coordonnées puis l'annuler, poser quatre points, annuler, insérer, supprimer, déplacer, télécharger et valider le fichier, pointer le profil d'altitude et voir l'endroit sur la carte, changer le lissage du relief, l'envoyer à une API GitHub simulée (avec un conflit sur le catalogue), le rouvrir avec les routes gardées puis sans ; recharger une zone déjà gardée ; garder deux circuits dans « Mes circuits », passer de l'un à l'autre, en retirer un ; importer cinq fichiers (une photo près du parcours, une loin gardée en rouge, une sans position, une image PNG, un doublon), annuler l'import, resserrer l'écart admis, déposer une photo sur la carte, retrouver les photos après « Reprendre » et « Ouvrir… », importer un album en `.zip`, changer le rôle d'une photo et l'annuler, marquer une photo « Monument » (le monument en attente posé, retiré par un clic droit puis remis, remplacé par son modèle une fois modélisé, oublié quand la photo n'en est plus un), poser deux tremplins et une porte à la main sur le tracé (un clic à côté ne pose rien, un clic sur une marque la retire, Ctrl+Z la remet), chercher un objet dans la bibliothèque, en poser deux sur la carte, les tourner, les agrandir, les déplacer, les supprimer, annuler, et les retrouver dans le fichier puis après « Ouvrir… », réduire une photo de 1 600 × 1 200 à 320 × 240, décoder deux photos HEIC avec le vrai décodeur chargé depuis jsDelivr (une seule fois), lire le décor depuis deux archives Overture simulées (requêtes « Range »), le retirer, l'export quand Overture est en panne ; commencer par un album sans aucun tracé (routes chargées autour des photos, tracé proposé par leurs lieux, un seul « Annuler ») ; les menus de la barre, la recherche de commandes (Ctrl+K), la feuille des raccourcis, le nom dans la barre, l'anglais et le khmer (aucun texte resté en français, le passage d'une langue à l'autre sans perdre le tracé), les étapes cochées, masquer le panneau (P), garder avec Ctrl+S ; laisser un tracé, le reprendre à la visite suivante sans redemander ni ses routes ni ses altitudes, puis une fois les routes oubliées, l'ignorer, l'effacer ; le redessiner à une autre visite sans redemander ses altitudes ; l'attente quand Open-Meteo a donné ses 600 altitudes de la minute. |
 
 Dans `test/fixtures/` :
 
