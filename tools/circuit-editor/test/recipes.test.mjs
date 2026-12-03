@@ -247,7 +247,43 @@ test('an identifier for a new recipe: from its name, never one in use', () => {
   assert.ok(C.OBJECT_KIND.test(C.recipeId('Une très longue appellation de monument qui dépasse la limite des identifiants', new Set())));
 });
 
-test('the sample recipes: what the editor computes of them (compared with the game)', () => {
+test('the sample recipes: the editor computes what the game builds (its recipe_check, recorded)', () => {
+  const game = readJsonFixture('recipes-sample.game.json').kinds;
+  const close = (x, y) => x.length === y.length && x.every((v, i) => Math.abs(v - y[i]) <= 2e-3);
+  assert.deepEqual(Object.keys(game).sort(), Object.keys(SAMPLE.kinds).sort());
+  for (const id of Object.keys(game)) {
+    const r = C.cleanRecipe(SAMPLE.kinds[id]), g = game[id], b = C.recipeBounds(r);
+    assert.equal(C.recipeCost(r), g.cost, id + ': cost');
+    assert.equal(r.parts.length, g.parts, id + ': parts');
+    assert.equal(C.recipeMesh(r).tris, g.tris_real, id + ': triangles');
+    assert.equal(r.hit || 'solid', g.hit, id + ': collisions');
+    assert.ok(close(plain(b.min), g.min) && close(plain(b.max), g.max), id + ': bounds ' + JSON.stringify(b));
+    assert.deepEqual(plain(C.recipePalette(r)), g.pal, id + ': main colours');
+    const caps = plain(C.recipeCapsules(r));
+    assert.equal(caps.length, g.caps.length, id + ': obstacles');
+    caps.forEach((c, i) => {
+      const h = g.caps[i];
+      assert.ok(close(c, h) || close(c, [h[2], h[3], h[0], h[1], h[4], h[5]]), id + ': obstacle ' + i + ' ' + JSON.stringify(c) + ' / ' + JSON.stringify(h));
+    });
+    g.each.forEach((e, i) => {
+      const p = r.parts[i], pb = C.partBounds(p);
+      assert.equal(p.t, e.t);
+      assert.equal(C.partCost(p), e.cost, id + ' part ' + i + ': cost');
+      assert.equal(C.partTriangles(p).pos.length / 9, e.tris_real, id + ' part ' + i + ': triangles');
+      assert.ok(close(plain(pb.min), e.min) && close(plain(pb.max), e.max), id + ' part ' + i + ' (' + p.t + '): bounds ' + JSON.stringify(pb) + ' / ' + JSON.stringify(e));
+    });
+  }
+});
+
+test('a colour as the game holds it: linear on 8 bits, a dark one moves by a shade', () => {
+  assert.equal(C.recipeStored('#a03c28'), '#a03d26');
+  assert.equal(C.recipeStored('#909090'), '#909090');
+  assert.equal(C.recipeStored('#ffffff'), '#ffffff');
+  assert.equal(C.recipeStored('#000000'), '#000000');
+  assert.equal(C.recipeStored('#c86450'), '#c8634f');
+});
+
+test('the sample recipes: what the editor computes of them', () => {
   const out = {};
   for (const id of Object.keys(SAMPLE.kinds)) {
     const r = C.cleanRecipe(SAMPLE.kinds[id]), b = C.recipeBounds(r);
