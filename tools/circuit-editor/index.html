@@ -209,6 +209,17 @@ h3.minor { margin: 0 0 4px; color: var(--ink-soft); font-size: .82em; font-weigh
 .objsel-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .objsel-head small { display: block; color: #5c6670; }
 .objsel input[type=range] { width: 100%; accent-color: var(--accent); }
+.retouch { margin: 6px 0 8px; }
+.retouch > summary { cursor: pointer; font-weight: 600; }
+.retouch-row { display: flex; gap: 12px; align-items: flex-start; margin: 6px 0; }
+.retouch-view { flex: 0 0 auto; width: 120px; height: 120px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden;
+  border: 1px solid var(--line); border-radius: var(--radius); background: #f1f3f5; }
+.retouch-view canvas { width: 60px; height: 60px; transform-origin: 50% 100%; image-rendering: auto; }
+.retouch-colors { list-style: none; margin: 0; padding: 0; flex: 1 1 auto; min-width: 0; }
+.retouch-colors li { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: .9em; }
+.retouch-colors .sw { width: 22px; height: 22px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, .25); flex: 0 0 auto; }
+.retouch-colors input[type=color] { width: 40px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 4px; background: none; cursor: pointer; }
+.omark.retouched .othumb { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1971c2, 0 1px 4px rgba(0, 0, 0, .45); }
 .objplaced { margin: 0 0 8px; padding: 0; list-style: none; }
 .objplaced li button { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 4px; padding: 4px 6px; border: 1px solid var(--line);
   border-radius: var(--radius); background: var(--paper); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
@@ -850,6 +861,21 @@ html.lang-km body { line-height: 1.55; }
             <input id="obj-heading" type="range" min="0" max="359" step="1"></div>
           <div class="field"><label for="obj-size">Taille <output id="obj-size-out"></output></label>
             <input id="obj-size" type="range" min="0.5" max="2" step="0.05"></div>
+          <details id="obj-retouch" class="retouch"><summary>Retoucher <span id="obj-retouch-mark" class="muted"></span></summary>
+            <p class="note">Pour cet objet seulement : ses couleurs principales et ses proportions, telles que le jeu les construira.
+              L'aperçu est la vignette recolorée, à peu près.</p>
+            <div class="retouch-row">
+              <div class="retouch-view"><canvas id="obj-preview" width="96" height="96" aria-label="Aperçu de l'objet retouché"></canvas></div>
+              <ul id="obj-colors" class="retouch-colors" aria-label="Couleurs principales"></ul>
+            </div>
+            <div class="field"><label for="obj-sx">Largeur <output id="obj-sx-out"></output></label>
+              <input id="obj-sx" type="range" min="0.5" max="2" step="0.05"></div>
+            <div class="field"><label for="obj-sy">Hauteur <output id="obj-sy-out"></output></label>
+              <input id="obj-sy" type="range" min="0.5" max="2" step="0.05"></div>
+            <div class="field"><label for="obj-sz">Profondeur <output id="obj-sz-out"></output></label>
+              <input id="obj-sz" type="range" min="0.5" max="2" step="0.05"></div>
+            <div class="buttons one"><button type="button" id="obj-retouch-reset" class="btn">Comme dans le jeu</button></div>
+          </details>
           <div class="buttons">
             <button type="button" id="obj-turn" class="btn">Tourner de 90°</button>
             <button type="button" id="obj-face" class="btn">Face à la route</button>
@@ -2646,11 +2672,75 @@ html.lang-km body { line-height: 1.55; }
     return round2(Math.min(Math.max(v, L.minObjectSize), L.maxObjectSize));
   };
 
+  // A retouch of an object (FORMAT.md, Objets posés, the item's sixth element):
+  // its width, height and depth stretched apart (`stretch`, 0.5 to 2 each) and up
+  // to three of its main colours replaced (`colors`: [from, to], « #rrggbb » as
+  // seen; `from` one of the library's `pal`). Cleaned, or null when it changes
+  // nothing.
+  C.RETOUCH_MIN = 0.5;
+  C.RETOUCH_MAX = 2;
+  C.RETOUCH_COLORS = 3;
+  C.HEX_COLOR = /^#[0-9a-f]{6}$/;
+  C.cleanRetouch = function (r) {
+    if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+    var out = {}, s = r.stretch, i, seen = {};
+    if (Array.isArray(s) && s.length === 3 && s.every(function (v) { return typeof v === 'number' && isFinite(v); })) {
+      s = s.map(function (v) { return round2(Math.min(Math.max(v, C.RETOUCH_MIN), C.RETOUCH_MAX)); });
+      if (s[0] !== 1 || s[1] !== 1 || s[2] !== 1) out.stretch = s;
+    }
+    if (Array.isArray(r.colors)) {
+      var cols = [];
+      for (i = 0; i < r.colors.length && cols.length < C.RETOUCH_COLORS; i++) {
+        var p = r.colors[i];
+        if (!Array.isArray(p) || p.length !== 2 || typeof p[0] !== 'string' || typeof p[1] !== 'string') continue;
+        var a = p[0].toLowerCase(), b = p[1].toLowerCase();
+        if (!C.HEX_COLOR.test(a) || !C.HEX_COLOR.test(b) || a === b || seen[a]) continue;
+        seen[a] = true;
+        cols.push([a, b]);
+      }
+      if (cols.length) out.colors = cols;
+    }
+    return out.stretch || out.colors ? out : null;
+  };
+
   // An object as the editor keeps it, or null when it cannot be one.
   C.cleanObject = function (o) {
     if (!o || typeof o !== 'object' || Array.isArray(o) || typeof o.kind !== 'string' || !C.OBJECT_KIND.test(o.kind)) return null;
     if (typeof o.lat !== 'number' || typeof o.lon !== 'number' || !isFinite(o.lat) || !isFinite(o.lon) || Math.abs(o.lat) > 90 || Math.abs(o.lon) > 180) return null;
-    return { kind: o.kind, lat: Math.round(o.lat * 1e7) / 1e7, lon: Math.round(o.lon * 1e7) / 1e7, heading: C.cleanHeading(o.heading), size: C.cleanSize(o.size) };
+    var out = { kind: o.kind, lat: Math.round(o.lat * 1e7) / 1e7, lon: Math.round(o.lon * 1e7) / 1e7, heading: C.cleanHeading(o.heading), size: C.cleanSize(o.size) };
+    var rt = C.cleanRetouch(o.retouch);
+    if (rt) out.retouch = rt;
+    return out;
+  };
+  // The stretch of an object: [width, height, depth], [1, 1, 1] without a retouch.
+  C.stretchOf = function (o) { return o && o.retouch && o.retouch.stretch ? o.retouch.stretch : [1, 1, 1]; };
+  // The preview of a retouch on a thumbnail (RGBA bytes, changed in place): a
+  // pixel whose hue is nearest one of the main colours `pal` (and not too far
+  // from it) is a shade of it; when that colour is replaced (`pairs`), the pixel
+  // takes the new colour at the same brightness. The game works on the model's
+  // own colours: this is only an approximation of what it will build.
+  C.recolorPixels = function (px, pal, pairs) {
+    function rgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+    var keys = pal.map(rgb), to = pal.map(function (h) {
+      for (var j = 0; j < pairs.length; j++) if (pairs[j][0] === h) return rgb(pairs[j][1]);
+      return null;
+    });
+    var norm = keys.map(function (k) { var s = k[0] + k[1] + k[2] || 1; return [k[0] / s, k[1] / s, k[2] / s, s]; });
+    for (var i = 0; i < px.length; i += 4) {
+      if (px[i + 3] < 8) continue;
+      var r = px[i], g = px[i + 1], b = px[i + 2], sum = r + g + b || 1, best = -1, bd = 0.06, j;
+      for (j = 0; j < norm.length; j++) {
+        var n = norm[j], lum = sum / n[3];
+        if (lum < 0.2 || lum > 2.2) continue;
+        var d = Math.abs(r / sum - n[0]) + Math.abs(g / sum - n[1]) + Math.abs(b / sum - n[2]) + Math.abs(Math.log(lum)) * 0.04;
+        if (d < bd) { bd = d; best = j; }
+      }
+      if (best < 0 || !to[best]) continue;
+      var k = sum / norm[best][3];
+      px[i] = Math.min(255, Math.round(to[best][0] * k));
+      px[i + 1] = Math.min(255, Math.round(to[best][1] * k));
+      px[i + 2] = Math.min(255, Math.round(to[best][2] * k));
+    }
   };
 
   // The `objects` field of a file, or null when there is none to write.
@@ -2664,7 +2754,8 @@ html.lang-km body { line-height: 1.55; }
       e = enu.forward(o.lat, o.lon);
       x = round2(e[0] / scale); z = round2(-e[1] / scale);
       if (Math.abs(x) > L.maxXZ || Math.abs(z) > L.maxXZ) continue;
-      items.push([o.kind, x === 0 ? 0 : x, z === 0 ? 0 : z, o.heading, o.size]);
+      items.push(o.retouch ? [o.kind, x === 0 ? 0 : x, z === 0 ? 0 : z, o.heading, o.size, o.retouch]
+        : [o.kind, x === 0 ? 0 : x, z === 0 ? 0 : z, o.heading, o.size]);
     }
     if (!items.length) return null;
     return { v: C.OBJECTS_VERSION, made: typeof made === 'string' && made ? made : new Date(0).toISOString().replace('.000Z', 'Z'), items: items };
@@ -2678,7 +2769,8 @@ html.lang-km body { line-height: 1.55; }
     if (!Array.isArray(f.items) || f.items.length > L.maxObjects) return false;
     for (i = 0; i < f.items.length; i++) {
       it = f.items[i];
-      if (!Array.isArray(it) || it.length !== 5 || typeof it[0] !== 'string' || !C.OBJECT_KIND.test(it[0])) return false;
+      if (!Array.isArray(it) || (it.length !== 5 && it.length !== 6) || typeof it[0] !== 'string' || !C.OBJECT_KIND.test(it[0])) return false;
+      if (it.length === 6 && JSON.stringify(C.cleanRetouch(it[5])) !== JSON.stringify(it[5])) return false;
       if (!isNum2(it[1]) || !isNum2(it[2]) || Math.abs(it[1]) > L.maxXZ || Math.abs(it[2]) > L.maxXZ) return false;
       if (typeof it[3] !== 'number' || !isFinite(it[3]) || it[3] < 0 || it[3] >= 360 || Math.round(it[3] * 10) !== it[3] * 10) return false;
       if (!isNum2(it[4]) || it[4] < L.minObjectSize || it[4] > L.maxObjectSize) return false;
@@ -2697,7 +2789,7 @@ html.lang-km body { line-height: 1.55; }
       it = t.objects.items[i];
       if (!Array.isArray(it) || typeof it[1] !== 'number' || typeof it[2] !== 'number' || !isFinite(it[1]) || !isFinite(it[2])) continue;
       ll = enu.inverse(it[1] * t.scale, -it[2] * t.scale);
-      o = C.cleanObject({ kind: it[0], lat: ll[0], lon: ll[1], heading: it[3], size: it[4] });
+      o = C.cleanObject({ kind: it[0], lat: ll[0], lon: ll[1], heading: it[3], size: it[4], retouch: it[5] });
       if (o) out.push(o);
     }
     return out;
@@ -2828,6 +2920,8 @@ html.lang-km body { line-height: 1.55; }
   C.objectFootprint = function (entry, o, scale) {
     var w = entry && entry.w > 0 ? entry.w : 4, d = entry && entry.d > 0 ? entry.d : 4;
     var cx = entry && isFinite(entry.cx) ? entry.cx : 0, cz = entry && isFinite(entry.cz) ? entry.cz : 0;
+    var st = C.stretchOf(o);
+    w *= st[0]; d *= st[2]; cx *= st[0]; cz *= st[2];
     var k = (o.size || 1) * scale, h = (o.heading || 0) * D2R;
     // The model's +X and +Z (its front) on the ground, east and north.
     var xe = -Math.cos(h), xn = Math.sin(h), fe = Math.sin(h), fn = Math.cos(h);
@@ -3050,10 +3144,10 @@ html.lang-km body { line-height: 1.55; }
         return m;
       }).filter(function (m) { return m && /^[0-9a-f]{8,64}$/.test(m.id); });
     }
-    // Objects as [kind, lat, lon, heading, size].
+    // Objects as [kind, lat, lon, heading, size] and, retouched, its retouch.
     if (objects && objects.length) {
       d.objects = objects.map(C.cleanObject).filter(Boolean).slice(0, C.LIMITS.maxObjects)
-        .map(function (o) { return [o.kind, o.lat, o.lon, o.heading, o.size]; });
+        .map(function (o) { return o.retouch ? [o.kind, o.lat, o.lon, o.heading, o.size, o.retouch] : [o.kind, o.lat, o.lon, o.heading, o.size]; });
       if (typeof objectsMade === 'string' && objectsMade) d.objects_made = objectsMade;
     }
     return d;
@@ -3095,7 +3189,7 @@ html.lang-km body { line-height: 1.55; }
     if (Array.isArray(d.objects)) {
       for (i = 0; i < d.objects.length && objects.length < C.LIMITS.maxObjects; i++) {
         w = d.objects[i];
-        v = Array.isArray(w) ? C.cleanObject({ kind: w[0], lat: w[1], lon: w[2], heading: w[3], size: w[4] }) : null;
+        v = Array.isArray(w) ? C.cleanObject({ kind: w[0], lat: w[1], lon: w[2], heading: w[3], size: w[4], retouch: w[5] }) : null;
         if (v) objects.push(v);
       }
     }
@@ -6302,7 +6396,7 @@ html.lang-km body { line-height: 1.55; }
   function sigOf(kind, waypoints, form, photos, objects) {
     return JSON.stringify([kind, waypoints.map((w) => [w[0].toFixed(6), w[1].toFixed(6)]),
       Object.keys(DRAFT_FIELDS).map((id) => (form[id] === undefined ? null : form[id])), photos.map((ph) => ph.id + (ph.view ? ':' + ph.view : '')),
-      (objects || []).map((o) => [o.kind, o.lat.toFixed(6), o.lon.toFixed(6), o.heading, o.size])]);
+      (objects || []).map((o) => [o.kind, o.lat.toFixed(6), o.lon.toFixed(6), o.heading, o.size, o.retouch || null])]);
   }
   function drawingSig() { return sigOf(state.kind, state.waypoints.map((w) => [w.lat, w.lon]), formNow(), state.photos, state.objects); }
   function drawingId() { return $('f-id').value.trim() || C.slugify($('f-name').value); }
@@ -7798,9 +7892,9 @@ html.lang-km body { line-height: 1.55; }
     else { el.style.width = el.style.height = px + 'px'; el.style.lineHeight = px + 'px'; el.textContent = '?'; }
     return el;
   }
-  function sizeText(e, size) {
-    const k = size || 1;
-    return NUM(e.w * k, 1) + ' × ' + NUM(e.d * k, 1) + ' m, ' + NUM(e.h * k, 1) + ' m de haut';
+  function sizeText(e, size, st) {
+    const k = size || 1, s = st || [1, 1, 1];
+    return NUM(e.w * k * s[0], 1) + ' × ' + NUM(e.d * k * s[2], 1) + ' m, ' + NUM(e.h * k * s[1], 1) + ' m de haut';
   }
   const COMPASS = ['nord', 'nord-est', 'est', 'sud-est', 'sud', 'sud-ouest', 'ouest', 'nord-ouest'];
   function headingText(h) { return Math.round(h) + '° (' + COMPASS[Math.round(h / 45) % 8] + ')'; }
@@ -8144,7 +8238,7 @@ html.lang-km body { line-height: 1.55; }
     }
     const html = e && LIB ? '<span class="othumb" style="' + thumbStyle(e, OBJ_MARK) + '"></span>'
       : '<span class="othumb" style="width:' + OBJ_MARK + 'px;height:' + OBJ_MARK + 'px">?</span>';
-    return L.divIcon({ className: 'omark' + (sel ? ' sel' : ''), html: html, iconSize: [OBJ_MARK, OBJ_MARK], iconAnchor: [OBJ_MARK / 2, OBJ_MARK / 2] });
+    return L.divIcon({ className: 'omark' + (sel ? ' sel' : '') + (o.retouch ? ' retouched' : ''), html: html, iconSize: [OBJ_MARK, OBJ_MARK], iconAnchor: [OBJ_MARK / 2, OBJ_MARK / 2] });
   }
   // An object standing in the water of the place's scenery (as last read), that does not float there.
   function drowned(o) {
@@ -8258,13 +8352,88 @@ html.lang-km body { line-height: 1.55; }
     th.textContent = '';
     th.appendChild(thumb(o.kind, 48));
     setText($('obj-sel-name'), objName(o.kind));
-    setText($('obj-sel-size'), (e ? sizeText(e, o.size) + (e.f === 's' ? ' · construction' : '') + (e.afloat ? ' · flotte sur l\'eau' : '')
+    setText($('obj-sel-size'), (e ? sizeText(e, o.size, C.stretchOf(o)) + (e.f === 's' ? ' · construction' : '') + (e.afloat ? ' · flotte sur l\'eau' : '')
       : 'Objet que la bibliothèque ne connaît pas : il reste dans le fichier.') + (drowned(o) ? ' · Dans l\'eau : le jeu le pose au fond.' : ''));
     $('obj-heading').value = String(Math.round(o.heading) % 360);
     setText($('obj-heading-out'), headingText(o.heading));
     $('obj-size').value = String(o.size);
     setText($('obj-size-out'), '× ' + NUM(o.size, 2));
     $('obj-face').disabled = faceCourse(o.lat, o.lon) === null;
+    renderRetouch(o);
+  }
+
+  /* ------------------------------------------ 12 f. Retouching a placed object */
+
+  // Its main colours (the library's `pal`, as seen) and its width, height and
+  // depth, for this object only (FORMAT.md, Objets posés: the item's sixth
+  // element). The game replaces the colours on the model's vertices and stretches
+  // it, its colliders and footprint with it.
+  function retouchColors(o) { return o.retouch && o.retouch.colors ? o.retouch.colors : []; }
+  function setRetouch(o, stretch, colors) {
+    const rt = C.cleanRetouch({ stretch: stretch, colors: colors });
+    if (rt) o.retouch = rt; else delete o.retouch;
+  }
+  function renderRetouch(o) {
+    const e = libById.get(o.kind), st = C.stretchOf(o), pal = e && Array.isArray(e.pal) ? e.pal : [];
+    setText($('obj-retouch-mark'), o.retouch ? '(retouché)' : '');
+    ['obj-sx', 'obj-sy', 'obj-sz'].forEach((id, k) => {
+      $(id).value = String(st[k]);
+      setText($(id + '-out'), '× ' + NUM(st[k], 2));
+    });
+    const list = $('obj-colors');
+    list.textContent = '';
+    if (!pal.length) list.appendChild(make('li', 'note', 'La bibliothèque ne donne pas les couleurs de cet objet.'));
+    const now = new Map(retouchColors(o).map((p) => [p[0], p[1]]));
+    pal.forEach((from, k) => {
+      const li = make('li'), sw = make('span', 'sw'), pick = document.createElement('input');
+      sw.style.background = from;
+      sw.title = from;
+      pick.type = 'color';
+      pick.value = now.get(from) || from;
+      pick.setAttribute('aria-label', typo('Couleur ' + (k + 1) + ' : nouvelle teinte'));
+      pick.addEventListener('input', () => {
+        const ob = state.objects[objUi.selected];
+        if (!ob) return;
+        if (!objUi.editing) { pushUndo(); objUi.editing = true; }
+        const cols = retouchColors(ob).filter((p) => p[0] !== from);
+        if (pick.value.toLowerCase() !== from) cols.push([from, pick.value.toLowerCase()]);
+        cols.sort((a, b) => pal.indexOf(a[0]) - pal.indexOf(b[0]));
+        setRetouch(ob, C.stretchOf(ob), cols);
+        drawRetouchPreview(ob);
+        setText($('obj-retouch-mark'), ob.retouch ? '(retouché)' : '');
+      });
+      pick.addEventListener('change', () => { objUi.editing = false; if (state.objects[objUi.selected]) objectsChanged(); });
+      li.appendChild(sw);
+      li.appendChild(make('span', '', '→'));
+      li.appendChild(pick);
+      li.appendChild(make('span', 'muted', 'Couleur ' + (k + 1)));
+      list.appendChild(li);
+    });
+    drawRetouchPreview(o);
+  }
+  // The thumbnail recoloured: each pixel goes with the main colour whose hue it
+  // has (a shade of it: its brightness kept), stretched as the object is.
+  let atlasImg = null;
+  function drawRetouchPreview(o) {
+    const cv = $('obj-preview'), e = libById.get(o.kind);
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    const st = C.stretchOf(o);
+    cv.style.transform = 'scale(' + ((st[0] + st[2]) / 2) + ', ' + st[1] + ')';
+    if (!e || !LIB) return;
+    if (!atlasImg) {
+      atlasImg = new Image();
+      atlasImg.addEventListener('load', () => { const ob = state.objects[objUi.selected]; if (ob) drawRetouchPreview(ob); });
+      atlasImg.src = atlasUrl();
+      return;
+    }
+    if (!atlasImg.complete || !atlasImg.naturalWidth) return;
+    ctx.drawImage(atlasImg, (e.t % LIB.cols) * LIB.cell, Math.floor(e.t / LIB.cols) * LIB.cell, LIB.cell, LIB.cell, 0, 0, cv.width, cv.height);
+    const pairs = retouchColors(o), pal = Array.isArray(e.pal) ? e.pal : [];
+    if (!pairs.length || !pal.length) return;
+    const img = ctx.getImageData(0, 0, cv.width, cv.height);
+    C.recolorPixels(img.data, pal, pairs);
+    ctx.putImageData(img, 0, 0);
   }
 
   // What the export says about them.
@@ -8309,6 +8478,29 @@ html.lang-km body { line-height: 1.55; }
     }
     live('obj-heading', (o, v) => { o.heading = C.cleanHeading(v); });
     live('obj-size', (o, v) => { o.size = C.cleanSize(v); });
+    // Width, height, depth: one undo step for each move, as above.
+    ['obj-sx', 'obj-sy', 'obj-sz'].forEach((id, k) => {
+      $(id).addEventListener('input', () => {
+        const o = state.objects[objUi.selected];
+        if (!o) return;
+        if (!objUi.editing) { pushUndo(); objUi.editing = true; }
+        const st = C.stretchOf(o).slice();
+        st[k] = parseFloat($(id).value);
+        setRetouch(o, st, retouchColors(o));
+        reshape(objUi.selected);
+        setText($(id + '-out'), '× ' + NUM(C.stretchOf(o)[k], 2));
+        setText($('obj-retouch-mark'), o.retouch ? '(retouché)' : '');
+        drawRetouchPreview(o);
+      });
+      $(id).addEventListener('change', () => { objUi.editing = false; if (state.objects[objUi.selected]) objectsChanged(); });
+    });
+    $('obj-retouch-reset').addEventListener('click', () => {
+      const o = state.objects[objUi.selected];
+      if (!o || !o.retouch) return;
+      pushUndo();
+      delete o.retouch;
+      objectsChanged();
+    });
     $('obj-turn').addEventListener('click', () => turnSelected(90));
     $('obj-face').addEventListener('click', () => {
       const o = state.objects[objUi.selected], h = o ? faceCourse(o.lat, o.lon) : null;
@@ -8321,8 +8513,8 @@ html.lang-km body { line-height: 1.55; }
       const o = state.objects[objUi.selected];
       if (!o || state.objects.length >= C.LIMITS.maxObjects) return;
       // The copy beside it, along its width.
-      const e = libById.get(o.kind), step = ((e ? e.w : 4) * o.size + 1) * objScale(), m = C.metersPerDegree(o.lat), h = o.heading * Math.PI / 180;
-      const copy = C.cleanObject({ kind: o.kind, lat: o.lat + step * Math.sin(h) / m.lat, lon: o.lon - step * Math.cos(h) / m.lon, heading: o.heading, size: o.size });
+      const e = libById.get(o.kind), step = ((e ? e.w : 4) * o.size * C.stretchOf(o)[0] + 1) * objScale(), m = C.metersPerDegree(o.lat), h = o.heading * Math.PI / 180;
+      const copy = C.cleanObject({ kind: o.kind, lat: o.lat + step * Math.sin(h) / m.lat, lon: o.lon - step * Math.cos(h) / m.lon, heading: o.heading, size: o.size, retouch: o.retouch });
       pushUndo();
       state.objects.push(copy);
       objectsChanged(state.objects.length - 1);

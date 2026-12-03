@@ -239,14 +239,15 @@ lieu réel (`scenery`) ne touche pas aux objets posés.
 
 ```json
 "objects": {"v": 1, "made": "2026-11-28T01:10:00Z",
-  "items": [["palm_a", 12.5, -30.25, 90, 1], ["gable_house_a", 40.1, 12.0, 180, 1.2]]}
+  "items": [["palm_a", 12.5, -30.25, 90, 1], ["gable_house_a", 40.1, 12.0, 180, 1.2,
+    {"stretch": [1, 1.5, 1.2], "colors": [["#d6d6cf", "#2050c0"]]}]]}
 ```
 
 | Champ | Type | Rôle |
 |---|---|---|
 | `v` | `1` | Version. Un jeu ignore des objets d'une version qu'il ne connaît pas. |
 | `made` | date ISO 8601 UTC | La dernière modification des objets. |
-| `items` | tableau de 0 à 2 000 objets | `[sorte, x, z, cap, taille]`. |
+| `items` | tableau de 0 à 2 000 objets | `[sorte, x, z, cap, taille]`, ou `[sorte, x, z, cap, taille, retouche]`. |
 
 - `sorte` : l'identifiant de l'objet dans la bibliothèque, `[a-z0-9_]`, 1 à 48
   caractères. Un jeu qui ne connaît pas une sorte saute cet objet, sans refuser le
@@ -260,6 +261,25 @@ lieu réel (`scenery`) ne touche pas aux objets posés.
   1 décimale au plus. Dans Godot : `Basis(Vector3.UP, PI − deg_to_rad(cap))`.
 - `taille` : facteur de taille, de 0,5 à 2, 2 décimales au plus (`1` : la taille du
   jeu).
+- `retouche` (facultative, depuis le 3 décembre 2026) : l'objet retouché dans
+  l'éditeur, pour lui seul. Un jeu qui ne la connaît pas l'ignore et construit
+  l'objet tel qu'il est dans le jeu ; une retouche malformée est ignorée, jamais
+  l'objet.
+  - `stretch` : `[largeur, hauteur, profondeur]`, chacune de 0,5 à 2, 2 décimales au
+    plus : l'objet étiré selon ses propres axes (`x`, `y`, `z` du modèle), en plus de
+    `taille`. Son emprise et ses collisions s'étirent avec lui. Absent : `[1, 1, 1]`.
+  - `colors` : 1 à 3 paires `["#de", "#vers"]` (`#rrggbb`, minuscules, comme on les
+    voit : sRGB). `de` est l'une des couleurs principales de l'objet (`pal` de sa
+    ligne dans la bibliothèque, celles qui couvrent le plus de sa surface). Le jeu
+    repeint toute couleur du modèle qui est de la même peinture que `de` : à 20 près
+    (sur 255, sur chaque canal), ou de la même teinte (les parts des trois canaux
+    dans leur somme, à 0,05 près au total) avec une clarté (la somme des canaux, 60
+    au moins) entre la moitié et le double de celle de `de`. Elle prend `vers` à sa
+    propre clarté (`vers` × sa somme / la somme de `de`), si bien que les deux tons
+    de tuile d'un toit restent deux tons de la nouvelle couleur. Quand deux `de`
+    conviennent, le plus proche l'emporte. Une paire de couleurs égales ne s'écrit
+    pas.
+  - L'éditeur n'écrit pas de retouche qui ne change rien.
 
 Qui lit le fichier écarte un objet malformé (sorte qui n'en est pas une, nombre
 non fini ou hors des bornes) sans refuser le circuit.

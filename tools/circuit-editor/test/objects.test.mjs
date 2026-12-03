@@ -252,3 +252,48 @@ test('water rings: on the Earth from a scenery, and a point inside or out', () =
   assert.ok(!C.inRing(O.lat + 50 / m.lat, O.lon + 120 / m.lon, rings[0]));
   assert.deepEqual(plain(C.waterRings({ origin: O, scale: 2 })), []);
 });
+
+test('a retouch: cleaned, kept only when it changes something', () => {
+  assert.equal(C.cleanRetouch(null), null);
+  assert.equal(C.cleanRetouch({ stretch: [1, 1, 1], colors: [['#aabbcc', '#AABBCC']] }), null, 'nothing changed: no retouch');
+  assert.deepEqual(plain(C.cleanRetouch({ stretch: [0.2, 1.234, 3], colors: [['#A04030', '#2050C0'], ['#a04030', '#000000'], ['red', '#000000'], ['#111111', '#222222'], ['#333333', '#444444'], ['#555555', '#666666']] })),
+    { stretch: [0.5, 1.23, 2], colors: [['#a04030', '#2050c0'], ['#111111', '#222222'], ['#333333', '#444444']] },
+    'stretch put in range, colours lower case, one change per colour, three at most');
+  assert.deepEqual(plain(C.cleanObject({ kind: 'palm_a', lat: O.lat, lon: O.lon, heading: 0, size: 1, retouch: { stretch: [1, 2, 1] } })).retouch, { stretch: [1, 2, 1] });
+  assert.equal(C.cleanObject({ kind: 'palm_a', lat: O.lat, lon: O.lon, heading: 0, size: 1, retouch: { stretch: [1, 1, 1] } }).retouch, undefined);
+});
+
+test('a retouched object: its sixth element in the file, read back, kept by a draft', () => {
+  const rt = { stretch: [1.2, 1.5, 1], colors: [['#d6d6cf', '#2050c0']] };
+  const objs = [{ kind: 'gable_house_a', lat: O.lat, lon: O.lon, heading: 90, size: 1, retouch: rt }, { kind: 'palm_a', lat: O.lat + 0.001, lon: O.lon, heading: 0, size: 1 }];
+  const f = plain(C.objectsField(objs, O.lat, O.lon, 2.5, '2026-12-03T10:00:00Z'));
+  assert.deepEqual(f.items[0][5], rt);
+  assert.equal(f.items[1].length, 5, 'an object not retouched is written as before');
+  assert.ok(C.objectsOk(f));
+  assert.ok(!C.objectsOk({ v: 1, made: f.made, items: [f.items[0].slice(0, 5).concat([{ stretch: [9, 1, 1] }])] }), 'a retouch the editor would not write');
+  assert.deepEqual(validateSchema(readSchema().properties.objects, f), [], 'the schema takes it');
+  const back = plain(C.objectsFromTrack({ objects: f, origin: { lat: O.lat, lon: O.lon }, scale: 2.5 }));
+  assert.deepEqual(back[0].retouch, rt);
+  assert.equal(back[1].retouch, undefined);
+  const d = plain(C.parseDraft(JSON.stringify(C.makeDraft('loop', [[O.lat, O.lon]], {}, null, null, '', [], [], objs, '2026-12-03T10:00:00Z'))));
+  assert.deepEqual(d.objects[0].retouch, rt, 'a draft keeps the retouch');
+  assert.equal(d.objects[1].retouch, undefined);
+});
+
+test('a stretched object: its footprint as wide and as deep', () => {
+  const e = { w: 4, d: 6, cx: 0, cz: 0 };
+  const a = C.objectFootprint(e, { heading: 0, size: 1 }, 1);
+  const b = C.objectFootprint(e, { heading: 0, size: 1, retouch: { stretch: [1.5, 2, 0.5] } }, 1);
+  const span = (fp, k) => Math.max(...fp.corners.map((q) => q[k])) - Math.min(...fp.corners.map((q) => q[k]));
+  assert.ok(Math.abs(span(b, 0) - span(a, 0) * 1.5) < 1e-9, 'width');
+  assert.ok(Math.abs(span(b, 1) - span(a, 1) * 0.5) < 1e-9, 'depth');
+});
+
+test('the preview: a shade of a main colour takes the new colour at its brightness, other pixels are kept', () => {
+  const px = new Uint8ClampedArray([200, 100, 80, 255, 100, 50, 40, 255, 40, 160, 40, 255, 200, 100, 80, 0]);
+  C.recolorPixels(px, ['#c86450', '#28a028'], [['#c86450', '#3264c8']]);
+  assert.deepEqual(Array.from(px.slice(0, 4)), [50, 100, 200, 255], 'the colour itself');
+  assert.deepEqual(Array.from(px.slice(4, 8)), [25, 50, 100, 255], 'a darker shade of it');
+  assert.deepEqual(Array.from(px.slice(8, 12)), [40, 160, 40, 255], 'the green kept');
+  assert.deepEqual(Array.from(px.slice(12, 16)), [200, 100, 80, 0], 'a clear pixel kept');
+});
