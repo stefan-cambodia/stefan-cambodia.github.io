@@ -3228,11 +3228,13 @@ html.lang-km body { line-height: 1.55; }
   C.cleanRecipe = function (r) {
     var R = C.RECIPE, parts = [], cost = 0, i, p, c, out;
     if (!r || typeof r !== 'object' || Array.isArray(r) || !Array.isArray(r.parts)) return null;
-    for (i = 0; i < r.parts.length; i++) {
+    // The first maxParts of the list are read, as the game reads them (a part
+    // that is not one takes its place there), up to the first that would pass the cost.
+    for (i = 0; i < r.parts.length && i < R.maxParts; i++) {
       p = C.cleanPart(r.parts[i]);
       if (!p) continue;
       c = C.partCost(p);
-      if (parts.length >= R.maxParts || cost + c > R.maxCost) break;
+      if (cost + c > R.maxCost) break;
       cost += c;
       parts.push(p);
     }

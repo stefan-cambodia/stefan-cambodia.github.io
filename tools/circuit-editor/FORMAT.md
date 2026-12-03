@@ -363,9 +363,10 @@ Les formes, dans le repère de la pièce (sa base centrée sur l'origine, dans l
   pignons triangulaires, le dessous fermé.
 
 **Coût** d'une pièce : `box` 12, `roof` 8, `cyl` 4 × `sides`, `sphere` 2 × `sides` ×
-tranches. Une recette coûte au plus **3 000** ; l'éditeur refuse d'en ajouter au-delà,
-et un jeu qui lit une recette trop chère ou de plus de 200 pièces s'arrête à la dernière
-pièce qui tient.
+tranches. Une recette coûte au plus **3 000** ; l'éditeur refuse d'en ajouter au-delà.
+Un jeu ne lit que les 200 premières pièces de la liste (une pièce mal formée y tient sa
+place, sans être construite) et s'arrête à la première pièce valable qui ferait dépasser
+le coût : rien de ce qui la suit n'est lu.
 
 **Collisions** (`hit` autre que `"none"`) : une pièce est un obstacle quand son point
 le plus bas est à moins de 1,6 m du sol, que son sommet dépasse 0,25 m, et que son
@@ -373,9 +374,16 @@ emprise au sol fait au moins 0,3 m dans sa plus grande dimension. L'emprise d'un
 pièce qui n'est tournée qu'autour de `Y` (`rx = rz = 0`) est son rectangle `l × p`
 tourné ; celle d'une pièce penchée, le rectangle droit qui contient les huit coins de
 sa boîte tournée. L'obstacle est une capsule couchée le long du grand côté de ce
-rectangle, large comme son petit côté, haute comme la pièce. Au plus 16 obstacles par
-recette : les pièces de plus grande emprise d'abord (à égalité, dans l'ordre de la
-liste). Sous une pièce haute (un toit sur des poteaux), on passe.
+rectangle, large comme son petit côté, du sol jusqu'au sommet de la pièce (un obstacle
+n'a pas de dessous : une pièce qui commence à 1,5 m arrête aussi au ras du sol). Au plus
+16 obstacles par recette : les pièces de plus grande emprise d'abord (à égalité, dans
+l'ordre de la liste). Sous une pièce haute (un toit sur des poteaux), on passe.
+
+**Couleurs** : un jeu garde les couleurs de ses modèles en linéaire sur 8 bits par canal ;
+une couleur sombre y bouge d'un ton ou deux (`#a03c28` devient `#a03d26`). Les couleurs
+principales d'un objet, celles qu'une retouche nomme dans `colors`, sont dites sur ces
+couleurs-là ; la retouche reconnaît de toute façon une couleur à sa peinture, pas au ton
+près.
 
 L'emprise et la hauteur de l'objet entier sont celles de ses pièces ; `taille`, la
 retouche (`stretch`, `colors`) et le cap d'une ligne de `objects` s'y appliquent comme à

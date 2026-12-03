@@ -49,6 +49,8 @@ test('a recipe: bad parts left out, stopped at the last part that fits, none wit
   assert.equal(many.parts.length, 15);
   assert.equal(C.recipeCost(many), 2880);
   assert.equal(C.cleanRecipe({ name: 'x', parts: Array.from({ length: 230 }, () => box()) }).parts.length, 200);
+  assert.equal(C.cleanRecipe({ name: 'x', parts: [{ t: 'torus' }].concat(Array.from({ length: 230 }, () => box())) }).parts.length, 199,
+    'the first 200 of the list are read: a part that is not one takes its place there');
   assert.equal(C.cleanRecipe({ name: 'é'.repeat(80), parts: [box()] }).name.length, 60);
   assert.equal(C.cleanRecipe({ parts: [box()] }).name, 'Objet');
 });
