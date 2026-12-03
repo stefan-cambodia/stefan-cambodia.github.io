@@ -125,6 +125,24 @@ export function validateSchema(schema, value, path = '$') {
           }
         }
         break;
+      case 'additionalProperties':
+        if (t === 'object') {
+          for (const name of Object.keys(value)) {
+            if (schema.properties && name in schema.properties) continue;
+            errors.push(...validateSchema(rule, value[name], `${path}.${name}`));
+            if (errors.length > 20) return errors;
+          }
+        }
+        break;
+      case 'propertyNames':
+        if (t === 'object') for (const name of Object.keys(value)) errors.push(...validateSchema(rule, name, `${path}.${name} (its name)`));
+        break;
+      case 'minProperties':
+        if (t === 'object' && Object.keys(value).length < rule) fail(`fewer than ${rule} properties`);
+        break;
+      case 'maxProperties':
+        if (t === 'object' && Object.keys(value).length > rule) fail(`more than ${rule} properties`);
+        break;
       case 'minItems':
         if (t === 'array' && value.length < rule) fail(`fewer than ${rule} items`);
         break;
