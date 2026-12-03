@@ -492,6 +492,13 @@ de pixels), les originaux à côté (`geomedia/README.md` dans ce dépôt).
 - Une photo marquée « Monument » l'est dans sa fiche (`monument`) : l'éditeur de phlov sait
   aussi qu'un monument se dresse là.
 
+Sur la carte, **chaque monument connu** se voit à sa place : la vignette de son modèle dans
+un cadre (violet : modélisé, orange : à modéliser) avec son nom dessous, son emprise au sol
+à sa vraie taille en pointillé et une flèche vers sa face avant ; posé sur le circuit, il
+garde ce cadre parmi les objets. **Une photo qui montre un monument** (marquée « Monument »,
+ou dont la fiche le nomme) est reliée à lui par un pointillé violet, et sa bulle montre le
+modèle ; un clic sur le monument montre son modèle et les photos qui le montrent.
+
 ## Les monuments
 
 L'éditeur **se souvient des monuments** et les pose tout seul. Quand un parcours passe à

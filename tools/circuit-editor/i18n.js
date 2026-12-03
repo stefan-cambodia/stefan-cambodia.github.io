@@ -4,6 +4,13 @@
 // A text missing here stays in French. The object library's names are here too.
 window.CIRCUIT_I18N = {
   en: {
+    "À modéliser : en attente de son modèle.": "To be modelled: waiting for its model.",
+    "Modélisé : posé tout seul sur tout circuit qui passe à moins de 150 m.": "Modelled: placed by itself on every circuit passing within 150 m.",
+    "Photo : {1}": "Photo: {1}",
+    "Monument à modéliser : {1}": "Monument to be modelled: {1}",
+    "Modèle : {1}": "Model: {1}",
+    "{1} · {2} · {3}": "{1} · {2} · {3}",
+    "{1} · {2}": "{1} · {2}",
     "Ouvrir la médiathèque…": "Open the library…",
     "Rouvrir la médiathèque": "Reopen the library",
     "Prendre les photos près du tracé": "Take the photos near the course",
@@ -1381,6 +1388,13 @@ window.CIRCUIT_I18N = {
     "✓ Prêt : {1}": "✓ Ready: {1}"
   },
   km: {
+    "À modéliser : en attente de son modèle.": "ត្រូវធ្វើម៉ូដែល៖ រង់ចាំម៉ូដែលរបស់វា។",
+    "Modélisé : posé tout seul sur tout circuit qui passe à moins de 150 m.": "មានម៉ូដែល៖ ដាក់ដោយខ្លួនឯងលើរាល់សៀគ្វីដែលឆ្លងកាត់ក្នុងចម្ងាយ ១៥០ ម៉ែត្រ។",
+    "Photo : {1}": "រូបថត៖ {1}",
+    "Monument à modéliser : {1}": "វិមានត្រូវធ្វើម៉ូដែល៖ {1}",
+    "Modèle : {1}": "ម៉ូដែល៖ {1}",
+    "{1} · {2} · {3}": "{1} · {2} · {3}",
+    "{1} · {2}": "{1} · {2}",
     "Ouvrir la médiathèque…": "បើកបណ្ណាល័យរូបថត…",
     "Rouvrir la médiathèque": "បើកបណ្ណាល័យរូបថតម្ដងទៀត",
     "Prendre les photos près du tracé": "យករូបថតនៅជិតខ្សែផ្លូវ",
