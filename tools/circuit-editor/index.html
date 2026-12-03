@@ -3158,6 +3158,15 @@ html.lang-km body { line-height: 1.55; }
   // standing there (to be modelled, then placed by itself: C.knownMonuments).
   C.PHOTO_VIEWS = ['front', 'left', 'right', 'extra', 'monument'];
   C.PHOTO_SPOT_M = 30;
+
+  // The images of the OpenStreetMap plan. tile.openstreetmap.org refuses them to a
+  // page read from the disk (file://: no Referer, « 403 Access blocked » drawn in
+  // each image), so the installed editor takes them from its relay on the computer
+  // (tuiles-osm.py, started by editeur-circuits.sh); a page with a web address
+  // takes them from OpenStreetMap itself.
+  C.OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  C.OSM_RELAY = 'http://127.0.0.1:47815/osm/{z}/{x}/{y}.png';
+  C.osmTiles = function (protocol) { return protocol === 'file:' ? C.OSM_RELAY : C.OSM_TILES; };
   C.MEDIA_ID = /^[0-9a-f]{16}$/;
 
   // A request to improve an object of the library, or to model one (photos of
@@ -4415,12 +4424,26 @@ html.lang-km body { line-height: 1.55; }
     if (!view || !(Math.abs(view.lat) <= 85) || !(Math.abs(view.lon) <= 180) || !(view.zoom >= 3 && view.zoom <= 19)) {
       view = { lat: PRESETS[0].lat, lon: PRESETS[0].lon, zoom: PRESETS[0].zoom };
     }
+    // The plan's images: from the relay when the page is read from the disk. A tile
+    // the relay does not give (not started yet, stopped) is asked again once, then
+    // taken from OpenStreetMap itself.
+    function osmLayer(note) {
+      const layer = L.tileLayer(C.osmTiles(location.protocol), { maxZoom: 19, attribution: note });
+      if (location.protocol !== 'file:') return layer;
+      layer.on('tileerror', (ev) => {
+        const img = ev.tile, c = ev.coords, n = Number(img.dataset.tries || 0) + 1;
+        img.dataset.tries = String(n);
+        const url = (n === 1 ? C.OSM_RELAY + '?again=1' : C.OSM_TILES).replace('{z}', c.z).replace('{x}', c.x).replace('{y}', c.y);
+        if (n <= 2) setTimeout(() => { img.src = url; }, n === 1 ? 1200 : 0);
+      });
+      return layer;
+    }
     map = L.map('map', { zoomControl: false, doubleClickZoom: false, worldCopyJump: true, minZoom: 3, maxZoom: 19 })
       .setView([view.lat, view.lon], view.zoom);
 
     const osmNote = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
     const base = {
-      'Plan (OpenStreetMap)': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: osmNote }),
+      'Plan (OpenStreetMap)': osmLayer(osmNote),
       'Satellite (Esri)': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
         maxZoom: 19, attribution: 'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
       }),

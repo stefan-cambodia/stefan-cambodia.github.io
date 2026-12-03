@@ -1,8 +1,12 @@
 #!/bin/sh
 # The circuit editor as a program of the computer. It opens the page that sits
 # next to this script in a window of its own (the app mode of Chrome or
-# Chromium), or else in a tab of the default browser. No server is started: the
-# page is read from the disk (file://) and talks to the map services by itself.
+# Chromium), or else in a tab of the default browser. The page is read from the
+# disk (file://) and talks to the map services by itself, except for the images
+# of the OpenStreetMap plan: tile.openstreetmap.org refuses them to a page with
+# no web address (« 403 Access blocked »), so a small relay beside the page
+# (tuiles-osm.py, on 127.0.0.1 only, its images kept in ~/.cache) fetches them
+# under the editor's own name. It is started here when it is not running.
 #
 #   editeur-circuits.sh              open the editor
 #   editeur-circuits.sh --install    install it for this user: a copy of the page,
@@ -38,6 +42,8 @@ case "${1:-}" in
 		if [ -f "$HERE/landmarks.js" ]; then cp "$HERE/landmarks.js" "$APP/landmarks.js"; else rm -f "$APP/landmarks.js"; fi
 		# The page's texts in English and Khmer.
 		if [ -f "$HERE/i18n.js" ]; then cp "$HERE/i18n.js" "$APP/i18n.js"; else rm -f "$APP/i18n.js"; fi
+		# The relay of the OpenStreetMap plan's images.
+		if [ -f "$HERE/tuiles-osm.py" ]; then cp "$HERE/tuiles-osm.py" "$APP/tuiles-osm.py"; else rm -f "$APP/tuiles-osm.py"; fi
 		cp "$SELF" "$APP/editeur-circuits.sh"
 		chmod +x "$APP/editeur-circuits.sh"
 		# Where this copy comes from, for whoever wonders which version runs.
@@ -79,7 +85,8 @@ EOF
 --uninstall)
 	# Only what --install put there.
 	if [ -L "$BIN" ] && [ "$(readlink "$BIN")" = "$APP/editeur-circuits.sh" ]; then rm -f "$BIN"; fi
-	rm -f "$ENTRY" "$ICON" "$APP/index.html" "$APP/objects-library.js" "$APP/landmarks.js" "$APP/i18n.js" "$APP/ORIGINE.txt"
+	pkill -f "$APP/tuiles-osm.py" 2>/dev/null || true
+	rm -f "$ENTRY" "$ICON" "$APP/index.html" "$APP/objects-library.js" "$APP/landmarks.js" "$APP/i18n.js" "$APP/tuiles-osm.py" "$APP/ORIGINE.txt"
 	if [ "$HERE" = "$APP" ]; then rm -f "$SELF"; else rm -f "$APP/editeur-circuits.sh"; fi
 	rmdir "$APP" 2>/dev/null || true
 	echo "Éditeur de circuits désinstallé (les tracés gardés par le navigateur ne sont pas touchés)."
@@ -102,6 +109,14 @@ esac
 if [ ! -f "$PAGE" ]; then
 	echo "index.html manque à côté de ce script ($HERE)." >&2
 	exit 1
+fi
+# The relay of the plan's images, when it is not already answering (it stops by
+# itself after twelve hours without a request). The page falls back to the
+# tile server itself when the relay cannot be reached.
+if [ -f "$HERE/tuiles-osm.py" ] && command -v python3 >/dev/null 2>&1; then
+	if ! python3 -I -c 'import urllib.request, sys; urllib.request.urlopen("http://127.0.0.1:47815/ping", timeout=1)' >/dev/null 2>&1; then
+		(setsid python3 -I "$HERE/tuiles-osm.py" </dev/null >/dev/null 2>&1 &) || true
+	fi
 fi
 # A file:// address, with what a path may hold (spaces, accents) escaped.
 if command -v python3 >/dev/null 2>&1; then
