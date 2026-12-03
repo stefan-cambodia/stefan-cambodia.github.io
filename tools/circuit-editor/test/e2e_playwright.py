@@ -1410,6 +1410,24 @@ def photos_run(context, net, errors, base, shots, tmp):
     # photo imported from the disk is filed in the library; « publiable » is written back to its item.
     n_photos = page.evaluate("window.circuitEditor.state.photos.length")
     at = page.evaluate("(() => { const p = window.circuitEditor.state.photos.find(q => q.name === 'photo-near.jpg'); return [p.lat, p.lon]; })()")
+    # Objects modelled from a photo have a category of their own; any object can be asked to be improved,
+    # with photos: kept on this computer while the library is closed, moved into it once it opens.
+    page.click("#tabbtn-objects")
+    page.select_option("#obj-group", "@photo")
+    tiles = page.evaluate("Array.from(document.querySelectorAll('#obj-lib .otile')).map(b => b.dataset.kind)")
+    badge = page.locator("#obj-lib li .ophoto").count()
+    check(tiles == ["kampot_equestrian_statue"] and badge == 1, "« D'après photo »: the objects modelled from a photo, marked on their tile: %s" % tiles)
+    page.locator("#obj-lib li .oimp").first.click()
+    page.wait_for_selector("#req-veil:not([hidden])")
+    page.fill("#req-text", "Le cheval est trop court.")
+    page.locator("#req-photos input").first.check()
+    page.click("#req-save")
+    page.wait_for_function("window.circuitEditor.requests.list.length === 1")
+    local = page.evaluate("JSON.parse(localStorage.getItem('circuit-editor.requests') || '[]').map(r => [r.object, r.text, r.photos.length, !!r.photos[0].image])")
+    check(local == [["kampot_equestrian_statue", "Le cheval est trop court.", 1, True]] and "En attente" in page.inner_text("#requests"),
+          "« Améliorer… »: the request with its text and a photo of the circuit, kept on this computer: %s" % local)
+    page.select_option("#obj-group", "")
+    page.click("#tabbtn-photos")
     page.evaluate("""async ([b64, lat, lon]) => {
         const root = await navigator.storage.getDirectory();
         for await (const [n] of root.entries()) await root.removeEntry(n, { recursive: true });
@@ -1423,6 +1441,15 @@ def photos_run(context, net, errors, base, shots, tmp):
             track: [[0, lat, lon], [2, lat + 0.001, lon]] }));
         await window.circuitEditor.useGeomedia(root); }""", [base64.b64encode(pathlib.Path(near).read_bytes()).decode("ascii"), at[0], at[1]])
     page.wait_for_function("document.getElementById('geo-status').textContent.replace(/\u00a0/g, ' ').includes('photos : 1, vidéos : 1')")
+    page.wait_for_function("window.circuitEditor.requests.list.length === 1 && window.circuitEditor.requests.list[0].where === 'geomedia'")
+    moved = page.evaluate("""async () => { const d = await (await (await navigator.storage.getDirectory()).getDirectoryHandle('geomedia')).getDirectoryHandle('requests');
+        const names = []; for await (const [n] of d.entries()) names.push(n); return [names.length, localStorage.getItem('circuit-editor.requests')]; }""")
+    check(moved == [1, None], "the library opened: the request kept on this computer moves into it (geomedia/requests): %s" % moved)
+    page.click("#tabbtn-objects")
+    page.locator("#requests .btn", has_text="Retirer").click()
+    page.wait_for_function("window.circuitEditor.requests.list.length === 0")
+    check(True, "an open request can be taken back")
+    page.click("#tabbtn-photos")
     geo = page.evaluate("[document.getElementById('geo-status').textContent.replace(/\\u00a0/g, ' '), document.querySelectorAll('.leaflet-geomedia-pane path').length]")
     check("près du tracé et pas encore prises : 1" in geo[0] and geo[1] == 2,
           "the library opened: its photo and its video's track on the map, one photo near the course (« %s »)" % geo[0])
