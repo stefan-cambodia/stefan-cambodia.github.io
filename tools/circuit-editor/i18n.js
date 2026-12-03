@@ -4,6 +4,19 @@
 // A text missing here stays in French. The object library's names are here too.
 window.CIRCUIT_I18N = {
   en: {
+    // Retouching a placed object (step 26, 3 Dec. 2026).
+    "Retoucher": "Retouch",
+    "Pour cet objet seulement : ses couleurs principales et ses proportions, telles que le jeu les construira. L'aperçu est la vignette recolorée, à peu près.": "For this object only: its main colours and its proportions, as the game will build them. The preview is the thumbnail recoloured, roughly.",
+    "Largeur": "Width",
+    "Hauteur": "Height",
+    "Profondeur": "Depth",
+    "Comme dans le jeu": "As in the game",
+    "(retouché)": "(retouched)",
+    "La bibliothèque ne donne pas les couleurs de cet objet.": "The library does not give this object's colours.",
+    "Couleur {1}": "Colour {1}",
+    "Couleur {1} : nouvelle teinte": "Colour {1}: new shade",
+    "Aperçu de l'objet retouché": "Preview of the retouched object",
+    "Couleurs principales": "Main colours",
     // Requests to improve an object; objects from a photo (3 Dec. 2026).
     "Améliorer…": "Improve…",
     "Demandes d'amélioration": "Improvement requests",
@@ -1430,6 +1443,19 @@ window.CIRCUIT_I18N = {
     "✓ Prêt : {1}": "✓ Ready: {1}"
   },
   km: {
+    // Retouching a placed object (step 26, 3 Dec. 2026).
+    "Retoucher": "កែតម្រូវ",
+    "Pour cet objet seulement : ses couleurs principales et ses proportions, telles que le jeu les construira. L'aperçu est la vignette recolorée, à peu près.": "សម្រាប់វត្ថុនេះតែមួយ៖ ពណ៌សំខាន់ៗ និងសមាមាត្ររបស់វា ដូចដែលហ្គេមនឹងសាងសង់។ រូបមើលជាមុន គឺរូបតូចដែលលាបពណ៌ឡើងវិញ ប្រហាក់ប្រហែល។",
+    "Largeur": "ទទឹង",
+    "Hauteur": "កម្ពស់",
+    "Profondeur": "ជម្រៅ",
+    "Comme dans le jeu": "ដូចក្នុងហ្គេម",
+    "(retouché)": "(បានកែតម្រូវ)",
+    "La bibliothèque ne donne pas les couleurs de cet objet.": "បណ្ណាល័យមិនផ្ដល់ពណ៌របស់វត្ថុនេះទេ។",
+    "Couleur {1}": "ពណ៌ {1}",
+    "Couleur {1} : nouvelle teinte": "ពណ៌ {1}៖ ពណ៌ថ្មី",
+    "Aperçu de l'objet retouché": "រូបមើលជាមុននៃវត្ថុដែលបានកែតម្រូវ",
+    "Couleurs principales": "ពណ៌សំខាន់ៗ",
     // Requests to improve an object; objects from a photo (3 Dec. 2026).
     "Améliorer…": "កែលម្អ…",
     "Demandes d'amélioration": "សំណើកែលម្អ",

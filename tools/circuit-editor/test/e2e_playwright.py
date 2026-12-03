@@ -725,6 +725,23 @@ def objects_run(page, shots):
     check(page.evaluate("window.circuitEditor.state.objects[1].size") == 1.5, "the size slider: × 1,5")
     page.keyboard.press("Control+z")
     check(page.evaluate("window.circuitEditor.state.objects[1].size") == 1, "Ctrl+Z undoes the size in one step")
+    # « Retoucher »: taller, its first main colour blue; one undo step each; written in the file (checked below).
+    page.evaluate("document.getElementById('obj-retouch').open = true")
+    pal = page.evaluate("(() => { const e = window.circuitEditor; return (window.CIRCUIT_OBJECTS.objects.find(o => o.id === e.state.objects[1].kind) || {}).pal || []; })()")
+    check(len(pal) >= 1 and page.locator("#obj-colors input[type=color]").count() == len(pal),
+          "« Retoucher »: one colour to change for each main colour of the object (%s)" % pal)
+    page.fill("#obj-sy", "1.5")
+    page.dispatch_event("#obj-sy", "change")
+    page.locator("#obj-colors input[type=color]").first.fill("#2050c0")
+    page.dispatch_event("#obj-colors input[type=color] >> nth=0", "change")
+    rt = page.evaluate("window.circuitEditor.state.objects[1].retouch")
+    check(rt == {"stretch": [1, 1.5, 1], "colors": [[pal[0], "#2050c0"]]} and page.locator(".omark.retouched").count() == 1
+          and "retouché" in page.inner_text("#obj-retouch-mark"),
+          "taller and blue: the retouch kept with the object, its mark ringed on the map (%s)" % rt)
+    page.keyboard.press("Control+z")
+    check(page.evaluate("window.circuitEditor.state.objects[1].retouch") == {"stretch": [1, 1.5, 1]}, "Ctrl+Z takes back the colour alone")
+    page.keyboard.press("Control+y")
+    check(page.evaluate("window.circuitEditor.state.objects[1].retouch") == rt, "Ctrl+Y gives it back")
     # A drag moves the first one.
     before = page.evaluate("window.circuitEditor.state.objects[0]")
     x, y = mark_point(page, 0)
