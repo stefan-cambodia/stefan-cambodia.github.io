@@ -133,3 +133,30 @@ test('the monument a photo shows: its item\'s landmark, else the nearest to a ph
   assert.equal(C.photoMonument(far, null, known).id, 'photo:fedcba9876543210', 'only a stand-in near: that one');
   assert.equal(C.photoMonument(Object.assign({ view: 'monument' }, at(0, 1200)), null, known), null);
 });
+
+test('a request to improve an object: what is kept, what is refused', () => {
+  const r = { v: 1, id: 'r20261201081500-ab12', object: 'kampot_equestrian_statue', text: 'Le cheval est trop court.', status: 'open',
+    photos: [{ name: 'a.heic', media: '0b97821e42cc5ac4', lat: 10.6, lon: 104.18 }, { name: 'b.jpg', image: 'data:image/jpeg;base64,AAAA' }, 7],
+    at: { lat: 10.6, lon: 104.18 }, created: '2026-12-01T08:15:00Z', by: 'circuit-editor', future: 1 };
+  const c = plain(C.cleanRequest(r));
+  assert.equal(c.kind, 'improve');
+  assert.deepEqual(c.photos.map((p) => [p.name, p.media, !!p.image]), [['a.heic', '0b97821e42cc5ac4', false], ['b.jpg', null, true]]);
+  assert.equal(c.done, null);
+  assert.deepEqual(plain(C.cleanRequest(c)), c, 'a request read back is the same');
+  assert.equal(C.cleanRequest(Object.assign({}, r, { id: 'r1' })), null);
+  assert.equal(C.cleanRequest(Object.assign({}, r, { object: 'Bad Kind' })), null);
+  assert.equal(C.cleanRequest(Object.assign({}, r, { text: '', photos: [] })), null, 'nothing said, nothing shown: no request');
+  const done = plain(C.cleanRequest(Object.assign({}, r, { status: 'done', done: { date: '2026-12-02', note: 'cheval allongé (3D Buggy 1a2b3c4)' } })));
+  assert.deepEqual(done.done, { date: '2026-12-02', note: 'cheval allongé (3D Buggy 1a2b3c4)' });
+  const many = plain(C.cleanRequest(Object.assign({}, r, { photos: Array.from({ length: 9 }, (_, i) => ({ name: 'p' + i })) })));
+  assert.equal(many.photos.length, C.REQUEST_MAX_PHOTOS);
+});
+
+test('the library marks the objects modelled from a photo', () => {
+  const ctx = vm.createContext({ window: {} });
+  vm.runInContext(fs.readFileSync(new URL('objects-library.js', TOOL_DIR), 'utf8'), ctx);
+  const ph = ctx.window.CIRCUIT_OBJECTS.objects.filter((e) => e.ph);
+  assert.ok(ph.length >= 1);
+  ph.forEach((e) => assert.ok(typeof e.ph.photo === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.ph.date), e.id));
+  assert.ok(ph.some((e) => e.id === 'kampot_equestrian_statue' && e.ph.media === '0b97821e42cc5ac4'));
+});

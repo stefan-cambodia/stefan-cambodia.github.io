@@ -179,6 +179,25 @@ h3.minor { margin: 0 0 4px; color: var(--ink-soft); font-size: .82em; font-weigh
   background: transparent; color: #adb5bd; font-size: 15px; line-height: 22px; cursor: pointer; opacity: 0; }
 .objlib > li:hover .ostar, .ostar:focus-visible, .ostar.on { opacity: 1; }
 .ostar.on { color: #f08c00; }
+.oimp { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: #868e96; font-size: 13px; line-height: 22px; cursor: pointer; opacity: 0; }
+.objlib > li:hover .oimp, .oimp:focus-visible { opacity: 1; }
+.oimp:hover { background: rgba(0, 0, 0, .06); color: var(--accent); }
+.ophoto { position: absolute; bottom: 30px; right: 6px; padding: 0 4px; border-radius: 8px; background: #862e9c; color: #fff;
+  font-size: 10px; line-height: 16px; pointer-events: none; }
+.req-obj { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+.req-obj small { display: block; color: var(--ink-soft); }
+.req-photos { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none; }
+.req-photos label { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 92px; font-size: 11px; text-align: center;
+  padding: 4px; border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; }
+.req-photos img { width: 80px; height: 60px; object-fit: cover; border-radius: 4px; }
+.req-photos .noimg { width: 80px; height: 60px; border-radius: 4px; background: #e9ecef; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.requests { list-style: none; margin: 0 0 12px; padding: 0; }
+.requests li { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 6px; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--radius); }
+.requests li .what { flex: 1 1 auto; min-width: 0; }
+.requests li small { display: block; color: var(--ink-soft); white-space: normal; }
+.requests li.done { opacity: .75; }
+.requests li .btn { min-height: 32px; padding: 0 10px; }
 .ostar:hover { background: rgba(0, 0, 0, .06); color: #f08c00; }
 .othumb { display: inline-block; flex: 0 0 auto; background-repeat: no-repeat; font-weight: 700; color: #495057; text-align: center; }
 .omark .othumb { border-radius: 50%; background-color: rgba(255, 255, 255, .9); box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(0, 0, 0, .45); line-height: 30px; }
@@ -835,12 +854,19 @@ html.lang-km body { line-height: 1.55; }
             <button type="button" id="obj-turn" class="btn">Tourner de 90°</button>
             <button type="button" id="obj-face" class="btn">Face à la route</button>
             <button type="button" id="obj-dup" class="btn">Dupliquer</button>
+            <button type="button" id="obj-improve" class="btn">Améliorer…</button>
             <button type="button" id="obj-del" class="btn danger">Supprimer</button>
           </div>
         </div>
         <ul id="obj-placed" class="objplaced" aria-label="Objets posés"></ul>
         <p id="obj-none" class="note">Aucun objet posé.</p>
         <div class="buttons one"><button type="button" id="obj-clear" class="btn" disabled>Retirer tous les objets</button></div>
+
+        <h2>Demandes d'amélioration <span id="req-count" class="muted"></span></h2>
+        <p class="note">Un objet ne ressemble pas assez au vrai ? « Améliorer… » (sur un objet posé, ou le crayon d'une vignette) dit ce qu'il
+          faut changer et joint des photos. La demande est rangée dans la médiathèque quand elle est ouverte (sinon sur cet ordinateur) ;
+          qui modélise la reprend, et elle passe ici à « faite ».</p>
+        <ul id="requests" class="requests" aria-label="Demandes d'amélioration"></ul>
         <details class="help"><summary>Sur la carte, les touches</summary>
         <p class="note">Le jeu laisse la place d'un objet posé libre de végétation et de décor ; un mètre de jeu vaut l'échelle du
           circuit sur la carte. Glisser un objet le déplace, un clic le choisit, un clic droit le supprime. Touches :
@@ -906,6 +932,23 @@ html.lang-km body { line-height: 1.55; }
       <input id="palette-input" class="palette-input" type="search" autocomplete="off" spellcheck="false"
              placeholder="Que voulez-vous faire ? (télécharger, satellite, photos…)" aria-label="Chercher une commande">
       <ul id="palette-list" class="palette-list" role="listbox" aria-label="Commandes"></ul>
+    </div>
+  </div>
+  <div id="req-veil" class="veil" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="req-title">
+      <div class="dialog-head"><h2 id="req-title">Améliorer un objet</h2><button type="button" id="req-close" class="btn icon" aria-label="Fermer">×</button></div>
+      <div class="dialog-body">
+        <div class="req-obj"><span id="req-thumb"></span><div><b id="req-name"></b><small id="req-origin"></small></div></div>
+        <div class="field"><label for="req-text">Ce qui ne va pas, ce qu'il faudrait</label>
+          <textarea id="req-text" rows="4" placeholder="Le toit est bleu, pas rouge ; deux étages ; un balcon en fer forgé…"></textarea></div>
+        <p class="note">Les photos qui montrent à quoi il doit ressembler (six au plus) :</p>
+        <ul id="req-photos" class="req-photos" aria-label="Photos à joindre"></ul>
+        <p id="req-where" class="note"></p>
+        <div class="buttons">
+          <button type="button" id="req-save" class="btn primary">Enregistrer la demande</button>
+          <button type="button" id="req-cancel" class="btn">Annuler</button>
+        </div>
+      </div>
     </div>
   </div>
   <div id="keys-veil" class="veil" hidden>
@@ -3116,6 +3159,34 @@ html.lang-km body { line-height: 1.55; }
   C.PHOTO_VIEWS = ['front', 'left', 'right', 'extra', 'monument'];
   C.PHOTO_SPOT_M = 30;
   C.MEDIA_ID = /^[0-9a-f]{16}$/;
+
+  // A request to improve an object of the library, or to model one (photos of
+  // what it should look like): geomedia/requests/<id>.json in the owner's
+  // library, else kept on this computer. The modeller (today Claude, one day a
+  // local model) reads the open ones and marks them done. Cleaned, or null.
+  C.REQUEST_ID = /^r[0-9]{14}-[0-9a-f]{4}$/;
+  C.REQUEST_MAX_PHOTOS = 6;
+  C.cleanRequest = function (r) {
+    if (!r || typeof r !== 'object' || Array.isArray(r) || r.v !== 1 || typeof r.id !== 'string' || !C.REQUEST_ID.test(r.id)) return null;
+    if (typeof r.object !== 'string' || !C.OBJECT_KIND.test(r.object)) return null;
+    var str = function (v, n) { return typeof v === 'string' ? v.slice(0, n) : ''; };
+    var ok = function (v, lim) { return typeof v === 'number' && isFinite(v) && Math.abs(v) <= lim; };
+    var o = { v: 1, id: r.id, kind: r.kind === 'model' ? 'model' : 'improve', object: r.object, object_name: str(r.object_name, 120),
+      text: str(r.text, 4000), photos: [], at: null, circuit: null, status: r.status === 'done' ? 'done' : 'open',
+      created: str(r.created, 25), by: str(r.by, 40), done: null };
+    (Array.isArray(r.photos) ? r.photos : []).slice(0, C.REQUEST_MAX_PHOTOS).forEach(function (p) {
+      if (!p || typeof p !== 'object') return;
+      var q = { name: str(p.name, 120) || 'photo', media: typeof p.media === 'string' && C.MEDIA_ID.test(p.media) ? p.media : null,
+        lat: ok(p.lat, 90) ? p.lat : null, lon: ok(p.lon, 180) ? p.lon : null };
+      if (typeof p.image === 'string' && /^data:image\/jpeg;base64,/.test(p.image) && p.image.length <= C.LIMITS.maxPhotoImage) q.image = p.image;
+      o.photos.push(q);
+    });
+    if (r.at && ok(r.at.lat, 90) && ok(r.at.lon, 180)) o.at = { lat: r.at.lat, lon: r.at.lon };
+    if (r.circuit && typeof r.circuit === 'object') o.circuit = { id: str(r.circuit.id, 64), name: str(r.circuit.name, 80) };
+    if (o.status === 'done' && r.done && typeof r.done === 'object') o.done = { date: str(r.done.date, 25), note: str(r.done.note, 1000) };
+    if (!o.text && !o.photos.length) return null;
+    return o;
+  };
 
   // An item of the owner's library (phlov-footage/geomedia/items/<id>.json,
   // geomedia/README.md there) as the editor uses it, or null.
@@ -7361,6 +7432,8 @@ html.lang-km body { line-height: 1.55; }
     GEO.items = items; GEO.raw = raw;
     drawGeo();
     refresh();
+    await moveLocalRequests();
+    loadRequests();
   }
   async function geoPick() {
     if (!window.showDirectoryPicker) { toast('Ce navigateur ne sait pas ouvrir un dossier : utilisez Chrome ou Edge.', 'bad'); return; }
@@ -7385,6 +7458,7 @@ html.lang-km body { line-height: 1.55; }
     handleIo(true, null);
     drawGeo();
     refresh();
+    loadRequests();
   }
   // An item changed here: at once in what the page uses, then on the disk (the
   // fields this page does not know are kept as they are).
@@ -7480,6 +7554,163 @@ html.lang-km body { line-height: 1.55; }
     geoRestore();
   }
 
+  /* ------------------------------------------ 12 e. Requests to improve an object */
+
+  // « Améliorer… »: what is wrong with an object of the library, or what a new one
+  // should be, with photos of the real thing. In the owner's library when it is
+  // open (geomedia/requests/<id>.json, shared with phlov and read by whoever
+  // models), else on this computer until it is (then moved there).
+  const REQ_LOCAL = 'circuit-editor.requests';
+  const reqUi = { kind: null, at: null, list: [], picked: [] };
+  function localRequests() {
+    let r = [];
+    try { r = JSON.parse(loadPref(REQ_LOCAL) || '[]'); } catch (e) { r = []; }
+    return Array.isArray(r) ? r.map(C.cleanRequest).filter(Boolean) : [];
+  }
+  function saveLocalRequests(list) { return savePref(REQ_LOCAL, list.length ? JSON.stringify(list) : null); }
+  async function loadRequests() {
+    const out = localRequests().map((r) => Object.assign(r, { where: 'local' }));
+    if (GEO.state === 'open') {
+      try {
+        for await (const [name, h] of (await geoDir(['geomedia', 'requests'], true)).entries()) {
+          if (h.kind !== 'file' || !/\.json$/.test(name)) continue;
+          try { const r = C.cleanRequest(JSON.parse(await (await h.getFile()).text())); if (r) out.push(Object.assign(r, { where: 'geomedia' })); } catch (e) { /* skipped */ }
+        }
+      } catch (e) { /* no folder yet */ }
+    }
+    out.sort((a, b) => (a.status === b.status ? (a.created < b.created ? 1 : -1) : a.status === 'open' ? -1 : 1));
+    reqUi.list = out;
+    renderRequests();
+  }
+  // Requests kept on this computer go into the library once it is open.
+  async function moveLocalRequests() {
+    const local = localRequests();
+    if (!local.length || GEO.state !== 'open') return;
+    try {
+      for (const r of local) await geoWrite('geomedia/requests/' + r.id + '.json', JSON.stringify(r, null, 1) + '\n');
+      saveLocalRequests([]);
+    } catch (e) { toast('Les demandes n\'ont pas pu être rangées dans la médiathèque : ' + (e && e.message ? e.message : e), 'bad'); }
+  }
+  function requestId() {
+    const d = new Date(), p = (v) => String(v).padStart(2, '0');
+    return 'r' + d.getUTCFullYear() + p(d.getUTCMonth() + 1) + p(d.getUTCDate()) + p(d.getUTCHours()) + p(d.getUTCMinutes()) + p(d.getUTCSeconds()) +
+      '-' + Math.floor(Math.random() * 65536).toString(16).padStart(4, '0');
+  }
+  // The photos one may join: the circuit's, nearest the object first, then the
+  // library's within REQ_NEAR_M of it (their names: the editor does not read
+  // HEIC pictures), at most REQ_OFFER.
+  const REQ_NEAR_M = 80, REQ_OFFER = 18;
+  function requestOffer(at) {
+    const d = (p) => (at && p.lat !== null ? C.distance(at.lat, at.lon, p.lat, p.lon) : 0);
+    const mine = state.photos.map((ph) => ({ name: ph.name, media: ph.media || null, lat: ph.lat, lon: ph.lon, image: ph.image, d: d(ph) }));
+    const have = new Set(mine.map((p) => p.media).filter(Boolean));
+    const lib = at ? GEO.items.filter((it) => it.kind === 'photo' && it.lat !== null && !have.has(it.id) && d(it) <= REQ_NEAR_M)
+      .map((it) => ({ name: it.name, media: it.id, lat: it.lat, lon: it.lon, image: null, d: d(it) })) : [];
+    return mine.sort((a, b) => a.d - b.d).concat(lib.sort((a, b) => a.d - b.d)).slice(0, REQ_OFFER);
+  }
+  function openRequest(kind, at) {
+    reqUi.kind = kind; reqUi.at = at; reqUi.picked = [];
+    const e = libById.get(kind), th = $('req-thumb');
+    th.textContent = '';
+    th.appendChild(thumb(kind, 72));
+    setText($('req-name'), objName(kind));
+    setText($('req-origin'), e && e.ph ? 'Modélisé d\'après la photo « ' + e.ph.photo + ' » (' + e.ph.date + ').' : (e ? LIB.groups[e.g] || e.g : ''));
+    $('req-text').value = '';
+    const list = $('req-photos');
+    list.textContent = '';
+    const offer = requestOffer(at);
+    offer.forEach((p, i) => {
+      const li = make('li'), lab = make('label'), box = document.createElement('input');
+      box.type = 'checkbox';
+      box.addEventListener('change', () => {
+        reqUi.picked = reqUi.picked.filter((q) => q !== p);
+        if (box.checked) {
+          if (reqUi.picked.length >= C.REQUEST_MAX_PHOTOS) { box.checked = false; toast('Six photos au plus par demande.', 'bad'); return; }
+          reqUi.picked.push(p);
+        }
+      });
+      if (p.image) { const img = document.createElement('img'); img.src = p.image; img.alt = ''; lab.appendChild(img); } else lab.appendChild(make('span', 'noimg', '📷'));
+      lab.appendChild(box);
+      const cap = make('span');
+      cap.textContent = at && p.d ? typo(p.name + ' · ' + NUM(Math.round(p.d)) + ' m') : p.name;
+      lab.appendChild(cap);
+      li.appendChild(lab);
+      list.appendChild(li);
+      if (i === 0 && at && p.d <= 30) { box.checked = true; reqUi.picked.push(p); }
+    });
+    if (!offer.length) list.appendChild(make('li', 'note', GEO.state === 'open' ? 'Aucune photo dans ce circuit ni dans la médiathèque près de l\'objet.' :
+      'Aucune photo dans ce circuit (la médiathèque n\'est pas ouverte).'));
+    setText($('req-where'), GEO.state === 'open' ? 'La demande sera rangée dans la médiathèque « ' + GEO.dir.name + ' ».' :
+      'La médiathèque n\'est pas ouverte : la demande reste sur cet ordinateur et y sera rangée quand elle le sera.');
+    $('req-veil').hidden = false;
+    $('req-text').focus();
+  }
+  function closeRequest() { $('req-veil').hidden = true; }
+  async function saveRequest() {
+    const text = $('req-text').value.trim();
+    if (!text && !reqUi.picked.length) { toast('Dites ce qu\'il faut changer, ou joignez une photo.', 'bad'); return; }
+    const r = C.cleanRequest({ v: 1, id: requestId(), kind: 'improve', object: reqUi.kind, object_name: objName(reqUi.kind), text: text,
+      photos: reqUi.picked.map((p) => ({ name: p.name, media: p.media, lat: p.lat, lon: p.lon, image: p.media ? undefined : p.image })),
+      at: reqUi.at, circuit: state.waypoints.length ? { id: $('f-id').value || '', name: $('f-name').value || '' } : null,
+      status: 'open', created: nowIso(), by: 'circuit-editor' });
+    if (!r) { toast('Cette demande ne peut pas être enregistrée.', 'bad'); return; }
+    try {
+      if (GEO.state === 'open') await geoWrite('geomedia/requests/' + r.id + '.json', JSON.stringify(r, null, 1) + '\n');
+      else if (!saveLocalRequests(localRequests().concat([r]))) throw new Error('le navigateur n\'a rien gardé');
+    } catch (e) { toast('La demande n\'a pas pu être enregistrée : ' + (e && e.message ? e.message : e), 'bad'); return; }
+    closeRequest();
+    toast((GEO.state === 'open' ? 'Demande enregistrée dans la médiathèque pour « ' : 'Demande enregistrée sur cet ordinateur pour « ') + objName(r.object) + ' ».');
+    loadRequests();
+  }
+  async function removeRequest(r) {
+    try {
+      if (r.where === 'geomedia') await (await geoDir(['geomedia', 'requests'])).removeEntry(r.id + '.json');
+      else saveLocalRequests(localRequests().filter((q) => q.id !== r.id));
+    } catch (e) { toast('La demande n\'a pas pu être retirée : ' + (e && e.message ? e.message : e), 'bad'); return; }
+    loadRequests();
+  }
+  function renderRequests() {
+    const list = $('requests'), open = reqUi.list.filter((r) => r.status === 'open').length;
+    list.textContent = '';
+    setText($('req-count'), reqUi.list.length ? '(' + NUM(open) + ' en attente)' : '');
+    if (!reqUi.list.length) { list.appendChild(make('li', 'note', 'Aucune demande.')); return; }
+    reqUi.list.forEach((r) => {
+      const li = make('li', r.status === 'done' ? 'done' : ''), what = make('div', 'what');
+      li.appendChild(thumb(r.object, 40));
+      what.appendChild(make('b', '', objName(r.object)));
+      // What the author wrote, and the modeller's note: as they are, never translated.
+      const said = make('small');
+      if (r.text) { said.textContent = r.text.length > 160 ? r.text.slice(0, 157) + '…' : r.text; what.appendChild(said); }
+      const day = r.done && r.done.date ? r.done.date.slice(0, 10) : '';
+      const state_ = r.status !== 'done' ? tr('En attente') : day ? tr('Faite le ' + day) : tr('Faite');
+      const where = tr(r.where === 'geomedia' ? 'dans la médiathèque' : 'sur cet ordinateur');
+      const shown = tr(r.photos.length > 1 ? NUM(r.photos.length) + ' photos' : NUM(r.photos.length) + ' photo');
+      const facts = make('small');
+      facts.textContent = state_ + ' · ' + shown + ' · ' + where;
+      what.appendChild(facts);
+      if (r.status === 'done' && r.done && r.done.note) { const note = make('small'); note.textContent = r.done.note; what.appendChild(note); }
+      li.appendChild(what);
+      if (r.status === 'open') {
+        const del = make('button', 'btn', 'Retirer');
+        del.type = 'button';
+        del.addEventListener('click', () => { if (window.confirm(typo('Retirer la demande pour « ' + objName(r.object) + ' » ?'))) removeRequest(r); });
+        li.appendChild(del);
+      }
+      list.appendChild(li);
+    });
+  }
+  function initRequests() {
+    $('obj-improve').addEventListener('click', () => {
+      const o = state.objects[objUi.selected];
+      if (o) openRequest(o.kind, { lat: o.lat, lon: o.lon });
+    });
+    $('req-save').addEventListener('click', saveRequest);
+    ['req-cancel', 'req-close'].forEach((id) => $(id).addEventListener('click', closeRequest));
+    $('req-veil').addEventListener('click', (ev) => { if (ev.target === $('req-veil')) closeRequest(); });
+    $('req-veil').addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); closeRequest(); } });
+    loadRequests();
+  }
+
   /* --------------------------------------------- 12 b. Objects placed by hand */
 
   // The library of the game's objects: objects-library.js beside the page, made
@@ -7558,8 +7789,8 @@ html.lang-km body { line-height: 1.55; }
     if (!LIB) { $('obj-missing').hidden = false; return; }
     const words = libQuery($('obj-search').value), g = $('obj-group').value, favs = favoriteKinds();
     let n = 0, last = null;
-    const shown = libOrder.filter((e) => (!g || e.g === g) && libMatches(e, words));
-    const heads = !g && new Set(shown.map((e) => e.g)).size > 1;
+    const shown = libOrder.filter((e) => (!g || (g === PHOTO_GROUP ? !!e.ph : e.g === g)) && libMatches(e, words));
+    const heads = (!g || g === PHOTO_GROUP) && new Set(shown.map((e) => e.g)).size > 1;
     shown.forEach((e) => {
       if (heads && e.g !== last) {
         const count = shown.filter((x) => x.g === e.g).length;
@@ -7569,13 +7800,15 @@ html.lang-km body { line-height: 1.55; }
       const li = make('li'), b = make('button', 'otile' + (objUi.armed === e.id ? ' on' : ''));
       b.type = 'button';
       b.dataset.kind = e.id;
-      b.title = typo(e.n + ' : ' + sizeText(e) + (LIB.groups[e.g] ? ' · ' + LIB.groups[e.g] : ''));
+      b.title = typo(e.n + ' : ' + sizeText(e) + (LIB.groups[e.g] ? ' · ' + LIB.groups[e.g] : '')) + (e.ph ? ' · ' + typo('modélisé d\'après une photo') : '');
       b.setAttribute('aria-pressed', String(objUi.armed === e.id));
       b.appendChild(thumb(e.id, OBJ_THUMB));
       b.appendChild(make('span', 'oname', e.n));
       b.addEventListener('click', () => arm(objUi.armed === e.id ? null : e.id));
       li.appendChild(b);
       li.appendChild(starButton(e.id, favs.includes(e.id)));
+      li.appendChild(improveButton(e.id));
+      if (e.ph) li.appendChild(make('span', 'ophoto', 'photo'));
       list.appendChild(li);
       n++;
     });
@@ -7618,7 +7851,8 @@ html.lang-km body { line-height: 1.55; }
     let hay = libHay.get(e.id);
     if (hay === undefined) {
       const grp = LIB.groups[e.g] || '';
-      const text = [fold(e.n), fold(tr(e.n)), e.id.replace(/_/g, ' '), fold(grp), fold(tr(grp)), e.g.replace(/_/g, ' ')].join(' | ');
+      const text = [fold(e.n), fold(tr(e.n)), e.id.replace(/_/g, ' '), fold(grp), fold(tr(grp)), e.g.replace(/_/g, ' '),
+        e.ph ? fold('photo ' + tr('D\'après photo')) : ''].join(' | ');
       hay = { text: text, tokens: text.split(/[^a-z0-9]+/).filter((t) => t) };
       libHay.set(e.id, hay);
     }
@@ -7650,6 +7884,15 @@ html.lang-km body { line-height: 1.55; }
     b.title = label;
     b.setAttribute('aria-label', label);
     b.setAttribute('aria-pressed', String(on));
+  }
+  const PHOTO_GROUP = '@photo';
+  function improveButton(kind) {
+    const b = make('button', 'oimp', '✎');
+    b.type = 'button';
+    b.title = typo('Améliorer cet objet…');
+    b.setAttribute('aria-label', typo('Améliorer « ' + objName(kind) + ' »…'));
+    b.addEventListener('click', (ev) => { ev.stopPropagation(); openRequest(kind, null); });
+    return b;
   }
   function starButton(kind, on) {
     const b = make('button', 'ostar');
@@ -8012,6 +8255,9 @@ html.lang-km body { line-height: 1.55; }
       const sel = $('obj-group'), count = {};
       LIB.objects.forEach((e) => { count[e.g] = (count[e.g] || 0) + 1; });
       sel.appendChild(new Option(typo('Toutes (' + LIB.objects.length + ')'), ''));
+      // The objects modelled from the owner's photos: a category of their own, besides their family.
+      const fromPhoto = LIB.objects.filter((e) => e.ph).length;
+      if (fromPhoto) sel.appendChild(new Option(typo('D\'après photo (' + fromPhoto + ')'), PHOTO_GROUP));
       Object.keys(LIB.groups).filter((g) => count[g]).sort((a, b) => LIB.groups[a].localeCompare(LIB.groups[b], 'fr'))
         .forEach((g) => sel.appendChild(new Option(typo(LIB.groups[g] + ' (' + count[g] + ')'), g)));
     } else $('obj-group').disabled = $('obj-search').disabled = true;
@@ -8068,7 +8314,7 @@ html.lang-km body { line-height: 1.55; }
       toast('Objets retirés. « Annuler » les fait revenir.');
     });
     document.addEventListener('keydown', (ev) => {
-      if (ev.ctrlKey || ev.metaKey || ev.altKey || typing(ev.target)) return;
+      if (ev.ctrlKey || ev.metaKey || ev.altKey || typing(ev.target) || !$('req-veil').hidden) return;
       if (objUi.armed && (ev.key === 'r' || ev.key === 'R')) {
         // Turns what is about to be placed: from now on the heading is the one turned.
         ev.preventDefault();
@@ -8527,7 +8773,7 @@ html.lang-km body { line-height: 1.55; }
         else if (key === 'o') { ev.preventDefault(); press('open')(); }
         return;
       }
-      if (ev.altKey || typing(ev.target) || !$('palette-veil').hidden || !$('keys-veil').hidden) return;
+      if (ev.altKey || typing(ev.target) || !$('palette-veil').hidden || !$('keys-veil').hidden || !$('req-veil').hidden) return;
       if (objUi.armed || objUi.selected >= 0) { if (key === 'r' || key === 'Delete' || key === 'Backspace') return; }
       const c = CMDS.find((x) => x.keys && x.keys.length === 1 && x.keys.toLowerCase() === key);
       if (key === '?') { ev.preventDefault(); showKeys(true); }
@@ -8713,6 +8959,7 @@ html.lang-km body { line-height: 1.55; }
     initPhotos();
     initGeomedia();
     initObjects();
+    initRequests();
     initDraft();
     initChrome();
     syncKindButtons();
@@ -8720,7 +8967,7 @@ html.lang-km body { line-height: 1.55; }
     refresh();
     // For the end-to-end test and for the console.
     window.circuitEditor = { lang: LANG, tr: tr, i18nMissing: () => Array.from(trMissing), map: map, graph: graph, state: state, current: current, probe: probe, prepareExport: prepareExport, refresh: refresh, objUi: objUi,
-      geomedia: GEO, useGeomedia: (dir) => geoUse(dir, false),
+      geomedia: GEO, useGeomedia: (dir) => geoUse(dir, false), requests: reqUi, loadRequests: loadRequests,
       forgetScenery: () => { scenery.archives = {}; scenery.tiles.clear(); } };
   }
 
