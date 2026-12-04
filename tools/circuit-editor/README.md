@@ -984,9 +984,4 @@ reste du réseau est simulé.
 - **Overpass peut être lent ou saturé** ; l'éditeur change de serveur et le dit. Pour une zone
   déjà chargée un jour sur cet ordinateur, il n'en dépend plus
   ([Les routes gardées](#les-routes-gardées)).
-- **Renvoyer un circuit sans changer sa route** (objets, recettes, décor, photos : hors du
-  hash) : le catalogue le date à nouveau, mais un téléphone qui l'a déjà ne propose
-  « Mettre à jour » que si le hash change. Il faut le supprimer du téléphone et le
-  télécharger de nouveau (corrigé dans 3D Buggy par la PR #38, pas encore fusionnée :
-  le jeu retient la date de l'entrée du catalogue).
 - La largeur indiquée par la carte n'est utilisée que pour les ponts.
