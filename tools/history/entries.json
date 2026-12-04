@@ -409,6 +409,20 @@
      "ផ្លូវប្រណាំងផ្ទាល់ខ្លួន",
      "ទំព័រនេះធ្វើបច្ចុប្បន្នភាពតាម repository៖ ផ្លូវប្រណាំងដែលគូរក្នុងកម្មវិធីគូរសៀគ្វី លើផ្លូវពិតនៃប្រទេសកម្ពុជា ហើយប្រណាំងនៅក្នុងអេក្រង់ ផ្លូវប្រណាំងផ្ទាល់ខ្លួន វត្ថុជិត 490 សម្រាប់ដាក់ ការប្រណាំងពេលយប់ និងមូសុងលើផ្លូវប្រណាំងអង្គរ ការខូចខាតរបស់ buggy វត្ថុដែលធ្វើតាមរូបថត និង GPS នៅលើផ្ទាំងបញ្ជា។ កាតចំណុចខ្លាំងថ្មីពីរ ហើយការផ្លាស់ប្តូរចុងក្រោយ ឥឡូវរហូតដល់ថ្ងៃទី 4 ខែធ្នូ ឆ្នាំ 2026; សេចក្តីសង្ខេបមុនទាំងប្រាំមួយ ចាកចេញពីទំព័រ ហើយត្រូវបានរក្សាទុកខាងក្រោម។"
     ]
+   },
+   "d9bcf08": {
+    "en": [
+     "Updates that reach the phone",
+     "The page takes in 3D Buggy’s pull request #38, merged on 4 December 2026 just after the previous version: a circuit sent again from the editor with only its objects, scenery or photos changed is now offered as an update on a phone that already has it, instead of having to be deleted and downloaded again."
+    ],
+    "fr": [
+     "Des mises à jour qui arrivent sur le téléphone",
+     "La page reprend la pull request #38 de 3D Buggy, fusionnée le 4 décembre 2026 juste après la version précédente : un circuit renvoyé depuis l’éditeur dont seuls les objets, le décor ou les photos ont changé est désormais proposé en mise à jour sur un téléphone qui l’a déjà, au lieu de devoir être supprimé puis téléchargé de nouveau."
+    ],
+    "km": [
+     "ការធ្វើបច្ចុប្បន្នភាពដែលទៅដល់ទូរស័ព្ទ",
+     "ទំព័រនេះបញ្ចូល pull request #38 របស់ 3D Buggy ដែលបានបញ្ចូលគ្នានៅថ្ងៃទី 4 ខែធ្នូ ឆ្នាំ 2026 ភ្លាមៗក្រោយកំណែមុន៖ សៀគ្វីដែលផ្ញើម្តងទៀតពីកម្មវិធីគូរ ដោយមានតែវត្ថុ ទេសភាព ឬរូបថតរបស់វាប៉ុណ្ណោះដែលផ្លាស់ប្តូរ ឥឡូវត្រូវបានស្នើជាការធ្វើបច្ចុប្បន្នភាព នៅលើទូរស័ព្ទដែលមានវារួចហើយ ជំនួសឱ្យការលុប ហើយទាញយកម្តងទៀត។"
+    ]
    }
   },
   "3d-snake": {
@@ -616,6 +630,68 @@
        "text": "ទ្វារពិន្ទុបានក្លាយជាផ្ទាំងលាតសន្ធឹងពេញទទឹងផ្លូវ សម្រាប់ The Moon Kampot និង Chantrea Systems លើបង្គោលដែកសំណាញ់ 2 ហើយចំណុចត្រួតពិនិត្យក៏ស្ថិតនៅក្រោមផ្ទាំងដូចគ្នានេះដែរ។ ផ្ទាំងផ្សាយពាណិជ្ជកម្មទាំងអស់នៅមាត់ផ្លូវ មានអ្នកឧបត្ថម្ភទាំងពីរ បែរមុខទៅរកផ្លូវ ហើយគ្មានជញ្ជាំង រុក្ខជាតិ ឬផ្ទះនៅពីមុខផ្ទាំងទៀតទេ។ ខ្សែភាពយន្តនីមួយៗមានឈុតឆ្លងកាត់ក្រោមស្លាកអ្នកឧបត្ថម្ភ និងឆ្លងកាត់ផ្ទាំងរបស់អ្នកឧបត្ថម្ភនីមួយៗ ហោះឡើងពីលើប្រាសាទនីមួយៗនៃផ្លូវប្រណាំងរបស់វា ដោយបង្ហាញឈ្មោះ ហើយរថយន្តទាំង 3 របស់វាលែងបើកកាត់គ្នាទៀតហើយ។"
       }
      ]
+    },
+    "d9bcf08": {
+     "en": [
+      {
+       "time": "2026-11-22",
+       "label": "22 Nov 2026",
+       "title": "Two thumbs and bend signs",
+       "text": "A new steering scheme for phones: a touch on either half of the screen steers that way, and the pedals come from the tilt of the phone; vibrations follow the road, with a strength setting. A yellow diamond with an arrow now stands before each bend to brake for: 11 on the Petit Circuit, 16 on the Grand, 51 on Pepper and Salt and 65 on Bokor. The lobby fits a 16:9 screen again."
+      },
+      {
+       "time": "2026-11-22",
+       "label": "21–22 Nov 2026",
+       "title": "The two Kampot stages",
+       "text": "Pepper and Salt (21.3 km) and Bokor (21.7 km) come from 3D Buggy with their dry and rainy seasons. In multiplayer the host picks the season, and the race ends 60 s or 15 % of the winning time after the winner, whichever is longer. Each stage has its film, stopping at its places and naming them as each language’s sources write them; the salt pans stand clear of the sea, white in the dry season."
+      },
+      {
+       "time": "2026-11-21",
+       "label": "20–21 Nov 2026",
+       "title": "Fugitive mode, monsoon, night and heavier damage",
+       "text": "A solo Fugitive mode sends police 4x4s and motos after the player. The stage screen now picks the time of day, including night with floodlit temples, and the weather, including the monsoon with showers, wet grip, lightning and wipers. Damage goes deeper: six dents, glass that breaks through, sprung bonnets and doors, buckled wheels. In multiplayer each knock now shows on every phone, and the host can add road traffic."
+      }
+     ],
+     "fr": [
+      {
+       "time": "2026-11-22",
+       "label": "22 nov. 2026",
+       "title": "Deux pouces et panneaux de virage",
+       "text": "Un nouveau mode de direction pour téléphone : un appui sur une moitié de l’écran tourne de ce côté, et les pédales viennent de l’inclinaison du téléphone ; les vibrations suivent la route, avec un réglage de force. Un losange jaune à flèche se dresse désormais avant chaque virage où il faut freiner : 11 sur le Petit Circuit, 16 sur le Grand, 51 sur Poivre et Sel et 65 sur Bokor. Le salon tient de nouveau sur un écran 16:9."
+      },
+      {
+       "time": "2026-11-22",
+       "label": "21–22 nov. 2026",
+       "title": "Les deux étapes de Kampot",
+       "text": "Poivre et Sel (21,3 km) et Bokor (21,7 km) arrivent de 3D Buggy avec leurs saisons sèche et des pluies. En multijoueur, l’hôte choisit la saison, et la course se termine 60 s ou 15 % du temps du vainqueur après lui, le plus long des deux. Chaque étape a son film, qui s’arrête à ses lieux et les nomme comme les sources de chaque langue les écrivent ; les marais salants se tiennent au-dessus de la mer, blancs en saison sèche."
+      },
+      {
+       "time": "2026-11-21",
+       "label": "20–21 nov. 2026",
+       "title": "Mode Fugitif, mousson, nuit et dégâts plus lourds",
+       "text": "Un mode Fugitif, en solo, lance des 4x4 et des motos de police aux trousses du joueur. L’écran des étapes choisit désormais le moment de la journée, dont la nuit avec les temples éclairés, et la météo, dont la mousson avec ses averses, l’adhérence sur sol mouillé, les éclairs et les essuie-glaces. Les dégâts vont plus loin : six bosses, des vitres qui cèdent, capots et portières qui sautent, roues voilées. En multijoueur, chaque choc se voit désormais sur tous les téléphones, et l’hôte peut ajouter de la circulation."
+      }
+     ],
+     "km": [
+      {
+       "time": "2026-11-22",
+       "label": "22 វិច្ឆិកា 2026",
+       "title": "មេដៃពីរ និងស្លាកផ្លូវបត់",
+       "text": "របៀបបញ្ជាទិសថ្មីសម្រាប់ទូរស័ព្ទ៖ ការប៉ះលើពាក់កណ្តាលអេក្រង់ណាមួយ បត់ទៅខាងនោះ ហើយឈ្នាន់មកពីការផ្អៀងទូរស័ព្ទ។ ការញ័រធ្វើតាមផ្លូវ ជាមួយការកំណត់កម្លាំងញ័រ។ ស្លាករាងពេជ្រពណ៌លឿងដែលមានព្រួញ ឥឡូវឈរនៅមុខផ្លូវបត់នីមួយៗដែលត្រូវហ្វ្រាំង៖ 11 នៅលើ Petit Circuit 16 នៅលើ Grand Circuit 51 នៅលើ ម្រេច និង អំបិល និង 65 នៅលើបូកគោ។ បន្ទប់រង់ចាំសមនឹងអេក្រង់ 16:9 ម្តងទៀត។"
+      },
+      {
+       "time": "2026-11-22",
+       "label": "21–22 វិច្ឆិកា 2026",
+       "title": "ដំណាក់កាលកំពតទាំងពីរ",
+       "text": "ម្រេច និង អំបិល (21.3 km) និងបូកគោ (21.7 km) មកពី 3D Buggy ជាមួយរដូវប្រាំង និងរដូវវស្សារបស់វា។ ក្នុងការប្រណាំងច្រើននាក់ អ្នករៀបចំជ្រើសរើសរដូវ ហើយការប្រណាំងបញ្ចប់ក្រោយអ្នកឈ្នះ 60 វិនាទី ឬ 15 % នៃពេលវេលារបស់អ្នកឈ្នះ បើវាយូរជាង។ ដំណាក់កាលនីមួយៗមានខ្សែភាពយន្តរបស់ខ្លួន ដែលឈប់នៅទីកន្លែងរបស់វា ហើយបង្ហាញឈ្មោះតាមរបៀបដែលប្រភពនៃភាសានីមួយៗសរសេរ។ ស្រែអំបិលត្រូវបានលើកឱ្យខ្ពស់ផុតពីទឹកសមុទ្រ ហើយសស្គុសនៅរដូវប្រាំង។"
+      },
+      {
+       "time": "2026-11-21",
+       "label": "20–21 វិច្ឆិកា 2026",
+       "title": "របៀបអ្នករត់គេច មូសុង ពេលយប់ និងការខូចខាតធ្ងន់ជាងមុន",
+       "text": "របៀប «អ្នករត់គេច» សម្រាប់លេងម្នាក់ឯង បញ្ជូនរថយន្ត 4x4 និងម៉ូតូប៉ូលិសឱ្យដេញតាមអ្នកលេង។ ឥឡូវអេក្រង់ដំណាក់កាលជ្រើសរើសពេលវេលានៃថ្ងៃ រួមទាំងពេលយប់ដែលប្រាសាទត្រូវបានបំភ្លឺ និងអាកាសធាតុ រួមទាំងមូសុងដែលមានភ្លៀងធ្លាក់មួយភ្លែតៗ ការក្តាប់ផ្លូវលើដីសើម ផ្លេកបន្ទោរ និងស្នប់ជូតកញ្ចក់។ ការខូចខាតកាន់តែជ្រៅ៖ ស្នាមផត 6 កញ្ចក់ដែលបែកធ្លុះ គម្របម៉ាស៊ីន និងទ្វារដែលរបើក កង់ដែលកោង។ ក្នុងការប្រណាំងច្រើននាក់ ការបុកនីមួយៗឥឡូវបង្ហាញនៅលើទូរស័ព្ទទាំងអស់ ហើយអ្នករៀបចំអាចបន្ថែមចរាចរណ៍នៅលើផ្លូវ។"
+      }
+     ]
     }
    },
    "dae72f8": {
@@ -630,6 +706,20 @@
     "km": [
      "កំពត Monolith និងមូសុង",
      "ទំព័រនេះធ្វើបច្ចុប្បន្នភាពតាម repository៖ ដំណាក់កាលកំពតទាំងពីរ ជាមួយរដូវ និងខ្សែភាពយន្តរបស់វា យានយន្តប្រាំបួន រួមទាំង Monolith 4x4 និងកន្លែងអង្គុយខាងក្នុងពិតប្រាកដនៃរថយន្ត 4x4 របៀបអ្នករត់គេច ការប្រណាំងក្រោមមូសុង និងពេលយប់ ការបញ្ជាដោយមេដៃពីរ ស្លាកផ្លូវបត់ និង GPS ការខូចខាតធ្ងន់ជាងមុន ដែលឥឡូវទូរស័ព្ទទាំងអស់មើលឃើញ និងល្បឿនរូបភាពនៃកំពតលើ Galaxy A56។ រូបភាពដំណាក់កាលពីរត្រូវបានបន្ថែម ហើយការផ្លាស់ប្តូរចុងក្រោយ រហូតដល់ថ្ងៃទី 25 ខែវិច្ឆិកា ឆ្នាំ 2026។"
+    ]
+   },
+   "d9bcf08": {
+    "en": [
+     "Music that follows the car, and 196 new pieces",
+     "The page catches up with the repository to 1 December 2026: the race music in four parts that follow the car and no bass when slow, a bonnet that flies off, a lighter Low for entry-level graphics chips (15.6 to 29.1 fps on a Mali-G51 tablet), puddles drawn at last, 3D Buggy’s better people and its 196 new objects (not placed on any stage yet), 176 tests; custom tracks and Kampot’s visual effects told as still on branches."
+    ],
+    "fr": [
+     "Une musique qui suit la voiture, et 196 nouvelles pièces",
+     "La page rattrape le dépôt jusqu’au 1er décembre 2026 : la musique de course en quatre parties qui suivent la voiture et plus de basses à basse vitesse, un capot qui s’envole, un Faible allégé pour les puces graphiques d’entrée de gamme (de 15,6 à 29,1 images par seconde sur une tablette à Mali-G51), des flaques enfin visibles, les personnages mieux faits de 3D Buggy et ses 196 nouveaux objets (posés sur aucune étape pour l’instant), 176 tests ; les circuits perso et les effets graphiques de Kampot, encore sur des branches."
+    ],
+    "km": [
+     "តន្ត្រីដែលដើរតាមរថយន្ត និងវត្ថុថ្មី 196",
+     "ទំព័រនេះតាមទាន់ repository រហូតដល់ថ្ងៃទី 1 ខែធ្នូ ឆ្នាំ 2026៖ តន្ត្រីប្រណាំងជា 4 ផ្នែក ដែលដើរតាមរថយន្ត និងគ្មានបាសពេលបើកយឺត គម្របម៉ាស៊ីនដែលហោះចេញ កម្រិតទាបដែលស្រាលជាងមុន សម្រាប់បន្ទះក្រាហ្វិកកម្រិតដំបូង (ពី 15.6 ទៅ 29.1 fps លើថេប្លេត Mali-G51) ថ្លុកទឹកដែលទីបំផុតមើលឃើញ មនុស្សដែលធ្វើកាន់តែល្អរបស់ 3D Buggy និងវត្ថុថ្មី 196 របស់វា (មិនទាន់ដាក់លើដំណាក់កាលណាទេ) ការធ្វើតេស្ត 176។ ផ្លូវប្រណាំងផ្ទាល់ខ្លួន និងបែបផែនក្រាហ្វិកនៃកំពត នៅលើ branch នៅឡើយ។"
     ]
    }
   },
@@ -916,6 +1006,104 @@
        "text": "អគារដំបូងនៃប្រាសាទព្រះខ័ន ពីប្លង់របស់ EFEO ឆ្នាំ 1956 ដល់ 1967៖ ខ្លោងទ្វារខាងជើងនៃកំពែងខាងក្រៅ ជាមួយកំពូលទាំងបី និងរោងរបស់វា សាលរបាំ ជាមួយសសរ 75 អគារសសរមូលពីរជាន់ នៃកំពែងទីបី និងបណ្ណាល័យមួយនៃព្រះពាន់ខាងជើង។ នៅប្រាសាទតាព្រហ្ម ខ្លោងទ្វារខាងជើងនៃកំពែងខាងក្រៅ ដែលជាកំពូលព្រះភក្ត្រមានស្លាបពីរ ត្រូវបានសាងសង់តាមតួលេខនៃប្លង់របស់វា។ ផ្នែកផ្សេងទៀតនៃប្រាសាទនៅតែដូចលើផែនទី ព្រោះបណ្ណសារមិនមានផ្នែកកាត់នៃរោងរបស់វាទេ។"
       }
      ]
+    },
+    "f37055c": {
+     "en": [
+      {
+       "time": "2026-11-23",
+       "label": "23 Nov 2026",
+       "title": "The gates of Angkor Thom and the South Gate’s causeway",
+       "text": "The five gates of Angkor Thom are built as massing from the EFEO’s survey of the East Gate: the wings, the vault over the passage and three towers tier by tier, with four faces to a gate transferred from the Bayon’s tower 28 and the elephants as three trunks under one mass; the South Gate rises under its crown of 1944 to 22.62 m. Its causeway crosses the moat for 106.90 m between two retaining walls built course by course from five cross sections of 1962 and 1963, with 54 giants a side as envelopes and the moat’s stepped banks at its two ends."
+      },
+      {
+       "time": "2026-11-22",
+       "label": "22 Nov 2026",
+       "title": "The Preah Pithu temples, Ta Som, Ta Nei and Banteay Prei",
+       "text": "The five Preah Pithu temples from the EFEO’s sheets: X with its three-tiered pyramid, sixteen flights and the 47 m Buddhist terrace east of it, U and V on their two-tiered bases, the cruciform terrace west of V with its 111 columns, Y’s sanctuary and hall, and T, which has no plan, from a face and two sections. Ta Som’s first enclosure and its two outer gates, Ta Nei’s sanctuary and gallery, Banteay Prei’s sanctuary, gallery and laterite second enclosure, the Hospital Chapel, leaning west as surveyed, Prasat Chrung SW and SE at Angkor Thom’s corners and Prasat Prei, all from the EFEO’s surveys of 1966 to 1968."
+      },
+      {
+       "time": "2026-11-22",
+       "label": "21–22 Nov 2026",
+       "title": "Wat Athvea, two terraces and smaller monuments",
+       "text": "Wat Athvea, whose buildings are not on the map, from the EFEO’s sheets of 1971 to 1973: its central group with the tower to 20.94 m, three libraries, the first enclosure’s laterite wall and gopuras, the second enclosure’s west gopura and the west landing stage. The Terrace of the Leper King and the Terrace of the Elephants, Phnom Krom’s three towers and four annexes, Prasat Preah Enkosei’s brick towers and gopura, the North Khleang, Srah Srang’s landing terrace, Preah Palilay, Bat Chum’s platform and the eleven mapped towers of the Prasat Suor Prat, each drawn as the one tower the EFEO surveyed in full."
+      },
+      {
+       "time": "2026-11-22",
+       "label": "21–22 Nov 2026",
+       "title": "Temple-mountains and Banteay Samre from their sheets",
+       "text": "Baksei Chamkrong’s tiers, stairs and tower from its 1954 face and section, the tower to 28.12 m instead of the 29.2 m of the restoration reports; the Baphuon’s tiers at the levels of its 1961 profile, its top 7 m higher than the estimate, and its first tier 120 × 102 m from Marchal’s 1917 plan; Phimeanakas’ three tiers and its north and south stairways from its 1964 faces; Ta Keo’s four stages, platform and five towers from its 1966 face and section, and the gallery round its second terrace with its gopuras, corner pavilions and windows. No tower of these models is drawn by a proportion rule any more. Banteay Samre’s central group, south library, east gopura, inner platform and axial terrace, from its plans, faces and sections."
+      },
+      {
+       "time": "2026-11-21",
+       "label": "21 Nov 2026",
+       "title": "Siem Reap’s streets lit and planted",
+       "text": "The streets taken for Siem Reap’s 38-roads project, 95.5 km of them, get a street lamp every 21.6 m, as the project’s 5,003 poles on 108 km of road give, and 1,749 street trees, one every 34.6 m, after the 3,125 it planted; their power lines are no longer drawn, the project having buried its cables. Wat Bo and Wat Damnak become gardens with their stupas."
+      }
+     ],
+     "fr": [
+      {
+       "time": "2026-11-23",
+       "label": "23 nov. 2026",
+       "title": "Les portes d’Angkor Thom et la chaussée de la porte Sud",
+       "text": "Les cinq portes d’Angkor Thom sont bâties en volumes d’après le relevé de la porte Est par l’EFEO : les ailes, la voûte au-dessus du passage et trois tours étage par étage, avec quatre visages par porte transférés de la tour 28 du Bayon et les éléphants en trois trompes sous une seule masse ; la porte Sud s’élève sous sa couronne de 1944 jusqu’à 22,62 m. Sa chaussée franchit les douves sur 106,90 m entre deux murs de soutènement bâtis assise par assise d’après cinq coupes transversales de 1962 et 1963, avec 54 géants de chaque côté en volumes enveloppes et les berges en gradins des douves à ses deux extrémités."
+      },
+      {
+       "time": "2026-11-22",
+       "label": "22 nov. 2026",
+       "title": "Les temples de Preah Pithu, Ta Som, Ta Nei et Banteay Prei",
+       "text": "Les cinq temples de Preah Pithu d’après les planches de l’EFEO : X avec sa pyramide à trois gradins, ses seize volées et la terrasse bouddhique de 47 m à l’est, U et V sur leurs soubassements à deux gradins, la terrasse cruciforme à l’ouest de V et ses 111 colonnes, le sanctuaire et la salle de Y, et T, qui n’a pas de plan, d’après une élévation et deux coupes. La première enceinte de Ta Som et ses deux portes extérieures, le sanctuaire et la galerie de Ta Nei, le sanctuaire, la galerie et la deuxième enceinte en latérite de Banteay Prei, la chapelle de l’Hôpital, penchée vers l’ouest comme au relevé, Prasat Chrung SO et SE aux angles d’Angkor Thom et Prasat Prei, tous d’après les relevés de l’EFEO de 1966 à 1968."
+      },
+      {
+       "time": "2026-11-22",
+       "label": "21–22 nov. 2026",
+       "title": "Wat Athvea, deux terrasses et des monuments plus petits",
+       "text": "Wat Athvea, dont les bâtiments ne figurent pas sur la carte, d’après les planches de l’EFEO de 1971 à 1973 : son groupe central et sa tour à 20,94 m, trois bibliothèques, le mur de latérite et les gopuras de la première enceinte, le gopura ouest de la deuxième et le débarcadère ouest. La terrasse du Roi lépreux et la terrasse des Éléphants, les trois tours et les quatre annexes du Phnom Krom, les tours de brique et le gopura de Prasat Preah Enkosei, le Khleang nord, la terrasse d’embarcadère de Srah Srang, Preah Palilay, la plateforme de Bat Chum et les onze tours cartographiées des Prasat Suor Prat, chacune dessinée comme la seule tour que l’EFEO a relevée en entier."
+      },
+      {
+       "time": "2026-11-22",
+       "label": "21–22 nov. 2026",
+       "title": "Les temples-montagnes et Banteay Samre d’après leurs planches",
+       "text": "Les gradins, les escaliers et la tour de Baksei Chamkrong d’après son élévation et sa coupe de 1954, la tour à 28,12 m au lieu des 29,2 m des rapports de restauration ; les gradins du Baphuon aux niveaux de son profil de 1961, son sommet 7 m plus haut que l’estimation, et son premier gradin de 120 × 102 m d’après le plan de Marchal de 1917 ; les trois gradins de Phimeanakas et ses escaliers nord et sud d’après ses élévations de 1964 ; les quatre étages, la plateforme et les cinq tours de Ta Keo d’après son élévation et sa coupe de 1966, et la galerie autour de sa deuxième terrasse avec ses gopuras, ses pavillons d’angle et ses fenêtres. Plus aucune tour de ces modèles n’est dessinée selon une règle de proportion. Le groupe central, la bibliothèque sud, le gopura est, la plateforme intérieure et la terrasse axiale de Banteay Samre, d’après ses plans, élévations et coupes."
+      },
+      {
+       "time": "2026-11-21",
+       "label": "21 nov. 2026",
+       "title": "Les rues de Siem Reap éclairées et plantées",
+       "text": "Les rues retenues pour le projet des 38 routes de Siem Reap, soit 95,5 km, reçoivent un réverbère tous les 21,6 m, comme le donnent les 5 003 poteaux du projet sur 108 km de routes, et 1 749 arbres d’alignement, un tous les 34,6 m, d’après les 3 125 qu’il a plantés ; leurs lignes électriques ne sont plus dessinées, le projet ayant enterré ses câbles. Le Wat Bo et le Wat Damnak deviennent des jardins avec leurs stupas."
+      }
+     ],
+     "km": [
+      {
+       "time": "2026-11-23",
+       "label": "23 វិច្ឆិកា 2026",
+       "title": "ខ្លោងទ្វារនៃអង្គរធំ និងផ្លូវថ្មនៃខ្លោងទ្វារខាងត្បូង",
+       "text": "ខ្លោងទ្វារទាំងប្រាំនៃអង្គរធំ ត្រូវបានសាងសង់ជាទម្រង់ ពីការវាស់វែងខ្លោងទ្វារខាងកើតរបស់ EFEO៖ ស្លាប ដំបូលកោងលើផ្លូវឆ្លងកាត់ និងប្រាង្គបី មួយថ្នាក់ម្តងៗ ជាមួយព្រះភក្ត្របួនក្នុងមួយខ្លោងទ្វារ ដែលផ្ទេរពីប្រាង្គលេខ 28 នៃបាយ័ន និងដំរី ជាប្រមោយបីនៅក្រោមដុំតែមួយ។ ខ្លោងទ្វារខាងត្បូង ខ្ពស់ក្រោមកំពូលឆ្នាំ 1944 របស់វា រហូតដល់ 22.62 ម៉ែត្រ។ ផ្លូវថ្មរបស់វា ឆ្លងកាត់គូទឹក 106.90 ម៉ែត្រ រវាងជញ្ជាំងទប់ដីពីរ ដែលសាងសង់មួយជួរថ្មម្តងៗ ពីផ្នែកកាត់ទទឹងប្រាំ ឆ្នាំ 1962 និង 1963 ជាមួយរូបយក្ស 54 នៅសងខាង ជាទម្រង់គ្របរួម និងច្រាំងជាថ្នាក់ៗនៃគូទឹក នៅចុងទាំងពីររបស់វា។"
+      },
+      {
+       "time": "2026-11-22",
+       "label": "22 វិច្ឆិកា 2026",
+       "title": "ប្រាសាទព្រះពិធូ តាសោម តានៃ និងបន្ទាយព្រៃ",
+       "text": "ប្រាសាទទាំងប្រាំនៃក្រុមព្រះពិធូ ពីប្លង់របស់ EFEO៖ X ជាមួយពីរ៉ាមីតបីថ្នាក់ ជណ្តើរដប់ប្រាំមួយ និងរានព្រះពុទ្ធសាសនា 47 ម៉ែត្រ នៅខាងកើតរបស់វា U និង V លើមូលដ្ឋានពីរថ្នាក់ រានរាងឈើឆ្កាងនៅខាងលិច V ជាមួយសសរ 111 ប្រាង្គកណ្តាល និងសាលនៃ Y និង T ដែលគ្មានប្លង់ ពីទិដ្ឋភាពមុខមួយ និងផ្នែកកាត់ពីរ។ កំពែងទីមួយនៃតាសោម និងខ្លោងទ្វារខាងក្រៅទាំងពីររបស់វា ប្រាង្គកណ្តាល និងរោងនៃតានៃ ប្រាង្គកណ្តាល រោង និងកំពែងថ្មបាយក្រៀមទីពីរនៃបន្ទាយព្រៃ វិហារមន្ទីរពេទ្យ (Hospital Chapel) ដែលទ្រេតទៅខាងលិច ដូចការវាស់វែង ប្រាសាទជ្រុងនិរតី និងអាគ្នេយ៍ នៅជ្រុងនៃអង្គរធំ និងប្រាសាទព្រៃ ទាំងអស់ពីការវាស់វែងរបស់ EFEO ឆ្នាំ 1966 ដល់ 1968។"
+      },
+      {
+       "time": "2026-11-22",
+       "label": "21–22 វិច្ឆិកា 2026",
+       "title": "វត្តអធ្វា ព្រះលានពីរ និងបូជនីយដ្ឋានតូចៗ",
+       "text": "វត្តអធ្វា ដែលអគាររបស់វាមិនមាននៅលើផែនទី ពីប្លង់របស់ EFEO ឆ្នាំ 1971 ដល់ 1973៖ ក្រុមអគារកណ្តាល ជាមួយប្រាង្គខ្ពស់ 20.94 ម៉ែត្រ បណ្ណាល័យបី កំពែងថ្មបាយក្រៀម និងខ្លោងទ្វារនៃកំពែងទីមួយ ខ្លោងទ្វារខាងលិចនៃកំពែងទីពីរ និងកំពង់ផែខាងលិច។ ព្រះលានស្តេចគម្លង់ និងព្រះលានជល់ដំរី ប្រាង្គបី និងអគារបន្ថែមបួននៃភ្នំក្រោម ប្រាង្គឥដ្ឋ និងខ្លោងទ្វារនៃប្រាសាទព្រះឥន្ទកោសី ឃ្លាំងខាងជើង រានកំពង់ផែនៃស្រះស្រង់ ព្រះបាលិលេយ្យ វេទិកានៃបាត់ជុំ និងប្រាង្គដប់មួយលើផែនទីនៃប្រាសាទសួរព្រ័ត្រ ដែលនីមួយៗគូរតាមប្រាង្គតែមួយ ដែល EFEO បានវាស់វែងពេញលេញ។"
+      },
+      {
+       "time": "2026-11-22",
+       "label": "21–22 វិច្ឆិកា 2026",
+       "title": "ប្រាសាទភ្នំ និងបន្ទាយសំរែ ពីប្លង់របស់វា",
+       "text": "ថ្នាក់ ជណ្តើរ និងប្រាង្គនៃបក្សីចាំក្រុង ពីទិដ្ឋភាពមុខ និងផ្នែកកាត់ឆ្នាំ 1954 ដោយប្រាង្គខ្ពស់ 28.12 ម៉ែត្រ ជំនួសឱ្យ 29.2 ម៉ែត្រ នៃរបាយការណ៍ជួសជុល។ ថ្នាក់នៃបាពួន តាមកម្រិតនៃគ្រោងឆ្នាំ 1961 ដែលកំពូលខ្ពស់ជាងការប៉ាន់ស្មាន 7 ម៉ែត្រ និងថ្នាក់ទីមួយ 120 × 102 ម៉ែត្រ ពីប្លង់របស់ Marchal ឆ្នាំ 1917។ ថ្នាក់ទាំងបី និងជណ្តើរខាងជើង និងខាងត្បូងនៃភិមានអាកាស ពីទិដ្ឋភាពមុខឆ្នាំ 1964។ ថ្នាក់ទាំងបួន វេទិកា និងប្រាង្គទាំងប្រាំនៃតាកែវ ពីទិដ្ឋភាពមុខ និងផ្នែកកាត់ឆ្នាំ 1966 និងរោងជុំវិញរានទីពីររបស់វា ជាមួយខ្លោងទ្វារ អាគារនៅជ្រុង និងបង្អួច។ គ្មានប្រាង្គណាមួយនៃគំរូទាំងនេះ ត្រូវបានគូរតាមច្បាប់សមាមាត្រទៀតទេ។ ក្រុមអគារកណ្តាល បណ្ណាល័យខាងត្បូង ខ្លោងទ្វារខាងកើត វេទិកាខាងក្នុង និងរានតាមអ័ក្សនៃបន្ទាយសំរែ ពីប្លង់ ទិដ្ឋភាពមុខ និងផ្នែកកាត់របស់វា។"
+      },
+      {
+       "time": "2026-11-21",
+       "label": "21 វិច្ឆិកា 2026",
+       "title": "ផ្លូវនៃក្រុងសៀមរាប មានភ្លើងបំភ្លឺ និងដើមឈើ",
+       "text": "ផ្លូវដែលយកសម្រាប់គម្រោងផ្លូវ 38 ខ្សែ នៃក្រុងសៀមរាប ប្រវែង 95.5 គីឡូម៉ែត្រ មានចង្កៀងផ្លូវមួយរៀងរាល់ 21.6 ម៉ែត្រ ដូចដែលបង្គោលភ្លើង 5 003 របស់គម្រោង លើផ្លូវ 108 គីឡូម៉ែត្រ ផ្តល់ឱ្យ និងដើមឈើតាមផ្លូវ 1 749 មួយរៀងរាល់ 34.6 ម៉ែត្រ តាមដើមឈើ 3 125 ដែលគម្រោងបានដាំ។ ខ្សែភ្លើងរបស់ផ្លូវទាំងនោះ លែងត្រូវបានគូរទៀតហើយ ព្រោះគម្រោងបានកប់ខ្សែនៅក្រោមដី។ វត្តបូព៌ និងវត្តដំណាក់ ក្លាយជាសួនជាមួយចេតិយរបស់វា។"
+      }
+     ]
     }
    },
    "dae72f8": {
@@ -930,6 +1118,20 @@
     "km": [
      "ព្រះភក្ត្រនៃបាយ័ន និងបូជនីយដ្ឋានសែសិបប្រាំ",
      "ទំព័រនេះធ្វើបច្ចុប្បន្នភាពតាម repository៖ ឥឡូវនេះ បូជនីយដ្ឋាន ឬផ្នែកនៃបូជនីយដ្ឋាន សែសិបប្រាំ មានគំរូ ហើយផ្នែកថ្មីមួយ បង្ហាញប្រាង្គសាមសិបមួយនៃបាយ័ន ជាមួយព្រះភក្ត្រដែលឆ្លាក់ជាចម្លាក់លៀន រានខាងលើ និងថ្មផ្ទាល់ខ្លួនរបស់វា ព្រមទាំងខ្លោងទ្វារនៃអង្គរធំ និងផ្លូវថ្មនៃខ្លោងទ្វារខាងត្បូង។ រូបថតអេក្រង់ថ្មីប្រាំបី តួលេខកូដ និងតេស្តដែលបានធ្វើបច្ចុប្បន្នភាព ហើយការផ្លាស់ប្តូរចុងក្រោយ ឥឡូវនេះរហូតដល់ថ្ងៃទី 23 ខែវិច្ឆិកា។"
+    ]
+   },
+   "f37055c": {
+    "en": [
+     "The Bayon’s galleries, Ta Keo rebuilt, and on foot",
+     "The page catches up with the repository to 4 December: forty-seven monuments or parts of monuments now have a model, with the West Mebon and Prasat Sak Kraop new, Ta Keo rebuilt whole on its 1966 survey and Angkor Wat’s west entrance crested. The Bayon section adds its inner gallery built open and its courts and towers, with eleven more faces read on their own drawings. The person on foot from phlov, the handling of the five vehicles and a phone measurement of the carvings are described. Two new captures, updated code and test figures, and Last changes now run to 4 December."
+    ],
+    "fr": [
+     "Les galeries du Bayon, Ta Keo reconstruit, et à pied",
+     "La page rattrape le dépôt jusqu’au 4 décembre : quarante-sept monuments ou parties de monuments ont désormais un modèle, dont le Mébon occidental et Prasat Sak Kraop, nouveaux, Ta Keo reconstruit en entier sur son relevé de 1966, et l’entrée ouest d’Angkor Vat reçoit ses crêtes. La section du Bayon ajoute sa galerie intérieure bâtie ouverte, ses cours et leurs tours, avec onze visages de plus lus sur leurs propres dessins. Le personnage à pied venu de phlov, la maniabilité des cinq véhicules et une mesure des sculptures sur téléphone sont décrits. Deux nouvelles captures, les chiffres du code et des tests mis à jour, et des derniers changements qui vont désormais jusqu’au 4 décembre."
+    ],
+    "km": [
+     "រោងនៃបាយ័ន តាកែវសាងសង់ឡើងវិញ និងការដើរដោយថ្មើរជើង",
+     "ទំព័រនេះធ្វើបច្ចុប្បន្នភាពតាម repository រហូតដល់ថ្ងៃទី 4 ខែធ្នូ៖ ឥឡូវនេះ បូជនីយដ្ឋាន ឬផ្នែកនៃបូជនីយដ្ឋាន សែសិបប្រាំពីរ មានគំរូ រួមទាំងមេបុណ្យខាងលិច និងប្រាសាទសក់ក្រោប ដែលថ្មី ប្រាសាទតាកែវ ដែលសាងសង់ឡើងវិញទាំងស្រុង ពីការវាស់វែងឆ្នាំ 1966 របស់វា ហើយច្រកចូលខាងលិចនៃអង្គរវត្ត ទទួលបានក្បាច់កំពូលដំបូល។ ផ្នែកបាយ័ន បន្ថែមរោងខាងក្នុងរបស់វា ដែលសាងសង់ជារោងបើកចំហ ទីធ្លា និងប្រាង្គរបស់វា ជាមួយព្រះភក្ត្រដប់មួយទៀត ដែលអានពីប្លង់ផ្ទាល់ខ្លួន។ មនុស្សដើរដោយថ្មើរជើង ដែលមកពី phlov ការបញ្ជាយានយន្តទាំងប្រាំ និងការវាស់ចម្លាក់លើទូរស័ព្ទ ត្រូវបានពិពណ៌នា។ រូបថតអេក្រង់ថ្មីពីរ តួលេខកូដ និងតេស្តដែលបានធ្វើបច្ចុប្បន្នភាព ហើយការផ្លាស់ប្តូរចុងក្រោយ ឥឡូវនេះរហូតដល់ថ្ងៃទី 4 ខែធ្នូ។"
     ]
    }
   },
@@ -992,6 +1194,50 @@
        "text": "គេហទំព័រ static ដោយ Astro ជាមួយ sitemap និង RSS ជាភាសាបារាំង និងអង់គ្លេស។ អត្ថបទនីមួយៗត្រូវតែគោរពតាម schema សម្រាប់ក្បាលអត្ថបទ។ ទំព័រ និងគំរូទំព័រមកជាមួយផ្ទៃភ្លឺ និងផ្ទៃងងឹត និង RSS feed មួយសម្រាប់ភាសានីមួយៗ ហើយទំព័រ «អំពី» បំពេញបន្ថែម។"
       }
      ]
+    },
+    "ca4d0f4": {
+     "en": [
+      {
+       "time": "2026-11-18",
+       "label": "18 Nov 2026",
+       "title": "Second post: the projects in progress",
+       "text": "A second step-0 post presents the four projects built while the paperwork goes on: the real-estate portal, the boating platform, Angkor at full scale and the Bitcoin market terminal. It was written as a draft first, then published the same day."
+      },
+      {
+       "time": "2026-11-18",
+       "label": "18 Nov 2026",
+       "title": "The first post goes online",
+       "text": "The starting-point post is published. Before that, it gained a lead for the registered office: renting a bungalow on a long lease where the author is staying, which would give both a home and an official address. It also notes an open question: whether the office address becomes public once the company is registered, which matters when it is also a home."
+      }
+     ],
+     "fr": [
+      {
+       "time": "2026-11-18",
+       "label": "18 nov. 2026",
+       "title": "Deuxième article : les projets en cours",
+       "text": "Un deuxième article d’étape 0 présente les quatre projets menés pendant les démarches : le portail immobilier, la plateforme nautique, Angkor à l’échelle réelle et le terminal de marché Bitcoin. Écrit d’abord en brouillon, il a été publié le jour même."
+      },
+      {
+       "time": "2026-11-18",
+       "label": "18 nov. 2026",
+       "title": "Le premier article en ligne",
+       "text": "L’article « Point de départ » est publié. Il a gagné auparavant une piste pour le siège : louer en bail longue durée un bungalow là où l’auteur loge, ce qui donnerait à la fois un logement et une adresse officielle. Il note aussi une question ouverte : l’adresse du siège devient-elle publique une fois la société enregistrée ? Cela compte quand c’est aussi celle où l’on vit."
+      }
+     ],
+     "km": [
+      {
+       "time": "2026-11-18",
+       "label": "18 វិច្ឆិកា 2026",
+       "title": "អត្ថបទទីពីរ៖ គម្រោងដែលកំពុងធ្វើ",
+       "text": "អត្ថបទទីពីរនៅជំហាន 0 បង្ហាញគម្រោងបួន ដែលកំពុងបង្កើតក្នុងពេលនីតិវិធីកំពុងដំណើរការ៖ វិបផតថលអចលនទ្រព្យ វេទិកាសម្រាប់សកម្មភាពលើទឹក អង្គរតាមមាត្រដ្ឋានពិត និងស្ថានីយទីផ្សារ Bitcoin។ វាត្រូវបានសរសេរជាសេចក្តីព្រាងជាមុន ហើយបានបោះផ្សាយនៅថ្ងៃដដែល។"
+      },
+      {
+       "time": "2026-11-18",
+       "label": "18 វិច្ឆិកា 2026",
+       "title": "អត្ថបទដំបូងត្រូវបានបោះផ្សាយ",
+       "text": "អត្ថបទដំបូង ស្តីពីចំណុចចាប់ផ្តើម ត្រូវបានបោះផ្សាយ។ មុននោះ វាបានបន្ថែមជម្រើសមួយសម្រាប់ការិយាល័យកណ្តាល៖ ជួលបឹងហ្គាឡូមួយ ដោយកិច្ចសន្យាជួលរយៈពេលវែង នៅកន្លែងដែលអ្នកនិពន្ធកំពុងស្នាក់នៅ ដែលនឹងផ្តល់ទាំងកន្លែងស្នាក់នៅ និងអាសយដ្ឋានផ្លូវការ។ វាក៏កត់សម្គាល់សំណួរមួយដែលមិនទាន់មានចម្លើយ៖ តើអាសយដ្ឋានការិយាល័យកណ្តាលក្លាយជាសាធារណៈឬទេ នៅពេលក្រុមហ៊ុនបានចុះបញ្ជី ដែលជារឿងសំខាន់ នៅពេលអាសយដ្ឋាននោះក៏ជាកន្លែងស្នាក់នៅផងដែរ។"
+      }
+     ]
     }
    },
    "dae72f8": {
@@ -1006,6 +1252,20 @@
     "km": [
      "អត្ថបទបី ជាបីភាសា",
      "ទំព័រនេះតាមទាន់ឃ្លាំងកូដ៖ អត្ថបទអំពីគម្រោង ដែលបានធ្វើបច្ចុប្បន្នភាពនៅថ្ងៃទី 21 ខែវិច្ឆិកា អត្ថបទទីបីនៅថ្ងៃទី 25 ខែវិច្ឆិកា អំពីអាសយដ្ឋានការិយាល័យកណ្តាលដែលជាប់គាំង និងឧបករណ៍គ្រប់គ្រងលើ Odoo ដែលកំពុងរង់ចាំការពិនិត្យភាសាខ្មែរដែលមានការបញ្ជាក់ផ្លូវការ ហើយឥឡូវនេះ អត្ថបទទាំងអស់មានជាភាសាបារាំង អង់គ្លេស និងខ្មែរ ដោយភាសាខ្មែរត្រូវបានសម្គាល់ថា មិនទាន់បានពិនិត្យដោយអ្នកដែលមានភាសាខ្មែរជាភាសាកំណើត។ ការផ្លាស់ប្តូរចុងក្រោយរបស់វា ឥឡូវនេះរហូតដល់ថ្ងៃទី 25 ខែវិច្ឆិកា។"
+    ]
+   },
+   "ca4d0f4": {
+    "en": [
+     "Five posts, one at step 3",
+     "The page catches up with the repository to 30 November: the post of 28 November, the first at step 3, with two approvals for the registered address and the police still to come; the update of 30 November, on the tourism department and three products (HMS, Odoo for pharmacies, Cambodia Rally in game bars); the projects post grown from four to eleven projects, with links to their pages; translation links on one line; five posts in each of the three languages, 25 commits."
+    ],
+    "fr": [
+     "Cinq articles, dont un à l’étape 3",
+     "La page rattrape le dépôt jusqu’au 30 novembre : l’article du 28 novembre, le premier à l’étape 3, avec deux accords pour la domiciliation et la police encore à venir ; le point au 30 novembre, sur le département du tourisme et trois produits (HMS, Odoo pour les pharmacies, Cambodia Rally en bar de jeu) ; l’article sur les projets passé de quatre à onze projets, avec des liens vers leurs pages ; les liens de traduction sur une ligne ; cinq articles dans chacune des trois langues, 25 commits."
+    ],
+    "km": [
+     "អត្ថបទប្រាំ ក្នុងនោះមួយនៅជំហាន 3",
+     "ទំព័រនេះតាមទាន់ឃ្លាំងកូដរហូតដល់ថ្ងៃទី 30 ខែវិច្ឆិកា៖ អត្ថបទថ្ងៃទី 28 ខែវិច្ឆិកា ដែលជាអត្ថបទដំបូងនៅជំហាន 3 ជាមួយការយល់ព្រមពីរសម្រាប់អាសយដ្ឋានចុះបញ្ជី ហើយនគរបាលនៅមិនទាន់មក។ បច្ចុប្បន្នភាពថ្ងៃទី 30 ខែវិច្ឆិកា អំពីមន្ទីរទេសចរណ៍ និងផលិតផលបី (HMS, Odoo សម្រាប់ឱសថស្ថាន, Cambodia Rally នៅបារហ្គេម)។ អត្ថបទអំពីគម្រោង ដែលកើនពីបួនទៅដប់មួយគម្រោង ជាមួយតំណទៅទំព័ររបស់វា។ តំណបកប្រែក្នុងបន្ទាត់តែមួយ។ អត្ថបទប្រាំក្នុងភាសានីមួយៗក្នុងចំណោមបីភាសា និង commit 25។"
     ]
    }
   },
@@ -1148,6 +1408,68 @@
        "text": "សេវាកម្មត្រូវបានសរសេរឡើងវិញ ជុំវិញវិស័យបួន៖ កម្មវិធី និងដំណោះស្រាយឌីជីថល បញ្ញាសិប្បនិម្មិត និងស្វ័យប្រវត្តិកម្ម ហេដ្ឋារចនាសម្ព័ន្ធ និងប្រព័ន្ធ និងសន្តិសុខសាយប័រ និងការគ្រប់គ្រងឧបករណ៍ព័ត៌មានវិទ្យា។ ហេដ្ឋារចនាសម្ព័ន្ធឥឡូវគ្របដណ្តប់លើសម្ភារៈថ្មីពីអ្នកចែកចាយផ្លូវការ ការតភ្ជាប់ខ្សែ Xen, XCP-ng, Xen Orchestra និង XenServer ការឃ្លាំមើលជាមួយ Zabbix និងកិច្ចសន្យាថែទាំ ហើយ AI អាចដំឡើងនៅទីតាំងរបស់អតិថិជនជាមួយ Ollama។ សេវាកម្មថ្មីៗបានលេចឡើង៖ Odoo, Nextcloud និង Mattermost ការអភិវឌ្ឍ module Odoo និង Odoo ជាភាសាខ្មែរសម្រាប់កម្ពុជា។ ទំព័រឱកាសការងារមួយ ស្វែងរកអ្នកបកប្រែដែលមានការទទួលស្គាល់ ភាសាអង់គ្លេស ឬបារាំង ↔ ខ្មែរ។ អត្ថបទលែងនិយាយថា មនុស្សតែម្នាក់ដំណើរការក្រុមហ៊ុន ឬថាអតិថិជនតែងតែនិយាយជាមួយមនុស្សតែម្នាក់ដដែលទៀតហើយ។ តំណ «តំបន់អតិថិជន» រង់ចាំនៅក្នុងផ្នែកក្បាល រហូតដល់អាសយដ្ឋានរបស់វាត្រូវបានកំណត់។"
       }
      ]
+    },
+    "ca4d0f4": {
+     "en": [
+      {
+       "time": "2026-11-25",
+       "label": "24–25 Nov 2026",
+       "title": "Odoo in the menu, and our own Odoo",
+       "text": "Odoo, Mattermost and Nextcloud get a page each. The Odoo page explains the choice of version 19 Community over 20: few OCA modules had been adapted to version 20 in November 2026; Odoo in Khmer notes that the publisher translates fewer than one text in ten into Khmer in the Sales, Accounting, Inventory and Point of Sale apps. A new block describes the company’s own Odoo modules, from the README of the chantrea-odoo repository: quotes and invoices in Khmer and English with totals in dollars and riels, a client portal in three languages, about 700 texts in Khmer and on-site jobs signed by the client. A callout says the Khmer translation was made with AI and is not certified yet. Odoo gets a link in the top menu and the footer, and a night banner on the home page."
+      },
+      {
+       "time": "2026-11-25",
+       "label": "21–25 Nov 2026",
+       "title": "Work in three groups, and pages for the projects",
+       "text": "Angkor World Engine gets its own page on 21 November, with nine screenshots from its repository, and the credits of its open data. On 25 November the Work page is regrouped: In development, with Cambodia Rally and Angkor World Engine; Our work, which takes in Acpc, ASokoban, 3D Snake and Velocity, each with its own page; and a new Sound and music group with Synth Rack and VSM Studio. The home page shows the same groups in the same order."
+      },
+      {
+       "time": "2026-11-24",
+       "label": "21–24 Nov 2026",
+       "title": "HMS on a real hotel’s demo",
+       "text": "The HMS screenshots are replaced by eight screens of the demo of The Moon Kampot Boutique, a real hotel in Kampot, taken in each of the five languages; the note now says that only the guests and amounts are made up. On 24 November the 40 screenshots are taken again on a new demo with six months of made-up activity, and the list of features grows: table bookings, orders from a QR code, stock, recipes and purchase orders for the restaurant; vehicle photos and online rental requests. The SiteMinder channel manager, ABA PayWay payment links, GPS tracking with Traccar and the desktop app with automatic updates are listed as being validated, as in the hms repository’s checklist."
+      }
+     ],
+     "fr": [
+      {
+       "time": "2026-11-25",
+       "label": "24–25 nov. 2026",
+       "title": "Odoo dans le menu, et notre propre Odoo",
+       "text": "Odoo, Mattermost et Nextcloud ont chacun leur page. La page Odoo explique le choix de la version 19 Community plutôt que la 20 : peu de modules OCA étaient adaptés à la version 20 en novembre 2026 ; Odoo en khmer note que l’éditeur traduit en khmer moins d’un texte sur dix dans les applications Ventes, Comptabilité, Inventaire et Point de vente. Un nouveau bloc décrit les modules Odoo de l’entreprise, d’après le README du dépôt chantrea-odoo : devis et factures en khmer et en anglais avec totaux en dollars et en riels, espace client en trois langues, environ 700 textes en khmer et interventions signées par le client. Un encadré dit que la traduction khmère a été faite avec l’IA et n’est pas encore certifiée. Odoo a un lien dans le menu du haut et le pied de page, et un bandeau de nuit sur l’accueil."
+      },
+      {
+       "time": "2026-11-25",
+       "label": "21–25 nov. 2026",
+       "title": "Les réalisations en trois groupes, et des pages pour les projets",
+       "text": "Angkor World Engine a sa propre page le 21 novembre, avec neuf captures de son dépôt, et les crédits de ses données ouvertes. Le 25 novembre, la page Réalisations est regroupée : En cours de développement, avec Cambodia Rally et Angkor World Engine ; Nos réalisations, qui accueille Acpc, ASokoban, 3D Snake et Velocity, chacun avec sa page ; et un nouveau groupe Son et musique avec Synth Rack et VSM Studio. L’accueil montre les mêmes groupes dans le même ordre."
+      },
+      {
+       "time": "2026-11-24",
+       "label": "21–24 nov. 2026",
+       "title": "HMS sur la démonstration d’un hôtel réel",
+       "text": "Les captures de HMS sont remplacées par huit écrans de la démonstration de The Moon Kampot Boutique, un hôtel réel de Kampot, pris dans chacune des cinq langues ; la note dit désormais que seuls les clients et les montants sont fictifs. Le 24 novembre, les 40 captures sont reprises sur une nouvelle démonstration avec six mois d’activité fictive, et la liste des fonctions s’allonge : réservations de tables, commandes depuis un QR code, stock, recettes et commandes aux fournisseurs pour le restaurant ; photos des véhicules et demandes de location en ligne. Le channel manager SiteMinder, les liens de paiement ABA PayWay, le suivi GPS par Traccar et l’application de bureau avec mise à jour automatique sont indiqués « en cours de validation », comme dans la liste de contrôle du dépôt hms."
+      }
+     ],
+     "km": [
+      {
+       "time": "2026-11-25",
+       "label": "24–25 វិច្ឆិកា 2026",
+       "title": "Odoo នៅក្នុងម៉ឺនុយ និង Odoo ផ្ទាល់ខ្លួនរបស់យើង",
+       "text": "Odoo, Mattermost និង Nextcloud ទទួលបានទំព័រផ្ទាល់ខ្លួនរៀងៗខ្លួន។ ទំព័រ Odoo ពន្យល់ពីការជ្រើសរើសកំណែ 19 Community ជាជាងកំណែ 20៖ នៅខែវិច្ឆិកា ឆ្នាំ 2026 មាន module OCA តិចតួចណាស់ ដែលត្រូវបានកែសម្រួលសម្រាប់កំណែ 20។ Odoo ជាភាសាខ្មែរ កត់សម្គាល់ថា អ្នកបោះពុម្ពផ្សាយបកប្រែជាភាសាខ្មែរ តិចជាងមួយអត្ថបទក្នុងដប់ នៅក្នុងកម្មវិធី Sales, Accounting, Inventory និង Point of Sale។ ប្លុកថ្មីមួយពិពណ៌នាអំពី module Odoo ផ្ទាល់ខ្លួនរបស់ក្រុមហ៊ុន ដោយផ្អែកលើ README នៃឃ្លាំងកូដ chantrea-odoo៖ សម្រង់តម្លៃ និងវិក្កយបត្រជាភាសាខ្មែរ និងអង់គ្លេស ដែលមានសរុបជាដុល្លារ និងរៀល តំបន់អតិថិជនជាបីភាសា អត្ថបទប្រហែល 700 ជាភាសាខ្មែរ និងការងារនៅនឹងកន្លែងដែលអតិថិជនចុះហត្ថលេខា។ ប្រអប់សម្គាល់មួយនិយាយថា ការបកប្រែជាភាសាខ្មែរត្រូវបានធ្វើដោយ AI ហើយមិនទាន់ត្រូវបានបញ្ជាក់ផ្លូវការនៅឡើយទេ។ Odoo ទទួលបានតំណនៅក្នុងម៉ឺនុយខាងលើ និងផ្នែកបាតទំព័រ និងផ្ទាំងពណ៌រាត្រីមួយនៅលើទំព័រដើម។"
+      },
+      {
+       "time": "2026-11-25",
+       "label": "21–25 វិច្ឆិកា 2026",
+       "title": "ស្នាដៃជាបីក្រុម និងទំព័រសម្រាប់គម្រោង",
+       "text": "Angkor World Engine ទទួលបានទំព័រផ្ទាល់ខ្លួននៅថ្ងៃទី 21 ខែវិច្ឆិកា ជាមួយរូបថតអេក្រង់ប្រាំបួនពីឃ្លាំងកូដរបស់វា និងការដកស្រង់ប្រភពនៃទិន្នន័យបើកចំហរបស់វា។ នៅថ្ងៃទី 25 ខែវិច្ឆិកា ទំព័រស្នាដៃត្រូវបានរៀបចំជាក្រុមឡើងវិញ៖ កំពុងអភិវឌ្ឍ ជាមួយ Cambodia Rally និង Angkor World Engine ស្នាដៃរបស់យើង ដែលទទួលយក Acpc, ASokoban, 3D Snake និង Velocity ដោយនីមួយៗមានទំព័រផ្ទាល់ខ្លួន និងក្រុមថ្មី សំឡេង និងតន្ត្រី ជាមួយ Synth Rack និង VSM Studio។ ទំព័រដើមបង្ហាញក្រុមដដែល តាមលំដាប់ដដែល។"
+      },
+      {
+       "time": "2026-11-24",
+       "label": "21–24 វិច្ឆិកា 2026",
+       "title": "HMS លើការសាកល្បងរបស់សណ្ឋាគារពិត",
+       "text": "រូបថតអេក្រង់ HMS ត្រូវបានជំនួសដោយអេក្រង់ប្រាំបីនៃការសាកល្បងរបស់ The Moon Kampot Boutique ដែលជាសណ្ឋាគារពិតនៅកំពត ថតជាភាសានីមួយៗក្នុងចំណោមប្រាំភាសា។ កំណត់សម្គាល់ឥឡូវនិយាយថា មានតែភ្ញៀវ និងចំនួនទឹកប្រាក់ប៉ុណ្ណោះដែលប្រឌិត។ នៅថ្ងៃទី 24 ខែវិច្ឆិកា រូបថតអេក្រង់ទាំង 40 ត្រូវបានថតឡើងវិញ លើការសាកល្បងថ្មីមួយដែលមានសកម្មភាពប្រឌិតរយៈពេលប្រាំមួយខែ ហើយបញ្ជីមុខងារកាន់តែវែង៖ ការកក់តុ ការបញ្ជាទិញពី QR code ស្តុក រូបមន្តម្ហូប និងការបញ្ជាទិញពីអ្នកផ្គត់ផ្គង់សម្រាប់ភោជនីយដ្ឋាន រូបថតយានយន្ត និងសំណើជួលតាមអនឡាញ។ channel manager SiteMinder តំណបង់ប្រាក់ ABA PayWay ការតាមដាន GPS ដោយ Traccar និងកម្មវិធីកុំព្យូទ័រដែលធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិ ត្រូវបានសម្គាល់ថា «កំពុងផ្ទៀងផ្ទាត់» ដូចនៅក្នុងបញ្ជីត្រួតពិនិត្យនៃឃ្លាំងកូដ hms។"
+      }
+     ]
     }
    },
    "dae72f8": {
@@ -1176,6 +1498,20 @@
     "km": [
      "ទំព័រ «មានអ្វីថ្មី?»",
      "ទំព័រនេះធ្វើតាម commit របស់គេហទំព័រ នៅថ្ងៃទី 26 ខែវិច្ឆិកា ឆ្នាំ 2026 ដែលបន្ថែមទំព័រ «មានអ្វីថ្មី?»៖ commit ចុងក្រោយម្ភៃនៃឃ្លាំងកូដសាធារណៈ ដែលអានពី GitHub នៅពេល build គេហទំព័រ មិនមែននៅក្នុង browser របស់អ្នកទស្សនាទេ កាលវិភាគមួយដែល build គេហទំព័រឡើងវិញបួនដងក្នុងមួយថ្ងៃ និងម៉ឺនុយពេញលេញដែលឥឡូវបង្ហាញចាប់ពីទទឹង 1,100 px។ តួលេខប្តូរទៅ 127 ទំព័រ គឺ 25 ក្នុងមួយភាសា និង 87 commits ហើយរូបថតអេក្រង់នៃទំព័រថ្មី ដែលថតលើគេហទំព័រដែលកំពុងដំណើរការ ត្រូវបានបន្ថែមទៅក្នុងវិចិត្រសាល។"
+    ]
+   },
+   "ca4d0f4": {
+    "en": [
+     "Last commits, a Linux page, Odoo in pictures",
+     "The page catches up with the repository to 4 December: What’s new becomes Last commits — every commit of the past seven days on every branch, private repositories without a link, filters, a script that refreshes the list in the browser, a rebuild every hour —, so the site no longer runs its theme script alone nor makes no third-party request; a Linux offer page; the Odoo pages’ galleries of demo documents and the till; the merged “Odoo, Nextcloud and Mattermost” page removed; the office address on Contact; Learn-kh online; 113 commits, about 1,630 texts per language."
+    ],
+    "fr": [
+     "Derniers commits, une page Linux, Odoo en images",
+     "La page rattrape le dépôt jusqu’au 4 décembre : « Quoi de neuf ? » devient « Derniers commits » — tous les commits des sept derniers jours sur toutes les branches, dépôts privés sans lien, filtres, un script qui rafraîchit la liste dans le navigateur, une reconstruction toutes les heures —, si bien que le site n’a plus pour seul script celui du thème ni zéro requête vers un tiers ; une offre Linux ; les galeries de documents et de caisse de démonstration des pages Odoo ; la page « Odoo, Nextcloud et Mattermost » supprimée ; l’adresse du bureau sur Contact ; Learn-kh en ligne ; 113 commits, environ 1 630 textes par langue."
+    ],
+    "km": [
+     "Commit ចុងក្រោយ ទំព័រ Linux និង Odoo តាមរយៈរូបភាព",
+     "ទំព័រនេះតាមទាន់ឃ្លាំងកូដរហូតដល់ថ្ងៃទី 4 ខែធ្នូ៖ «មានអ្វីថ្មី?» ក្លាយជា «Commit ចុងក្រោយ» — commit ទាំងអស់ក្នុងរយៈពេលប្រាំពីរថ្ងៃចុងក្រោយ លើគ្រប់ branch ឃ្លាំងកូដឯកជនគ្មានតំណ តម្រង script ដែលធ្វើបច្ចុប្បន្នភាពបញ្ជីក្នុង browser និងការ build ឡើងវិញរៀងរាល់ម៉ោង — ដូច្នេះគេហទំព័រលែងមានតែ script សម្រាប់ផ្ទៃភ្លឺ និងងងឹត ហើយលែងគ្មានការស្នើសុំទៅភាគីទីបីទៀតហើយ។ ទំព័រសេវាកម្ម Linux វិចិត្រសាលឯកសារ និងកន្លែងគិតលុយសាកល្បងនៃទំព័រ Odoo ទំព័រ «Odoo, Nextcloud និង Mattermost» ត្រូវបានលុប អាសយដ្ឋានការិយាល័យនៅលើទំព័រទំនាក់ទំនង Learn-kh នៅលើអ៊ីនធឺណិត commit 113 និងប្រហែល 1,630 អត្ថបទក្នុងមួយភាសា។"
     ]
    }
   },
@@ -1458,6 +1794,68 @@
        "text": "ទំព័រ 3D Buggy តាមហ្គេមទៅដល់អង្គរ ជាមួយសៀគ្វីដែលគូសតាមទិន្នន័យផែនទី វិចិត្រសាលរូបថត 12 និងភាពយន្ត 87 វិនាទីនៃ Grand Circuit ហើយហ្គេមនេះទទួលបានផ្នែកពិសេសមួយនៅលើទំព័រដើម។ Cambodia Rally បន្ថែមយានជំនិះទាំងប្រាំបី និងភាពយន្តរបស់វា ហើយនៅថ្ងៃទី 19 ខែវិច្ឆិកា ទំព័រប្រាំពីរ ចាប់ពី Angkor World Engine ដល់ Khmer Estate បានតាមទាន់ការងារដែលបាន push ចាប់តាំងពីពេលវាត្រូវបានសរសេរ។"
       }
      ]
+    },
+    "ca4d0f4": {
+     "en": [
+      {
+       "time": "2026-11-20",
+       "label": "20 Nov 2026",
+       "title": "Last changes on every page, and the albums",
+       "text": "Every game and project page ends with a summary of its repository’s latest commits, in the three languages, and five pages catch up with their repositories. The five Google Photos albums get their own covers, titles and dates."
+      },
+      {
+       "time": "2026-11-20",
+       "label": "20 Nov 2026",
+       "title": "The terminal-window logo",
+       "text": "The Chantrea terminal-window logo now sits in the header of every page and serves as the favicon. On the home page it replaces the orb at the top."
+      },
+      {
+       "time": "2026-11-19",
+       "label": "16–19 Nov 2026",
+       "title": "Six new presentation pages",
+       "text": "FR - ENG - Khmer Learning, Angkor World Engine, Cambodia Rally, Cambodia Nautic, the Chantrea Systems website and the From Zero to Chantrea blog each get a page in the three languages, with screenshots. The home page gains their cards and summaries and two new themes, Tourism and Blog, and the presentation pages now number 23."
+      }
+     ],
+     "fr": [
+      {
+       "time": "2026-11-20",
+       "label": "20 nov. 2026",
+       "title": "Derniers changements sur chaque page, et les albums",
+       "text": "Chaque page de jeu et de projet se termine par un résumé des derniers commits de son dépôt, dans les trois langues, et cinq pages rattrapent leur dépôt. Les cinq albums Google Photos reçoivent leur couverture, leur titre et leurs dates."
+      },
+      {
+       "time": "2026-11-20",
+       "label": "20 nov. 2026",
+       "title": "Le logo en fenêtre de terminal",
+       "text": "Le logo Chantrea en fenêtre de terminal figure désormais dans l’en-tête de chaque page et sert de favicon. Sur la page d’accueil, il remplace l’orbe du haut de page."
+      },
+      {
+       "time": "2026-11-19",
+       "label": "16–19 nov. 2026",
+       "title": "Six nouvelles pages de présentation",
+       "text": "FR - ENG - Khmer Learning, Angkor World Engine, Cambodia Rally, Cambodia Nautic, le site de Chantrea Systems et le blog De zéro à Chantrea ont chacun leur page dans les trois langues, avec des captures. L’accueil reçoit leurs cartes et leurs résumés, et deux nouveaux thèmes, Tourisme et Blog ; les pages de présentation sont désormais 23."
+      }
+     ],
+     "km": [
+      {
+       "time": "2026-11-20",
+       "label": "20 វិច្ឆិកា 2026",
+       "title": "ការផ្លាស់ប្តូរចុងក្រោយលើទំព័រនីមួយៗ និងអាល់ប៊ុម",
+       "text": "ទំព័រហ្គេម និងគម្រោងនីមួយៗ បញ្ចប់ដោយសេចក្តីសង្ខេបនៃ commit ចុងក្រោយរបស់ repository របស់វា ជាបីភាសា ហើយទំព័រប្រាំធ្វើបច្ចុប្បន្នភាពតាម repository របស់វា។ អាល់ប៊ុម Google Photos ទាំងប្រាំ ទទួលបានរូបគម្រប ចំណងជើង និងកាលបរិច្ឆេទរបស់វា។"
+      },
+      {
+       "time": "2026-11-20",
+       "label": "20 វិច្ឆិកា 2026",
+       "title": "ឡូហ្គោជារូបផ្ទាំង terminal",
+       "text": "ឡូហ្គោ Chantrea ជារូបផ្ទាំង terminal ឥឡូវនេះស្ថិតនៅលើផ្នែកក្បាលនៃគ្រប់ទំព័រ ហើយប្រើជា favicon។ នៅលើទំព័រដើម វាជំនួសរង្វង់ពន្លឺ (orb) នៅខាងលើ។"
+      },
+      {
+       "time": "2026-11-19",
+       "label": "16–19 វិច្ឆិកា 2026",
+       "title": "ទំព័របង្ហាញថ្មីប្រាំមួយ",
+       "text": "FR - ENG - Khmer Learning, Angkor World Engine, Cambodia Rally, Cambodia Nautic, គេហទំព័រ Chantrea Systems និងប្លុក ពីសូន្យដល់ Chantrea ទទួលបានទំព័រមួយរៀងៗខ្លួនជាបីភាសា ជាមួយរូបថតអេក្រង់។ ទំព័រដើមបន្ថែមកាត និងសេចក្តីសង្ខេបរបស់វា ព្រមទាំងប្រធានបទថ្មីពីរ គឺ ទេសចរណ៍ និង ប្លុក ហើយឥឡូវនេះមានទំព័របង្ហាញចំនួន 23។"
+      }
+     ]
     }
    },
    "dae72f8": {
@@ -1500,6 +1898,20 @@
     "km": [
      "ទំព័រម្ភៃប្រាំ",
      "ជាមួយ Chantrea Odoo ឥឡូវនេះទំព័រនេះរាប់បានទំព័របង្ហាញចំនួនម្ភៃប្រាំ។"
+    ]
+   },
+   "ca4d0f4": {
+    "en": [
+     "Twelve pages catch up, and Chantrea 3D Factory",
+     "The page catches up with the site: 28 presentation pages, In development now following five projects (Angkor World Engine, Vigie, phlov, the circuit editor and Chantrea 3D Factory), a row on tracks/, the custom tracks catalogue and shared objects, and Last changes running to 4 December."
+    ],
+    "fr": [
+     "Douze pages à jour, et Chantrea 3D Factory",
+     "La page rattrape le site : 28 pages de présentation, cinq projets suivis dans En développement (Angkor World Engine, Vigie, phlov, l’éditeur de circuits et Chantrea 3D Factory), une ligne sur tracks/, le catalogue des circuits perso et des objets partagés, et des derniers changements qui vont jusqu’au 4 décembre."
+    ],
+    "km": [
+     "ទំព័រដប់ពីរធ្វើបច្ចុប្បន្នភាព និង Chantrea 3D Factory",
+     "ទំព័រនេះធ្វើបច្ចុប្បន្នភាពតាមគេហទំព័រ៖ ទំព័របង្ហាញ 28 ផ្នែកកំពុងអភិវឌ្ឍ ឥឡូវតាមដានគម្រោងប្រាំ (Angkor World Engine, Vigie, phlov, កម្មវិធីគូរសៀគ្វី និង Chantrea 3D Factory) បន្ទាត់មួយស្តីពី tracks/ ដែលជាបញ្ជីសៀគ្វីផ្ទាល់ខ្លួន និងវត្ថុរួម ហើយការផ្លាស់ប្តូរចុងក្រោយ ឥឡូវនេះរហូតដល់ថ្ងៃទី 4 ខែធ្នូ។"
     ]
    }
   },
@@ -1575,6 +1987,66 @@
      "បែបផែន MIDI ដប់ប្រាំមួយ",
      "ទំព័រនេះធ្វើបច្ចុប្បន្នភាពតាម repository៖ បែបផែន MIDI ដប់ប្រាំមួយ។"
     ]
+   },
+   "f37055c": {
+    "en": [
+     "Eighteen MIDI effects, and the drum balance put aside",
+     "The page catches up with the repository up to 27 November 2026: two more MIDI effects, MIDI Control and Auto LFO (18 in all), a fix to how controllers are restored when playback starts mid-song, the controllers of the MIDI chain measured at export for the first time, macros that keep the names of their commands, and the drum-balance research on the reconstruction stopped after five measurements (26 November). Figures updated: 18 MIDI effects, about 340 Python tests, 287 benches. Two entries of Last changes, from 16 and 17 November, leave the page."
+    ],
+    "fr": [
+     "Dix-huit effets MIDI, et l’équilibre de la batterie mis de côté",
+     "La page rattrape le dépôt jusqu’au 27 novembre 2026 : deux effets MIDI de plus, Contrôle MIDI et LFO automatique (18 en tout), une correction de la façon dont les contrôleurs sont rétablis quand la lecture part au milieu du morceau, les contrôleurs de la chaîne MIDI mesurés à l’export pour la première fois, des macros qui retiennent le nom de leurs commandes, et la recherche sur l’équilibre de la batterie dans la reconstruction arrêtée après cinq mesures (26 novembre). Chiffres mis à jour : 18 effets MIDI, environ 340 tests Python, 287 bancs. Deux entrées des Derniers changements, des 16 et 17 novembre, quittent la page."
+    ],
+    "km": [
+     "effects MIDI ចំនួន 18 និងតុល្យភាពស្គរដែលត្រូវបានទុកមួយឡែក",
+     "ទំព័រនេះតាមទាន់ repository រហូតដល់ថ្ងៃទី 27 ខែវិច្ឆិកា ឆ្នាំ 2026៖ effects MIDI ពីរទៀតគឺ MIDI Control និង Auto LFO (សរុប 18) ការកែរបៀបដែល controllers ត្រូវបានស្តារឡើងវិញ នៅពេលចាប់ផ្តើមចាក់ពីពាក់កណ្តាលបទ controllers នៃខ្សែសង្វាក់ MIDI ដែលត្រូវបានវាស់នៅពេល export ជាលើកដំបូង macros ដែលរក្សាឈ្មោះពាក្យបញ្ជារបស់វា និងការស្រាវជ្រាវលើតុល្យភាពស្គរក្នុងការបង្កើតបទឡើងវិញ ដែលត្រូវបានបញ្ឈប់ក្រោយការវាស់វែងប្រាំ (ថ្ងៃទី 26 ខែវិច្ឆិកា)។ តួលេខដែលបានធ្វើបច្ចុប្បន្នភាព៖ effects MIDI ចំនួន 18 ការធ្វើតេស្ត Python ប្រហែល 340 និង benches ចំនួន 287។ ធាតុពីរនៃការផ្លាស់ប្តូរចុងក្រោយ ពីថ្ងៃទី 16 និង 17 ខែវិច្ឆិកា ចាកចេញពីទំព័រ។"
+    ]
+   },
+   "retired": {
+    "f37055c": {
+     "en": [
+      {
+       "time": "2026-11-17",
+       "label": "17 Nov 2026",
+       "title": "Phrase tools after Ableton Live 12",
+       "text": "The piano roll gained a series of tools modelled on Ableton Live 12 and FL Studio: rotate the pitches, velocities, lengths or positions of the selected notes, reverse or shuffle them; stack a fifth, an octave or a triad on each note; connect two notes with passing notes from the scale; speed a phrase up or slow it down; insert a Euclidean rhythm; draw a line from a seed or from a shape. Shuffles and seeds are reproducible: the same selection or the same seed gives the same notes."
+      },
+      {
+       "time": "2026-11-17",
+       "label": "16–17 Nov 2026",
+       "title": "Strum, flam, brush, and notes kept in view",
+       "text": "Strumming starts each pitch of a chord one step after the previous one, the ends kept; a flam adds a grace note one step before each selected note; articulation sets each note to a share of the gap to the next; the brush paints one note per grid step. Notes that a menu or step input places off screen are brought into view, and the status line keeps a tool’s message for four seconds instead of letting the mouse erase it."
+      }
+     ],
+     "fr": [
+      {
+       "time": "2026-11-17",
+       "label": "17 nov. 2026",
+       "title": "Des gestes de phrase venus de Live 12",
+       "text": "Le piano roll gagne une série de gestes sur le modèle d’Ableton Live 12 et de FL Studio : faire tourner les hauteurs, les vélocités, les durées ou les positions des notes choisies, en inverser l’ordre ou les mélanger ; empiler une quinte, une octave ou une triade sur chaque note ; relier deux notes par des notes de passage de la gamme ; accélérer ou ralentir une phrase ; poser un rythme euclidien ; tirer une ligne d’une graine ou d’une forme. Le mélange et la graine sont reproductibles : la même sélection ou la même graine redonne les mêmes notes."
+      },
+      {
+       "time": "2026-11-17",
+       "label": "16–17 nov. 2026",
+       "title": "Égrener, fla, pinceau, et des notes gardées en vue",
+       "text": "L’égrenage fait partir chaque hauteur d’un accord un pas après la précédente, les fins gardées ; le fla pose une appoggiature un pas avant chaque note choisie ; l’articulation règle chaque note sur une part de l’écart jusqu’à la suivante ; le pinceau peint une note par pas de grille. Une note qu’un menu ou la saisie pas à pas pose hors de la vue y est amenée, et la ligne d’état garde quatre secondes le message d’un geste au lieu de laisser la souris l’effacer."
+      }
+     ],
+     "km": [
+      {
+       "time": "2026-11-17",
+       "label": "17 វិច្ឆិកា 2026",
+       "title": "ឧបករណ៍កែឃ្លាភ្លេងតាមគំរូ Live 12",
+       "text": "piano roll ទទួលបានឧបករណ៍មួយស៊េរី ដែលយកគំរូតាម Ableton Live 12 និង FL Studio៖ បង្វិល pitch, velocity, length ឬទីតាំងនៃណោតដែលបានជ្រើស បញ្ច្រាសលំដាប់ ឬលាយវា ដាក់ fifth, octave ឬ triad ពីលើណោតនីមួយៗ ភ្ជាប់ណោតពីរដោយណោតឆ្លងកាត់ (passing notes) ពី scale ពន្លឿន ឬពន្យឺតឃ្លាភ្លេង ដាក់ចង្វាក់ Euclidean និងបង្កើតខ្សែបទភ្លេងពី seed ឬពីរាង (shape)។ ការលាយ និង seed ផ្តល់លទ្ធផលដដែលជានិច្ច៖ ការជ្រើសរើសដដែល ឬ seed ដដែល ផ្តល់ណោតដដែល។"
+      },
+      {
+       "time": "2026-11-17",
+       "label": "16–17 វិច្ឆិកា 2026",
+       "title": "strum, flam, ជក់លាប និងណោតដែលនៅក្នុងទិដ្ឋភាព",
+       "text": "strum ធ្វើឱ្យ pitch នីមួយៗនៃ chord ចាប់ផ្តើមមួយជំហាន ក្រោយ pitch មុន ដោយរក្សាចំណុចបញ្ចប់ដដែល flam ដាក់ណោតតុបតែងមួយ មួយជំហានមុនណោតនីមួយៗដែលបានជ្រើស articulation កំណត់ណោតនីមួយៗតាមភាគនៃគម្លាតទៅណោតបន្ទាប់ ហើយជក់លាបលាបណោតមួយក្នុងមួយជំហាន grid។ ណោតដែលម៉ឺនុយ ឬការបញ្ចូលម្តងមួយជំហាន (step input) ដាក់នៅក្រៅទិដ្ឋភាព ត្រូវបាននាំមកក្នុងទិដ្ឋភាពវិញ ហើយបន្ទាត់ស្ថានភាព (status line) រក្សាសាររបស់ឧបករណ៍មួយរយៈពេល 4 វិនាទី ជំនួសឱ្យការទុកឱ្យ mouse លុបវាចោល។"
+      }
+     ]
+    }
    }
   },
   "hms": {
@@ -1650,6 +2122,86 @@
        "text": "អេក្រង់បិទថ្ងៃរាយបញ្ជីចំណុចដែលមិនទាន់ដោះស្រាយ បន្ទាប់មករបាយការណ៍ប្រចាំថ្ងៃ និងការរាប់សាច់ប្រាក់ ការបិទថ្ងៃរក្សាទុក PDF មួយ ហើយបង្កកការគិតថ្លៃ និងការបង់ប្រាក់នៃថ្ងៃនោះ។ ការផ្ទៀងផ្ទាត់ពីរជាន់ (2FA) រៀបចំដោយស្កេន QR code ផ្តល់លេខកូដសង្គ្រោះ 10 ដែលប្រើបានតែម្តង ហើយតួនាទីមួយអាចកំណត់វាជាកាតព្វកិច្ច។ រូបថតបន្ទប់ កន្លែងសេវា និងសំណើជួសជុល ព្រមទាំងឡូហ្គោរបស់សណ្ឋាគារ ត្រូវបាន encode ឡើងវិញពេលផ្ទុកឡើង និងរក្សាទុកក្នុងមូលដ្ឋានទិន្នន័យ ហើយឡូហ្គោឥឡូវបង្ហាញលើវិក្កយបត្រ បង្កាន់ដៃ តារាងគណនីភ្ញៀវ និងឯកសារផ្សេងទៀត។"
       }
      ]
+    },
+    "f37055c": {
+     "en": [
+      {
+       "time": "2026-11-19",
+       "label": "18–19 Nov 2026",
+       "title": "A new demo hotel and updated guides",
+       "text": "The demo hotel used by the tests, the screenshots and the guides is now The Moon Kampot Boutique in Kampot, with 21 rooms, garden bungalows and a villa; its name, address, room categories and facilities follow what the property publishes, while room numbers, prices and services are plausible stand-ins. All screenshots were retaken, and the French, English and Khmer user guides gained five screens each and now explain payment links, QR ordering, kitchen printers, online vehicle booking, GPS and the desktop application’s updates."
+      },
+      {
+       "time": "2026-11-19",
+       "label": "19 Nov 2026",
+       "title": "Restaurant stock, QR ordering and vehicle GPS",
+       "text": "The restaurant now keeps its ingredients in stock with recipes and food cost, suppliers and purchase orders in PDF, and table bookings that never overlap. Tickets go to network kitchen printers through a print queue, and guests can order from a QR code on their phone, which the staff accept. For vehicle rental, staff photograph the vehicle’s condition at hand-over and return, guests can request a vehicle on a public booking page that the staff confirm, and each vehicle’s GPS position comes from a Traccar server."
+      },
+      {
+       "time": "2026-11-19",
+       "label": "19 Nov 2026",
+       "title": "Payment links, SiteMinder pushes and desktop updates",
+       "text": "A booking can now get an ABA PayWay payment link for a deposit or the balance; the payment reaches the folio only once PayWay confirms it, and a background check catches lost notifications. The SiteMinder connection gains prices per number of guests, bookings pushed by SiteMinder, and virtual cards recognised without keeping the number. The desktop application updates itself from the hotel server, with signed installers."
+      },
+      {
+       "time": "2026-11-16",
+       "label": "16 Nov 2026",
+       "title": "Credit notes, quick search and planned maintenance",
+       "text": "An issued invoice is now corrected by a credit note, for the whole invoice or chosen lines, with its own gapless number and a PDF in five languages; a performance report in PDF and reports sent by e-mail when a day is closed were added too. Housekeepers count the minibar onto the guest’s folio and keep a lost-and-found register; planned maintenance opens requests when due, and spare parts are kept in stock. The interface gained a quick search (Ctrl K), a side menu in sections, a calendar day view, guest merge, and a dashboard that flags late arrivals and overdue departures."
+      }
+     ],
+     "fr": [
+      {
+       "time": "2026-11-19",
+       "label": "18–19 nov. 2026",
+       "title": "Un nouvel hôtel de démonstration et des guides à jour",
+       "text": "L’hôtel de démonstration des tests, des captures et des guides est désormais The Moon Kampot Boutique, à Kampot, avec 21 chambres, des bungalows dans le jardin et une villa ; son nom, son adresse, ses catégories de chambres et ses équipements suivent ce que l’établissement publie, tandis que les numéros de chambres, les prix et les services sont des valeurs plausibles mais inventées. Toutes les captures ont été refaites, et les guides en français, anglais et khmer gagnent cinq écrans chacun et expliquent désormais les liens de paiement, la commande par QR code, les imprimantes de cuisine, la réservation de véhicules en ligne, le GPS et les mises à jour de l’application de bureau."
+      },
+      {
+       "time": "2026-11-19",
+       "label": "19 nov. 2026",
+       "title": "Stock du restaurant, commande par QR code et GPS des véhicules",
+       "text": "Le restaurant gère désormais le stock de ses ingrédients avec recettes et coût matière, ses fournisseurs et ses bons de commande en PDF, et des réservations de tables qui ne se chevauchent jamais. Les bons partent sur des imprimantes de cuisine en réseau par une file d’impression, et les clients commandent depuis un QR code sur leur téléphone, commande que le personnel accepte. Côté location, le personnel photographie l’état du véhicule à la remise et au retour, les clients en demandent un sur une page de réservation publique que le personnel confirme, et la position GPS de chaque véhicule vient d’un serveur Traccar."
+      },
+      {
+       "time": "2026-11-19",
+       "label": "19 nov. 2026",
+       "title": "Liens de paiement, SiteMinder et mises à jour du bureau",
+       "text": "Une réservation peut recevoir un lien de paiement ABA PayWay pour un acompte ou le solde ; le paiement n’arrive sur le compte du client qu’une fois confirmé par PayWay, et une vérification en arrière-plan rattrape les notifications perdues. La connexion SiteMinder gagne les prix par nombre de personnes, les réservations envoyées par SiteMinder et les cartes virtuelles reconnues sans en garder le numéro. L’application de bureau se met à jour depuis le serveur de l’hôtel, avec des installateurs signés."
+      },
+      {
+       "time": "2026-11-16",
+       "label": "16 nov. 2026",
+       "title": "Avoirs, recherche rapide et maintenance planifiée",
+       "text": "Une facture émise se corrige désormais par un avoir, sur toute la facture ou sur des lignes choisies, avec son propre numéro sans trou et son PDF en cinq langues ; s’y ajoutent un rapport de performance en PDF et des rapports envoyés par e-mail à la clôture d’une journée. Le personnel d’étage porte le minibar sur le compte du client et tient un registre des objets trouvés ; la maintenance planifiée ouvre ses demandes à échéance, et les pièces détachées sont gérées en stock. L’interface gagne une recherche rapide (Ctrl K), un menu latéral par sections, une vue d’une journée dans le planning, la fusion des fiches clients et un tableau de bord qui signale les arrivées en retard et les départs dépassés."
+      }
+     ],
+     "km": [
+      {
+       "time": "2026-11-19",
+       "label": "18–19 វិច្ឆិកា 2026",
+       "title": "សណ្ឋាគារសាកល្បងថ្មី និងមគ្គុទ្ទេសក៍ដែលបានធ្វើបច្ចុប្បន្នភាព",
+       "text": "សណ្ឋាគារសាកល្បងដែលប្រើសម្រាប់ការធ្វើតេស្ត រូបថតអេក្រង់ និងមគ្គុទ្ទេសក៍ ឥឡូវគឺ The Moon Kampot Boutique នៅកំពត ដែលមាន 21 បន្ទប់ រួមទាំងបាំងហ្គាឡូក្នុងសួន និងវីឡាមួយ។ ឈ្មោះ អាសយដ្ឋាន ប្រភេទបន្ទប់ និងសេវាកម្មរបស់វា គឺតាមអ្វីដែលទីកន្លែងនេះផ្សព្វផ្សាយ ចំណែកលេខបន្ទប់ តម្លៃ និងសេវាផ្សេងៗ គឺជាទិន្នន័យប្រឌិតដែលសមហេតុផល។ រូបថតអេក្រង់ទាំងអស់ត្រូវបានថតឡើងវិញ ហើយមគ្គុទ្ទេសក៍នីមួយៗ ជាភាសាបារាំង អង់គ្លេស និងខ្មែរ មានអេក្រង់បន្ថែម 5 និងពន្យល់អំពីតំណបង់ប្រាក់ ការកុម្ម៉ង់តាម QR code ម៉ាស៊ីនបោះពុម្ពផ្ទះបាយ ការកក់យានជំនិះអនឡាញ GPS និងការធ្វើបច្ចុប្បន្នភាពកម្មវិធី desktop។"
+      },
+      {
+       "time": "2026-11-19",
+       "label": "19 វិច្ឆិកា 2026",
+       "title": "ស្តុកភោជនីយដ្ឋាន ការកុម្ម៉ង់តាម QR code និង GPS យានជំនិះ",
+       "text": "ឥឡូវភោជនីយដ្ឋានគ្រប់គ្រងស្តុកគ្រឿងផ្សំ ជាមួយរូបមន្តម្ហូប និងថ្លៃដើមម្ហូប អ្នកផ្គត់ផ្គង់ និងប័ណ្ណបញ្ជាទិញជា PDF និងការកក់តុដែលមិនដែលជាន់គ្នា។ សំបុត្របញ្ជាម្ហូបត្រូវបានបោះពុម្ពលើម៉ាស៊ីនបោះពុម្ពផ្ទះបាយតាមបណ្តាញ តាមរយៈជួរបោះពុម្ព ហើយភ្ញៀវអាចកុម្ម៉ង់ពីទូរស័ព្ទរបស់ខ្លួនតាម QR code ដែលបុគ្គលិកជាអ្នកទទួលយក។ សម្រាប់ការជួលយានជំនិះ បុគ្គលិកថតរូបស្ថានភាពយានជំនិះ ពេលប្រគល់ និងពេលទទួលវិញ ភ្ញៀវអាចស្នើសុំយានជំនិះពីទំព័រកក់សាធារណៈ ដែលបុគ្គលិកជាអ្នកបញ្ជាក់ ហើយទីតាំង GPS នៃយានជំនិះនីមួយៗមកពី server Traccar។"
+      },
+      {
+       "time": "2026-11-19",
+       "label": "19 វិច្ឆិកា 2026",
+       "title": "តំណបង់ប្រាក់ SiteMinder និងការធ្វើបច្ចុប្បន្នភាពកម្មវិធី desktop",
+       "text": "ការកក់មួយឥឡូវអាចមានតំណបង់ប្រាក់ ABA PayWay សម្រាប់ប្រាក់កក់ ឬសមតុល្យដែលនៅសល់ ការបង់ប្រាក់ចូលទៅក្នុងតារាងគណនីភ្ញៀវ លុះត្រាតែ PayWay បញ្ជាក់ ហើយការពិនិត្យនៅខាងក្រោយ ចាប់យកការជូនដំណឹងដែលបាត់។ ការតភ្ជាប់ SiteMinder បន្ថែមតម្លៃតាមចំនួនភ្ញៀវ ការកក់ដែល SiteMinder ផ្ញើមក និងកាតនិម្មិតដែលត្រូវបានស្គាល់ ដោយមិនរក្សាទុកលេខកាត។ កម្មវិធី desktop ធ្វើបច្ចុប្បន្នភាពខ្លួនឯងពី server របស់សណ្ឋាគារ ជាមួយកម្មវិធីដំឡើងដែលមានហត្ថលេខា។"
+      },
+      {
+       "time": "2026-11-16",
+       "label": "16 វិច្ឆិកា 2026",
+       "title": "ប័ណ្ណឥណទាន ការស្វែងរករហ័ស និងការថែទាំតាមផែនការ",
+       "text": "វិក្កយបត្រដែលបានចេញរួច ឥឡូវត្រូវកែតម្រូវដោយប័ណ្ណឥណទាន សម្រាប់វិក្កយបត្រទាំងមូល ឬបន្ទាត់ដែលបានជ្រើស ដោយមានលេខរៀងបន្តគ្នាដោយគ្មានចន្លោះ និង PDF ជា 5 ភាសា ហើយមានបន្ថែមរបាយការណ៍លទ្ធផលជា PDF និងរបាយការណ៍ផ្ញើតាមអ៊ីមែល នៅពេលបិទថ្ងៃ។ បុគ្គលិកសម្អាតបន្ទប់រាប់មីនីបារចូលតារាងគណនីភ្ញៀវ និងកត់ត្រាក្នុងបញ្ជីរបស់បាត់ និងរបស់រើសបាន ការថែទាំតាមផែនការបង្កើតសំណើនៅពេលដល់កាលកំណត់ ហើយគ្រឿងបន្លាស់ត្រូវបានគ្រប់គ្រងក្នុងស្តុក។ ផ្ទាំងប្រើប្រាស់មានការស្វែងរករហ័ស (Ctrl K) ម៉ឺនុយចំហៀងតាមផ្នែក ទិដ្ឋភាពមួយថ្ងៃក្នុងប្រតិទិន ការបញ្ចូលប្រវត្តិរូបភ្ញៀវស្ទួនចូលគ្នា និងផ្ទាំងគ្រប់គ្រង (dashboard) ដែលដាក់សញ្ញាសម្គាល់ភ្ញៀវមកដល់យឺត និងភ្ញៀវហួសពេលចាកចេញ។"
+      }
+     ]
     }
    },
    "dae72f8": {
@@ -1664,6 +2216,20 @@
     "km": [
      "ប្រវត្តិសាកល្បងប្រាំមួយខែ",
      "ទំព័រនេះធ្វើបច្ចុប្បន្នភាពតាម repository៖ ការចូលប្រើក្នុងនាមមិត្តរួមការងារ ប្រតិបត្តិការ API 354 និងការធ្វើតេស្ត backend 247 ហើយរូបថតអេក្រង់ដប់បួនត្រូវបានជំនួសដោយរូបថតថ្មីរបស់ repository ដែលថតលើសណ្ឋាគារសាកល្បងដែលមានប្រវត្តិប្រាំមួយខែ។ ការផ្លាស់ប្តូរចុងក្រោយ ឥឡូវរហូតដល់ថ្ងៃទី 25 ខែវិច្ឆិកា ឆ្នាំ 2026។"
+    ]
+   },
+   "f37055c": {
+    "en": [
+     "Versions 1.0 and 1.1, a security audit and tablets for the guests",
+     "The page catches up with the repository up to 4 December 2026: cash in dollars and riel, tablets for the guests (waiter’s tablet, bar kiosk, ready screen), dish photos and options, the to-do dashboard, tablet and phone layouts, a dark appearance and an accessibility pass, the security audit of 1 December (29 findings, all fixed), and numbered versions 1.0.0 and 1.1.0 with upgrades, rollback and server warnings. Figures updated: 386 API operations, 319 backend tests, 89 interface unit tests, some 3,500 interface texts. Two new screenshots: a cash payment in dollars and riel, and the waiter’s tablet at a table. Four entries of Last changes, from 16 to 19 November, leave the page."
+    ],
+    "fr": [
+     "Les versions 1.0 et 1.1, un audit de sécurité et des tablettes pour les clients",
+     "La page rattrape le dépôt jusqu’au 4 décembre 2026 : les espèces en dollars et en riels, les tablettes des clients (tablette du serveur, borne du bar, écran des commandes prêtes), les photos et les options des plats, le tableau de bord des tâches, les écrans pour tablette et téléphone, le mode sombre et la passe d’accessibilité, l’audit de sécurité du 1er décembre (29 problèmes, tous corrigés), et les versions numérotées 1.0.0 et 1.1.0 avec mises à jour, retour arrière et alertes du serveur. Chiffres mis à jour : 386 opérations d’API, 319 tests du backend, 89 tests unitaires de l’interface, quelque 3 500 textes de l’interface. Deux nouvelles captures : un paiement en espèces en dollars et en riels, et la tablette du serveur à une table. Quatre entrées des Derniers changements, du 16 au 19 novembre, quittent la page."
+    ],
+    "km": [
+     "កំណែ 1.0 និង 1.1 សវនកម្មសុវត្ថិភាព និងថេប្លេតសម្រាប់ភ្ញៀវ",
+     "ទំព័រនេះតាមទាន់ repository រហូតដល់ថ្ងៃទី 4 ខែធ្នូ ឆ្នាំ 2026៖ សាច់ប្រាក់ជាដុល្លារ និងរៀល ថេប្លេតសម្រាប់ភ្ញៀវ (ថេប្លេតអ្នករត់តុ kiosk នៅបារ និងអេក្រង់ការកុម្ម៉ង់រួចរាល់) រូបថត និងជម្រើសម្ហូប ផ្ទាំងគ្រប់គ្រងនៃការងារត្រូវធ្វើ ប្លង់សម្រាប់ថេប្លេត និងទូរស័ព្ទ ផ្ទៃងងឹត និងការកែលម្អភាពងាយស្រួលប្រើ សវនកម្មសុវត្ថិភាពថ្ងៃទី 1 ខែធ្នូ (បញ្ហា 29 ត្រូវបានកែទាំងអស់) និងកំណែដែលមានលេខ 1.0.0 និង 1.1.0 ជាមួយការធ្វើបច្ចុប្បន្នភាព ការត្រឡប់ក្រោយ និងការព្រមានពី server។ តួលេខដែលបានធ្វើបច្ចុប្បន្នភាព៖ ប្រតិបត្តិការ API ចំនួន 386 ការធ្វើតេស្ត backend ចំនួន 319 ការធ្វើតេស្ត unit ចំនួន 89 សម្រាប់ផ្ទាំងប្រើប្រាស់ និងអត្ថបទប្រហែល 3,500 នៃផ្ទាំងប្រើប្រាស់។ រូបថតអេក្រង់ថ្មីពីរ៖ ការបង់សាច់ប្រាក់ជាដុល្លារ និងរៀល និងថេប្លេតរបស់អ្នករត់តុនៅតុ។ ធាតុបួននៃការផ្លាស់ប្តូរចុងក្រោយ ពីថ្ងៃទី 16 ដល់ 19 ខែវិច្ឆិកា ចាកចេញពីទំព័រ។"
     ]
    }
   },
@@ -1828,6 +2394,68 @@
        "text": "កំណែដំបូងនៃគេហទំព័រ ដែលជាវគ្គសិក្សាភាសាបារាំង និងខ្មែរ ត្រូវបានដាក់ឱ្យប្រើប្រាស់លើអ៊ីនធឺណិត ដោយ GitHub Pages បង្ហាញវាដូចដែលវាមាន។"
       }
      ]
+    },
+    "d9bcf08": {
+     "en": [
+      {
+       "time": "2026-11-19",
+       "label": "19 Nov 2026",
+       "title": "Audio for the last lessons and the new languages",
+       "text": "The recordings of lessons 53 to 60, held back by the daily text-to-speech limit, were made, followed by a second batch of Spanish, Italian, Russian and Chinese clips. The whole audio library moved from WAV to MP3 at 48 kbit/s, from 519 MB to 67 MB."
+      },
+      {
+       "time": "2026-11-16",
+       "label": "16 Nov 2026",
+       "title": "Units 51 to 60",
+       "text": "Ten new units, for the lessons of 4 to 13 January 2027: Khmer cooking, drinks, jobs, at the seaside, holidays, health, neighbours, comparing, Angkor and history, and quantities, with their explanations in French, English and Khmer."
+      },
+      {
+       "time": "2026-11-16",
+       "label": "16 Nov 2026",
+       "title": "Lessons 41 to 50",
+       "text": "Ten lessons for 25 December 2026 to 3 January 2027, with all their audio: Christmas, the extended family, flavours, getting dressed, travelling by plane, months and dates, the rooms of the house, the internet, politeness and learning a language."
+      }
+     ],
+     "fr": [
+      {
+       "time": "2026-11-19",
+       "label": "19 nov. 2026",
+       "title": "L’audio des dernières leçons et des nouvelles langues",
+       "text": "Les enregistrements des leçons 53 à 60, retenus par la limite quotidienne de synthèse vocale, ont été faits, suivis d’un deuxième lot d’audios en espagnol, en italien, en russe et en chinois. Toute la bibliothèque audio est passée du WAV au MP3 à 48 kbit/s, de 519 Mo à 67 Mo."
+      },
+      {
+       "time": "2026-11-16",
+       "label": "16 nov. 2026",
+       "title": "Unités 51 à 60",
+       "text": "Dix nouvelles unités, pour les leçons du 4 au 13 janvier 2027 : la cuisine khmère, les boissons, les métiers, à la mer, les vacances, la santé, les voisins, comparer, Angkor et l’histoire, les quantités, avec leurs explications en français, en anglais et en khmer."
+      },
+      {
+       "time": "2026-11-16",
+       "label": "16 nov. 2026",
+       "title": "Leçons 41 à 50",
+       "text": "Dix leçons pour la période du 25 décembre 2026 au 3 janvier 2027, avec tout leur audio : Noël, la famille élargie, les saveurs, s’habiller, voyager en avion, les mois et les dates, les pièces de la maison, internet, la politesse, apprendre une langue."
+      }
+     ],
+     "km": [
+      {
+       "time": "2026-11-19",
+       "label": "19 វិច្ឆិកា 2026",
+       "title": "សំឡេងសម្រាប់មេរៀនចុងក្រោយ និងភាសាថ្មី",
+       "text": "សំឡេងនៃមេរៀនទី 53 ដល់ 60 ដែលត្រូវរង់ចាំដោយសារដែនកំណត់ប្រចាំថ្ងៃនៃការបំប្លែងអត្ថបទទៅជាសំឡេង ត្រូវបានថតរួចរាល់ បន្ទាប់មកមានសំឡេងភាសាអេស្ប៉ាញ អ៊ីតាលី រុស្ស៊ី និងចិន ជាលើកទីពីរ។ បណ្ណាល័យសំឡេងទាំងមូលត្រូវបានប្តូរពី WAV ទៅ MP3 នៅ 48 kbit/s ដោយបន្ថយទំហំពី 519 MB មកត្រឹម 67 MB។"
+      },
+      {
+       "time": "2026-11-16",
+       "label": "16 វិច្ឆិកា 2026",
+       "title": "មេរៀនទី 51 ដល់ 60",
+       "text": "មេរៀនថ្មីដប់ សម្រាប់ថ្ងៃទី 4 ដល់ 13 ខែមករា ឆ្នាំ 2027៖ មុខម្ហូបខ្មែរ ភេសជ្ជៈ មុខរបរ នៅមាត់សមុទ្រ វិស្សមកាល សុខភាព អ្នកជិតខាង ការប្រៀបធៀប អង្គរ និងប្រវត្តិសាស្ត្រ ព្រមទាំងបរិមាណ ជាមួយការពន្យល់ជាភាសាបារាំង អង់គ្លេស និងខ្មែរ។"
+      },
+      {
+       "time": "2026-11-16",
+       "label": "16 វិច្ឆិកា 2026",
+       "title": "មេរៀនទី 41 ដល់ 50",
+       "text": "មេរៀនដប់ សម្រាប់ថ្ងៃទី 25 ខែធ្នូ ឆ្នាំ 2026 ដល់ថ្ងៃទី 3 ខែមករា ឆ្នាំ 2027 ជាមួយសំឡេងពេញលេញ៖ បុណ្យណូអែល គ្រួសារធំ រសជាតិ ការស្លៀកពាក់ ការធ្វើដំណើរតាមយន្តហោះ ខែ និងកាលបរិច្ឆេទ បន្ទប់ក្នុងផ្ទះ អ៊ីនធឺណិត ការគួរសម និងការរៀនភាសា។"
+      }
+     ]
     }
    },
    "dae72f8": {
@@ -1842,6 +2470,20 @@
     "km": [
      "មេរៀន 70 និងទំព័របកប្រែ",
      "ទំព័រនេះធ្វើបច្ចុប្បន្នភាពតាម repository៖ មេរៀន 70 រហូតដល់ថ្ងៃទី 23 ខែមករា ឆ្នាំ 2027 ពាក្យ និងឃ្លា 700 ឯកសារ MP3 12 471 ដោយមេរៀននីមួយៗមានសំឡេងគ្រប់ 7 ភាសា និងទំព័របកប្រែ ដែលជាទំព័រតែមួយគត់ដែលត្រូវការអ៊ីនធឺណិត។ ការផ្លាស់ប្តូរចុងក្រោយ ឥឡូវរហូតដល់ថ្ងៃទី 21 ខែវិច្ឆិកា ឆ្នាំ 2026។"
+    ]
+   },
+   "d9bcf08": {
+    "en": [
+     "Ninety lessons and a new design",
+     "The page catches up with the repository: twenty more units take the lessons to 12 February 2027, with 900 words and expressions and 13,296 clips, and the page says that lessons 75 to 90 still wait for 3,133 recordings since the monthly text-to-speech quota ran out on 27 November. The new design of 26 November and its Settings panel are described, the code and test figures are brought up to date, and the accounts of the serveur branch, not merged, are mentioned. The Translate page’s entry is now dated 22 November, Cambodia time; the captures, from before the new design, are kept and said to be so. Last changes now run to 27 November."
+    ],
+    "fr": [
+     "Quatre-vingt-dix leçons et un nouveau design",
+     "La page rattrape le dépôt : vingt unités de plus portent les leçons jusqu’au 12 février 2027, avec 900 mots et expressions et 13 296 enregistrements, et la page dit que les leçons 75 à 90 attendent encore 3 133 enregistrements depuis que le plafond mensuel de synthèse vocale a été atteint le 27 novembre. Le nouveau design du 26 novembre et son panneau Réglages sont décrits, les chiffres du code et des tests sont mis à jour, et les comptes de la branche serveur, non fusionnée, sont mentionnés. L’entrée de la page Traduire est désormais datée du 22 novembre, heure du Cambodge ; les captures, antérieures au nouveau design, sont gardées et la page le dit. Les Derniers changements vont désormais jusqu’au 27 novembre."
+    ],
+    "km": [
+     "មេរៀន 90 និងរចនាថ្មី",
+     "ទំព័រនេះតាមទាន់ repository៖ មេរៀនថ្មីម្ភៃទៀត នាំមេរៀនរហូតដល់ថ្ងៃទី 12 ខែកុម្ភៈ ឆ្នាំ 2027 ជាមួយពាក្យ និងឃ្លា 900 និងឯកសារសំឡេង 13 296 ហើយទំព័រប្រាប់ថា មេរៀនទី 75 ដល់ 90 នៅរង់ចាំសំឡេង 3 133 ចាប់តាំងពីដែនកំណត់ប្រចាំខែនៃការបំប្លែងអត្ថបទទៅជាសំឡេង ត្រូវបានប្រើអស់នៅថ្ងៃទី 27 ខែវិច្ឆិកា។ រចនាថ្មីនៃថ្ងៃទី 26 ខែវិច្ឆិកា និងផ្ទាំងការកំណត់របស់វា ត្រូវបានពិពណ៌នា តួលេខនៃកូដ និងការធ្វើតេស្ត ត្រូវបានធ្វើបច្ចុប្បន្នភាព ហើយគណនីនៃ branch serveur ដែលមិនទាន់បញ្ចូល ត្រូវបានលើកឡើង។ ធាតុនៃទំព័របកប្រែ ឥឡូវមានកាលបរិច្ឆេទថ្ងៃទី 22 ខែវិច្ឆិកា តាមម៉ោងកម្ពុជា។ រូបថតអេក្រង់ ដែលថតមុនរចនាថ្មី ត្រូវបានរក្សាទុក ហើយទំព័រប្រាប់ពីរឿងនេះ។ ការផ្លាស់ប្តូរចុងក្រោយ ឥឡូវរហូតដល់ថ្ងៃទី 27 ខែវិច្ឆិកា។"
     ]
    }
   },
@@ -1922,6 +2564,138 @@
      "ទំព័របង្ហាញផ្ទាល់ខ្លួន",
      "Vigie ទទួលបានទំព័រផ្ទាល់ខ្លួន ជាភាសាអង់គ្លេស បារាំង និងខ្មែរ នៅក្នុងផ្នែកកំពុងអភិវឌ្ឍ៖ អ្វីដែលវាធ្វើ របៀបដែលការផ្ទៀងផ្ទាត់ និងអាទិភាពដំណើរការ ការបំបែកទិន្នន័យអតិថិជន ការជូនដំណឹង ព័ត៌មាន ប្រតិបត្តិការ និងស្ថានភាពបច្ចុប្បន្ន ជាមួយការផ្លាស់ប្តូរចុងក្រោយរហូតដល់ថ្ងៃទី 26 ខែវិច្ឆិកា ឆ្នាំ 2026 (ដំណាក់កាលទី 18)។ រូបថតអេក្រង់ប្រាំបីនៃមូលដ្ឋានទិន្នន័យសាកល្បង ដែលគេហទំព័រ Chantrea Systems ផ្សព្វផ្សាយ បង្ហាញអេក្រង់របស់វា។"
     ]
+   },
+   "f37055c": {
+    "en": [
+     "Twelve days, fifty-two lots",
+     "The page catches up with the repository, from lot 18 (26 November) to lot 52 (4 December 2026): 52 lots and 905 tests in the figures; new rows for Arch and CachyOS packages, Office and .NET in the matching table; Windows out of support (ESU) tried on test virtual machines; continuous integration, dashboards and alerts in operations; the agent install scripts for Windows and Linux; the probe of what a client account reads. Where it stands is rewritten (what is built but not verified, what is not covered, lot 53 next), and Last changes now runs from 26 November to 4 December."
+    ],
+    "fr": [
+     "Douze jours, cinquante-deux lots",
+     "La page rattrape le dépôt, du lot 18 (26 novembre) au lot 52 (4 décembre 2026) : 52 lots et 905 tests dans les chiffres ; de nouvelles lignes pour les paquets Arch et CachyOS, Office et .NET dans le tableau de correspondance ; Windows en fin de support (ESU) essayé sur des machines virtuelles d’essai ; intégration continue, tableaux de bord et alertes dans l’exploitation ; les scripts d’installation de l’agent sous Windows et Linux ; la sonde de ce que lit un compte du client. « Où en est le projet » est réécrit (construit mais pas vérifié, pas couvert, lot 53 ensuite), et les Derniers changements vont du 26 novembre au 4 décembre."
+    ],
+    "km": [
+     "ដប់ពីរថ្ងៃ ហាសិបពីរដំណាក់កាល",
+     "ទំព័រនេះតាមទាន់ repository ពីដំណាក់កាលទី 18 (26 វិច្ឆិកា) ដល់ដំណាក់កាលទី 52 (4 ធ្នូ 2026)៖ 52 ដំណាក់កាល និងការធ្វើតេស្ត 905 ក្នុងតួលេខ បន្ទាត់ថ្មីសម្រាប់កញ្ចប់ Arch និង CachyOS, Office និង .NET ក្នុងតារាងផ្ទៀងផ្ទាត់ Windows ដែលផុតការគាំទ្រ (ESU) ដែលបានសាកល្បងលើម៉ាស៊ីននិម្មិតសាកល្បង ការរួមបញ្ចូលបន្ត ផ្ទាំងតាមដាន និងការជូនដំណឹង ក្នុងផ្នែកប្រតិបត្តិការ ស្គ្រីបដំឡើងភ្នាក់ងារសម្រាប់ Windows និង Linux និងការស៊ើបអង្កេតអ្វីដែលគណនីអតិថិជនអានបាន។ ផ្នែក «ស្ថានភាពបច្ចុប្បន្ន» ត្រូវបានសរសេរឡើងវិញ (អ្វីដែលបានបង្កើត តែមិនទាន់ផ្ទៀងផ្ទាត់ អ្វីដែលមិនទាន់គ្របដណ្តប់ និងដំណាក់កាលទី 53 បន្ទាប់) ហើយការផ្លាស់ប្តូរចុងក្រោយ ឥឡូវចាប់ពីថ្ងៃទី 26 ខែវិច្ឆិកា ដល់ថ្ងៃទី 4 ខែធ្នូ។"
+    ]
+   },
+   "retired": {
+    "f37055c": {
+     "en": [
+      {
+       "time": "2026-11-26",
+       "label": "26 Nov 2026",
+       "title": "Time zones",
+       "text": "The provider’s time zone now sets the hour of the morning news highlights (7:15 all year round), the dates written in GLPI tickets and the default for a new client, and notification e-mails are dated in each client’s own time zone. The news translations now live in a single place, and the old French-only columns are no longer read or written."
+      },
+      {
+       "time": "2026-11-26",
+       "label": "26 Nov 2026",
+       "title": "French, English and Khmer",
+       "text": "The interface, until now in French only, exists in English and Khmer: 788 texts in three languages, a language kept on each account, and the API’s error messages translated. Each e-mail or Slack channel has its own language, account e-mails go out in the recipient’s, and the language model translates the news and the highlights into each language; English and Khmer are loaded on demand. The Khmer still awaits a native speaker’s review."
+      },
+      {
+       "time": "2026-11-25",
+       "label": "25 Nov 2026",
+       "title": "Agent uploads checked, a certificate per machine",
+       "text": "An upload that shows the hardware of a known machine under another agent is set aside until the provider accepts or rejects it, a source can set aside every new machine, and unchecked uploads are dropped after 30 days. A study ruled out forking glpi-agent; instead, each workstation can make its own key and self-signed certificate, approved by the provider and bound to one machine, on a host name reserved for agents. Tried on Linux, with a written test procedure for Windows and macOS."
+      },
+      {
+       "time": "2026-11-25",
+       "label": "25 Nov 2026",
+       "title": "Two web instances and metrics",
+       "text": "The web now runs as two instances behind Caddy, updated one at a time: under load, no error on 170,773 requests during an update, nor on 164,272 with each instance forcibly stopped. Prometheus metrics for the web and the worker on an internal port, without client data, and Prometheus itself as an optional service."
+      },
+      {
+       "time": "2026-11-25",
+       "label": "25 Nov 2026",
+       "title": "GLPI ticket feedback and notified news",
+       "text": "Vigie reads back the state of the GLPI tickets it opens and shows it on the exposure: the provider sees the number, link and assigned technician, a client the status and dates. A ticket resolved by a technician is no longer reopened at once: Vigie waits for a later inventory. A publication of the last seven days that touches a client’s fleet now notifies it once, by e-mail and by Slack, without title or CVE on Slack."
+      },
+      {
+       "time": "2026-11-25",
+       "label": "25 Nov 2026",
+       "title": "Backups, monitoring and a security review",
+       "text": "Nightly encrypted backups off the server with a restore checked every week, a health probe, an external heartbeat and a service status screen. Two independent security reviews: three serious findings fixed, each first reproduced by a failing test, then the minor ones dealt with — IPv6 limits by /64, bounded argon2, one GLPI entity per client, key rotation. Three screens were rewritten to fetch the page first, which let row-level security cover the shared table of versions without slowing them down."
+      }
+     ],
+     "fr": [
+      {
+       "time": "2026-11-26",
+       "label": "26 nov. 2026",
+       "title": "Fuseaux horaires",
+       "text": "Le fuseau du prestataire fixe désormais l’heure des faits marquants du matin (7 h 15 toute l’année), les dates écrites dans les tickets GLPI et le fuseau d’un nouveau client, et les e-mails de notification sont datés dans le fuseau de chaque client. Les traductions des actualités n’ont plus qu’un seul emplacement, et les anciennes colonnes en français ne sont plus ni lues ni écrites."
+      },
+      {
+       "time": "2026-11-26",
+       "label": "26 nov. 2026",
+       "title": "Français, anglais et khmer",
+       "text": "L’interface, jusqu’ici en français seulement, existe en anglais et en khmer : 788 textes en trois langues, une langue gardée sur chaque compte, et les messages d’erreur de l’API traduits. Chaque canal e-mail ou Slack a sa langue, les e-mails de compte partent dans celle du destinataire, et le modèle de langage traduit les actualités et les faits marquants dans chaque langue ; l’anglais et le khmer sont chargés à la demande. Le khmer attend encore la relecture d’un locuteur natif."
+      },
+      {
+       "time": "2026-11-25",
+       "label": "25 nov. 2026",
+       "title": "Dépôts d’agent vérifiés, un certificat par machine",
+       "text": "Un dépôt qui présente le matériel d’une machine connue sous un autre agent est mis de côté jusqu’à ce que le prestataire l’accepte ou l’écarte, une source peut mettre de côté chaque machine nouvelle, et les dépôts non vérifiés sont écartés au bout de 30 jours. Une étude a écarté un fork de glpi-agent ; à la place, chaque poste peut produire sa clé et un certificat auto-signé, approuvé par le prestataire et lié à une seule machine, sur un nom d’hôte réservé aux agents. Essayé sous Linux, avec une procédure d’essai écrite pour Windows et macOS."
+      },
+      {
+       "time": "2026-11-25",
+       "label": "25 nov. 2026",
+       "title": "Deux instances du web et des métriques",
+       "text": "Le web tourne désormais en deux instances derrière Caddy, mises à jour l’une après l’autre : sous charge, aucune erreur sur 170 773 requêtes pendant une mise à jour, ni sur 164 272 avec arrêt forcé de chaque instance. Des métriques Prometheus pour le web et le worker sur un port interne, sans donnée client, et Prometheus lui-même en service facultatif."
+      },
+      {
+       "time": "2026-11-25",
+       "label": "25 nov. 2026",
+       "title": "Retour des tickets GLPI et actualités notifiées",
+       "text": "Vigie relève l’état des tickets GLPI qu’il ouvre et l’affiche sur l’exposition : le prestataire voit le numéro, le lien et le technicien attribué, un client le statut et les dates. Un ticket résolu par un technicien n’est plus rouvert aussitôt : Vigie attend un inventaire postérieur. Une publication des sept derniers jours qui touche le parc d’un client le prévient désormais une fois, par e-mail et par Slack, sans titre ni CVE sur Slack."
+      },
+      {
+       "time": "2026-11-25",
+       "label": "25 nov. 2026",
+       "title": "Sauvegardes, supervision et revue de sécurité",
+       "text": "Des sauvegardes chiffrées chaque nuit hors du serveur avec une restauration vérifiée chaque semaine, une sonde de santé, un pouls externe et un écran d’état du service. Deux revues de sécurité indépendantes : trois constats graves corrigés, chacun d’abord reproduit par un test qui échouait, puis les constats mineurs traités — limites IPv6 par /64, argon2 borné, une entité GLPI par client, rotation de clé. Trois écrans réécrits pour lire la page d’abord ont permis de placer sous RLS la table commune des versions, sans les ralentir."
+      }
+     ],
+     "km": [
+      {
+       "time": "2026-11-26",
+       "label": "26 វិច្ឆិកា 2026",
+       "title": "ល្វែងម៉ោង",
+       "text": "ល្វែងម៉ោងរបស់អ្នកផ្ដល់សេវា ឥឡូវកំណត់ម៉ោងនៃចំណុចសំខាន់ៗនៃព័ត៌មានពេលព្រឹក (7:15 ពេញមួយឆ្នាំ) កាលបរិច្ឆេទដែលសរសេរក្នុងសំបុត្រ GLPI និងល្វែងម៉ោងលំនាំដើមរបស់អតិថិជនថ្មី ហើយអ៊ីមែលជូនដំណឹងត្រូវបានចុះកាលបរិច្ឆេទតាមល្វែងម៉ោងរបស់អតិថិជននីមួយៗ។ ការបកប្រែព័ត៌មានឥឡូវមានទីតាំងតែមួយ ហើយជួរឈរចាស់ៗដែលមានតែភាសាបារាំង លែងត្រូវបានអាន ឬសរសេរទៀតហើយ។"
+      },
+      {
+       "time": "2026-11-26",
+       "label": "26 វិច្ឆិកា 2026",
+       "title": "បារាំង អង់គ្លេស និងខ្មែរ",
+       "text": "ផ្ទាំងប្រើប្រាស់ ដែលពីមុនមានតែភាសាបារាំង ឥឡូវមានភាសាអង់គ្លេស និងខ្មែរ៖ អត្ថបទ 788 ជាបីភាសា ភាសាដែលរក្សាទុកលើគណនីនីមួយៗ និងសារកំហុសរបស់ API ដែលបានបកប្រែ។ ឆានែលអ៊ីមែល ឬ Slack នីមួយៗមានភាសារបស់ខ្លួន អ៊ីមែលគណនីត្រូវបានផ្ញើជាភាសារបស់អ្នកទទួល ហើយគំរូភាសាបកប្រែព័ត៌មាន និងចំណុចសំខាន់ៗ ជាភាសានីមួយៗ ហើយភាសាអង់គ្លេស និងខ្មែរត្រូវបានផ្ទុកតាមតម្រូវការ។ ភាសាខ្មែរនៅតែរង់ចាំការត្រួតពិនិត្យដោយអ្នកនិយាយភាសាខ្មែរពីកំណើត។"
+      },
+      {
+       "time": "2026-11-25",
+       "label": "25 វិច្ឆិកា 2026",
+       "title": "ការដាក់របស់ភ្នាក់ងារត្រូវបានពិនិត្យ និងវិញ្ញាបនបត្រសម្រាប់ម៉ាស៊ីននីមួយៗ",
+       "text": "ការដាក់សារពើភ័ណ្ឌដែលបង្ហាញផ្នែករឹងនៃម៉ាស៊ីនដែលស្គាល់ ក្រោមភ្នាក់ងារផ្សេង ត្រូវបានទុកមួយឡែក រហូតដល់អ្នកផ្ដល់សេវាទទួលយក ឬបដិសេធ ប្រភពមួយអាចទុកម៉ាស៊ីនថ្មីនីមួយៗមួយឡែក ហើយការដាក់ដែលមិនបានពិនិត្យ ត្រូវបានដកចេញក្រោយ 30 ថ្ងៃ។ ការសិក្សាមួយបានបដិសេធការ fork glpi-agent ហើយជំនួសវិញ កុំព្យូទ័រនីមួយៗអាចបង្កើតកូនសោ និងវិញ្ញាបនបត្រដែលចុះហត្ថលេខាដោយខ្លួនឯង ដែលអ្នកផ្ដល់សេវាយល់ព្រម និងភ្ជាប់ទៅម៉ាស៊ីនតែមួយ លើឈ្មោះ host ដែលបម្រុងទុកសម្រាប់ភ្នាក់ងារ។ បានសាកល្បងលើ Linux ជាមួយនីតិវិធីសាកល្បងដែលបានសរសេរសម្រាប់ Windows និង macOS។"
+      },
+      {
+       "time": "2026-11-25",
+       "label": "25 វិច្ឆិកា 2026",
+       "title": "web ពីរ instance និងរង្វាស់",
+       "text": "web ឥឡូវដំណើរការជាពីរ instance នៅពីក្រោយ Caddy ដែលធ្វើបច្ចុប្បន្នភាពម្តងមួយ៖ ក្រោមបន្ទុក គ្មានកំហុសលើសំណើ 170 773 ក្នុងពេលធ្វើបច្ចុប្បន្នភាព និងលើ 164 272 នៅពេលបង្ខំឱ្យ instance នីមួយៗឈប់។ រង្វាស់ Prometheus សម្រាប់ web និង worker លើច្រកខាងក្នុង ដោយគ្មានទិន្នន័យអតិថិជន ហើយ Prometheus ខ្លួនឯងជាសេវាជម្រើស។"
+      },
+      {
+       "time": "2026-11-25",
+       "label": "25 វិច្ឆិកា 2026",
+       "title": "ស្ថានភាពសំបុត្រ GLPI និងព័ត៌មានដែលត្រូវបានជូនដំណឹង",
+       "text": "Vigie អានស្ថានភាពសំបុត្រ GLPI ដែលខ្លួនបានបើកវិញ ហើយបង្ហាញវាលើការប៉ះពាល់៖ អ្នកផ្ដល់សេវាឃើញលេខ តំណ និងអ្នកបច្ចេកទេសដែលទទួលបន្ទុក ចំណែកអតិថិជនឃើញស្ថានភាព និងកាលបរិច្ឆេទ។ សំបុត្រដែលអ្នកបច្ចេកទេសបានដោះស្រាយ លែងត្រូវបានបើកឡើងវិញភ្លាមៗទៀតហើយ៖ Vigie រង់ចាំសារពើភ័ណ្ឌក្រោយមក។ ការផ្សព្វផ្សាយក្នុង 7 ថ្ងៃចុងក្រោយ ដែលប៉ះពាល់ម៉ាស៊ីនរបស់អតិថិជន ឥឡូវជូនដំណឹងទៅអតិថិជននោះម្តង តាមអ៊ីមែល និង Slack ដោយគ្មានចំណងជើង ឬ CVE នៅលើ Slack។"
+      },
+      {
+       "time": "2026-11-25",
+       "label": "25 វិច្ឆិកា 2026",
+       "title": "ការបម្រុងទុក ការតាមដាន និងការត្រួតពិនិត្យសុវត្ថិភាព",
+       "text": "ការបម្រុងទុកដែលបានអ៊ិនគ្រីបរៀងរាល់យប់ទៅក្រៅ server ជាមួយការស្តារដែលត្រូវបានពិនិត្យរៀងរាល់សប្តាហ៍ ការពិនិត្យសុខភាព សញ្ញាជីពចរទៅខាងក្រៅ និងអេក្រង់ស្ថានភាពសេវា។ ការត្រួតពិនិត្យសុវត្ថិភាពឯករាជ្យពីរ៖ ចំណុចខ្សោយធ្ងន់ធ្ងរបីត្រូវបានជួសជុល ដែលនីមួយៗត្រូវបានបង្កើតឡើងវិញជាមុន ដោយការធ្វើតេស្តដែលបរាជ័យ បន្ទាប់មកចំណុចតូចៗត្រូវបានដោះស្រាយ — ដែនកំណត់ IPv6 តាម /64 ដែនកំណត់លើការគណនា argon2 entity GLPI មួយសម្រាប់អតិថិជនតែមួយ និងការប្តូរកូនសោ។ អេក្រង់បីត្រូវបានសរសេរឡើងវិញ ដើម្បីអានទំព័រមុន ដែលអនុញ្ញាតឱ្យដាក់តារាងកំណែរួមក្រោម RLS ដោយមិនធ្វើឱ្យវាយឺត។"
+      }
+     ]
+    }
    }
   },
   "chantrea-odoo": {
@@ -2050,6 +2824,84 @@
      "ការលក់ បន្ទាប់មកការបិទ",
      "រូបថតអេក្រង់ប្រាំនៃការលក់ពិតប្រាកដមួយ នៅលើកន្លែងគិតលុយសាកល្បង នៅថ្ងៃទី 26 ខែវិច្ឆិកា និងការបិទកន្លែងគិតលុយបន្ទាប់មក៖ $22.83 បង់ដោយ $20 និង 20 000 ៛ អាប់វិញ $2 និង 400 ៛ បង្កាន់ដៃជាភាសាខ្មែរ និងអង់គ្លេស ជាមួយរូបិយប័ណ្ណទាំងពីរ បន្ទាប់មកការបិទ ដោយរាប់បាន 34 400 ៛ និង $38 គ្មានភាពខុសគ្នា ហើយវគ្គត្រូវបានបិទ និងកត់ត្រាក្នុងគណនេយ្យ នៅក្នុង back-office។"
     ]
+   },
+   "ca4d0f4": {
+    "en": [
+     "Five languages, 500 test clients, pharmacies on a branch",
+     "The page catches up with the repository to 4 December: the client area and documents in Simplified Chinese and Russian as well, every printed document in Khmer and the client’s language, the trial with 500 fake clients and 684 accounts without a defect, 733 Khmer texts to review, 147 Odoo tests; a new section on the version for pharmacies being built on the feature/pharmacy branch, not merged (121 commits, six new modules and chantrea_kh); two images from the Chantrea Systems website, a receipt in Khmer and Russian and an invoice in Khmer and Chinese."
+    ],
+    "fr": [
+     "Cinq langues, 500 clients d’essai, des pharmacies sur une branche",
+     "La page rattrape le dépôt jusqu’au 4 décembre : l’espace client et les documents aussi en chinois simplifié et en russe, chaque document imprimé en khmer et dans la langue du client, l’essai avec 500 faux clients et 684 comptes sans défaut, 733 textes khmers à relire, 147 tests Odoo ; une nouvelle section sur la version pour les pharmacies construite sur la branche feature/pharmacy, pas fusionnée (121 commits, six nouveaux modules et chantrea_kh) ; deux images du site de Chantrea Systems, un ticket en khmer et en russe et une facture en khmer et en chinois."
+    ],
+    "km": [
+     "ប្រាំភាសា អតិថិជនសាកល្បង 500 ឱសថស្ថាននៅលើ branch មួយ",
+     "ទំព័រនេះតាមទាន់ឃ្លាំងកូដរហូតដល់ថ្ងៃទី 4 ខែធ្នូ៖ តំបន់អតិថិជន និងឯកសារ ក៏ជាភាសាចិនអក្សរកាត់ និងរុស្ស៊ីផងដែរ ឯកសារបោះពុម្ពនីមួយៗជាភាសាខ្មែរ និងភាសារបស់អតិថិជន ការសាកល្បងជាមួយអតិថិជនក្លែងក្លាយ 500 និងគណនី 684 ដោយគ្មានកំហុស អត្ថបទខ្មែរ 733 ដែលត្រូវពិនិត្យ និងការធ្វើតេស្ត Odoo 147។ ផ្នែកថ្មីមួយអំពីកំណែសម្រាប់ឱសថស្ថាន ដែលកំពុងបង្កើតនៅលើ branch feature/pharmacy ហើយមិនទាន់បញ្ចូល (commit 121, module ថ្មីប្រាំមួយ និង chantrea_kh)។ រូបភាពពីរពីគេហទំព័ររបស់ Chantrea Systems៖ បង្កាន់ដៃជាភាសាខ្មែរ និងរុស្ស៊ី និងវិក្កយបត្រជាភាសាខ្មែរ និងចិន។"
+    ]
+   },
+   "retired": {
+    "ca4d0f4": {
+     "en": [
+      {
+       "time": "2026-11-22",
+       "label": "22 Nov 2026",
+       "title": "Encrypted backups and a server guide",
+       "text": "A nightly backup puts the database and Odoo’s files in an AES-256 archive, reads it back, copies it by SFTP and checks the copy, keeping 30 days. A restore always goes beside the live database and is verified before it replaces anything; a weekly test restore changes nothing. A setup script and two scheduled tasks prepare the server, and the deployment guide covers installation, e-mail, backups, restore, updates and troubleshooting, with what was tried and what could not be. The server follows main, fed from the developpement branch."
+      },
+      {
+       "time": "2026-11-22",
+       "label": "22 Nov 2026",
+       "title": "The client area’s home page, and Odoo in Khmer",
+       "text": "The client area opens on a dashboard in Chantrea’s colours — tickets, jobs, equipment, contracts, quotes and invoices, each counted with the client’s own rights — with an “Ask for help” button. The Odoo and OCA texts clients see are translated into Khmer, with country names from Unicode CLDR, and loaded at each update without touching Odoo or the OCA. Without the website module, the signature window and messaging stayed in English and an OCA script raised an error on every page: both are fixed. All Khmer texts are listed for a native review, in three parts."
+      },
+      {
+       "time": "2026-11-22",
+       "label": "21–22 Nov 2026",
+       "title": "From the first commit to jobs signed on site",
+       "text": "The repository starts with Odoo 19 Community in Docker with PostgreSQL 17 and Caddy, five OCA repositories pinned as submodules, and two-factor sign-in for staff. chantrea_base sets up the company, French, English and Khmer, the dollar and the riel; chantrea_kh_facture prints quotes and invoices in Khmer and English with totals in USD and KHR at the official rate. The helpdesk, monthly maintenance contracts, the clients’ equipment and on-site jobs signed by the client follow, with fixes to OCA modules through which a client could close another client’s ticket, read other clients’ contract lines or download their signed documents."
+      }
+     ],
+     "fr": [
+      {
+       "time": "2026-11-22",
+       "label": "22 nov. 2026",
+       "title": "Sauvegardes chiffrées et guide du serveur",
+       "text": "Une sauvegarde nocturne place la base et les fichiers d’Odoo dans une archive AES-256, la relit, la copie par SFTP et vérifie la copie, en gardant 30 jours. Une restauration se fait toujours à côté de la base en service et est vérifiée avant de remplacer quoi que ce soit ; un essai de restauration hebdomadaire ne change rien. Un script d’installation et deux tâches planifiées préparent le serveur, et le guide de déploiement couvre l’installation, les courriels, les sauvegardes, la restauration, les mises à jour et le dépannage, avec ce qui a été essayé et ce qui ne pouvait pas l’être. Le serveur suit main, alimentée depuis la branche developpement."
+      },
+      {
+       "time": "2026-11-22",
+       "label": "22 nov. 2026",
+       "title": "L’accueil de l’espace client, et Odoo en khmer",
+       "text": "L’espace client s’ouvre sur un tableau de bord aux couleurs de Chantrea — tickets, interventions, matériel, contrats, devis et factures, chacun compté avec les droits du client — avec un bouton « Demander de l’aide ». Les textes d’Odoo et de l’OCA vus par les clients sont traduits en khmer, avec les noms de pays du référentiel Unicode CLDR, et chargés à chaque mise à jour sans toucher à Odoo ni à l’OCA. Sans le module « website », la fenêtre de signature et la messagerie restaient en anglais et un script OCA provoquait une erreur sur chaque page : les deux sont corrigés. Tous les textes khmers sont listés pour une relecture par un locuteur natif, en trois parties."
+      },
+      {
+       "time": "2026-11-22",
+       "label": "21–22 nov. 2026",
+       "title": "Du premier commit aux interventions signées sur place",
+       "text": "Le dépôt commence avec Odoo 19 Community sous Docker avec PostgreSQL 17 et Caddy, cinq dépôts OCA épinglés en sous-modules et la double authentification du personnel. chantrea_base règle la société, le français, l’anglais et le khmer, le dollar et le riel ; chantrea_kh_facture imprime devis et factures en khmer et en anglais avec totaux en USD et en KHR au taux officiel. Suivent l’assistance, les contrats de maintenance mensuels, le parc matériel des clients et les interventions signées par le client, avec des correctifs de modules OCA par lesquels un client pouvait fermer le ticket d’un autre, lire les lignes de contrat des autres clients ou télécharger leurs documents signés."
+      }
+     ],
+     "km": [
+      {
+       "time": "2026-11-22",
+       "label": "22 វិច្ឆិកា 2026",
+       "title": "ការបម្រុងទុកដែលអ៊ិនគ្រីប និងមគ្គុទ្ទេសក៍ server",
+       "text": "ការបម្រុងទុករៀងរាល់យប់ ដាក់មូលដ្ឋានទិន្នន័យ និងឯកសាររបស់ Odoo ក្នុងបណ្ណសារ AES-256 អានវាឡើងវិញ ចម្លងវាតាម SFTP និងពិនិត្យច្បាប់ចម្លង ដោយរក្សាទុក 30 ថ្ងៃ។ ការស្តារតែងតែធ្វើនៅក្បែរមូលដ្ឋានទិន្នន័យដែលកំពុងប្រើ ហើយត្រូវបានពិនិត្យ មុនពេលជំនួសអ្វីមួយ ចំណែកការសាកល្បងស្តាររៀងរាល់សប្តាហ៍ មិនផ្លាស់ប្តូរអ្វីទេ។ script ដំឡើងមួយ និងកិច្ចការកំណត់ពេលពីរ រៀបចំ server ហើយមគ្គុទ្ទេសក៍ដាក់ឱ្យប្រើប្រាស់ គ្របដណ្តប់ការដំឡើង អ៊ីមែល ការបម្រុងទុក ការស្តារ ការធ្វើបច្ចុប្បន្នភាព និងការដោះស្រាយបញ្ហា ជាមួយអ្វីដែលបានសាកល្បង និងអ្វីដែលមិនអាចសាកល្បងបាន។ server តាម branch main ដែលទទួលការផ្លាស់ប្តូរពី branch developpement។"
+      },
+      {
+       "time": "2026-11-22",
+       "label": "22 វិច្ឆិកា 2026",
+       "title": "ទំព័រដើមនៃតំបន់អតិថិជន និង Odoo ជាភាសាខ្មែរ",
+       "text": "តំបន់អតិថិជនបើកលើផ្ទាំងគ្រប់គ្រងមួយ តាមពណ៌របស់ Chantrea — សំបុត្រជំនួយ ការងារ សម្ភារៈ កិច្ចសន្យា សម្រង់តម្លៃ និងវិក្កយបត្រ ដែលនីមួយៗរាប់តាមសិទ្ធិរបស់អតិថិជនផ្ទាល់ — ជាមួយប៊ូតុង «សុំជំនួយ»។ អត្ថបទរបស់ Odoo និង OCA ដែលអតិថិជនឃើញ ត្រូវបានបកប្រែជាភាសាខ្មែរ ជាមួយឈ្មោះប្រទេសពី Unicode CLDR ហើយត្រូវបានផ្ទុករាល់ពេលធ្វើបច្ចុប្បន្នភាព ដោយមិនប៉ះពាល់ Odoo ឬ OCA ឡើយ។ បើគ្មាន module website ផ្ទាំងចុះហត្ថលេខា និងការផ្ញើសារ នៅតែជាភាសាអង់គ្លេស ហើយ script OCA មួយបង្កកំហុសនៅលើទំព័រនីមួយៗ៖ ទាំងពីរត្រូវបានកែ។ អត្ថបទខ្មែរទាំងអស់ត្រូវបានរាយបញ្ជី សម្រាប់ការពិនិត្យដោយអ្នកនិយាយភាសាខ្មែរពីកំណើត ជាបីផ្នែក។"
+      },
+      {
+       "time": "2026-11-22",
+       "label": "21–22 វិច្ឆិកា 2026",
+       "title": "ពី commit ដំបូង ដល់ការងារដែលចុះហត្ថលេខានៅនឹងកន្លែង",
+       "text": "ឃ្លាំងកូដចាប់ផ្តើមជាមួយ Odoo 19 Community ក្នុង Docker ជាមួយ PostgreSQL 17 និង Caddy ឃ្លាំងកូដ OCA ប្រាំដែលខ្ទាស់ជា submodule និងការផ្ទៀងផ្ទាត់ពីរជំហានសម្រាប់បុគ្គលិក។ chantrea_base រៀបចំក្រុមហ៊ុន ភាសាបារាំង អង់គ្លេស និងខ្មែរ ដុល្លារ និងរៀល ហើយ chantrea_kh_facture បោះពុម្ពសម្រង់តម្លៃ និងវិក្កយបត្រជាភាសាខ្មែរ និងអង់គ្លេស ជាមួយសរុបជា USD និង KHR តាមអត្រាផ្លូវការ។ បន្ទាប់មកមានផ្នែកជំនួយ កិច្ចសន្យាថែទាំប្រចាំខែ សម្ភារៈរបស់អតិថិជន និងការងារនៅនឹងកន្លែងដែលអតិថិជនចុះហត្ថលេខា ជាមួយការកែកំហុសនៃ module OCA ដែលអតិថិជនម្នាក់អាចបិទសំបុត្ររបស់អ្នកដទៃ អានបន្ទាត់កិច្ចសន្យារបស់អតិថិជនផ្សេង ឬទាញយកឯកសារដែលបានចុះហត្ថលេខារបស់ពួកគេ។"
+      }
+     ]
+    }
    }
   },
   "phlov": {
@@ -2066,6 +2918,138 @@
      "ទំព័របង្ហាញផ្ទាល់ខ្លួន",
      "phlov ទទួលបានទំព័រផ្ទាល់ខ្លួន ជាភាសាអង់គ្លេស បារាំង និងខ្មែរ នៅក្នុងផ្នែកកំពុងអភិវឌ្ឍ៖ fork នៃ Angkor World Engine ជំហានទាំងប្រាំរបស់វា តំបន់តាមបណ្តោយផ្លូវណាមួយ ជាមួយច្រករបៀងពីរនៅកំពត ខ្សែសង្វាក់វីដេអូ សារពើភ័ណ្ឌទេសភាព និងគោលដៅល្បឿនរបស់ Galaxy A56 ជាមួយការផ្លាស់ប្តូរចុងក្រោយរហូតដល់ថ្ងៃទី 28 ខែវិច្ឆិកា ឆ្នាំ 2026។ រូបថតអេក្រង់ប្រាំរបស់ម៉ាស៊ីននៅកំពត បង្ហាញវា ហើយគ្មានរូបណាមួយមកពីវីដេអូទេ។"
     ]
+   },
+   "f37055c": {
+    "en": [
+     "A first ride, and Kampot on foot",
+     "The page catches up with the repository, to 4 December 2026: the first real ride, through Kampot on 29 November, placed by the phone’s photographs and run through the inventory, which barely follows the map yet; Kampot’s old quarter drawn from its sources and the owner’s photographs; new sections on the player on foot, the traffic and the vehicles’ handling, and on the editor; the A56’s new figures, the step table, code and test figures brought up to date, and Last changes from 28 November to 4 December. Two new captures of the engine in Kampot; none comes from the footage."
+    ],
+    "fr": [
+     "Une première balade, et Kampot à pied",
+     "La page rattrape le dépôt, jusqu’au 4 décembre 2026 : la première vraie balade, dans Kampot le 29 novembre, placée par les photos du téléphone et passée à l’inventaire, qui suit encore à peine la carte ; le quartier ancien de Kampot dessiné d’après ses sources et les photos du propriétaire ; de nouvelles sections sur le joueur à pied, la circulation et la tenue de route des véhicules, et sur l’éditeur ; les nouveaux chiffres de l’A56, le tableau des étapes, les chiffres du code et des tests mis à jour, et des derniers changements du 28 novembre au 4 décembre. Deux nouvelles captures du moteur à Kampot ; aucune ne vient des vidéos."
+    ],
+    "km": [
+     "ការធ្វើដំណើរពិតដំបូង និងកំពតដោយថ្មើរជើង",
+     "ទំព័រនេះធ្វើបច្ចុប្បន្នភាពតាម repository រហូតដល់ថ្ងៃទី 4 ខែធ្នូ ឆ្នាំ 2026៖ ការធ្វើដំណើរពិតលើកដំបូង កាត់ក្រុងកំពត នៅថ្ងៃទី 29 ខែវិច្ឆិកា ដែលដាក់ទីតាំងដោយរូបថតរបស់ទូរស័ព្ទ ហើយដំណើរការតាមសារពើភ័ណ្ឌ ដែលនៅមិនសូវស្របនឹងផែនទីនៅឡើយ សង្កាត់ចាស់នៃកំពត ដែលគូរតាមប្រភពឯកសារ និងរូបថតរបស់ម្ចាស់គម្រោង ផ្នែកថ្មីៗ អំពីអ្នកលេងថ្មើរជើង ចរាចរណ៍ និងការគ្រប់គ្រងយានយន្ត និងអំពីកម្មវិធីកែសម្រួល តួលេខថ្មីរបស់ A56 តារាងជំហាន តួលេខកូដ និងតេស្ត ដែលបានធ្វើបច្ចុប្បន្នភាព ហើយការផ្លាស់ប្តូរចុងក្រោយ ពីថ្ងៃទី 28 ខែវិច្ឆិកា ដល់ថ្ងៃទី 4 ខែធ្នូ។ រូបថតអេក្រង់ថ្មីពីររបស់ម៉ាស៊ីននៅកំពត ហើយគ្មានរូបណាមួយមកពីវីដេអូទេ។"
+    ]
+   },
+   "retired": {
+    "f37055c": {
+     "en": [
+      {
+       "time": "2026-11-28",
+       "label": "28 Nov 2026",
+       "title": "The fork",
+       "text": "phlov starts from angkor’s whole history, with an <code>upstream</code> remote that cannot be pushed to. It gets its own name, window and Android package, a <code>phlov</code> command standing for <code>awe</code>, reads angkor’s downloaded datasets in place instead of copying them, and packs every baked region into the Android build, not only Angkor."
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28 Nov 2026",
+       "title": "Regions anywhere, and two corridors at Kampot",
+       "text": "Regions become files, by a box or a corridor along a route, each with its own datasets fetched on demand, its UTM zone and its local grid; Angkor Wat comes out byte for byte the same as upstream. Kampot to Kep (25.8 km, 95 tiles) is baked and driven; long routes are cut into sections of 25 km, and Kampot to Kampong Trach (36.2 km, two sections, 125 tiles) is baked end to end with no seam. A region inside Angkor’s, such as a ride in Siem Reap, keeps angkor’s grid, town districts and temples."
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28 Nov 2026",
+       "title": "Buildings and places beyond OpenStreetMap",
+       "text": "Overture’s and Google Open Buildings’ footprints are fused in where OpenStreetMap has none, with heights from Open Buildings 2.5D Temporal; petrol stations, schools, market stalls and wats are placed on the footprints that places mark, and road heights follow the road’s segment in new regions."
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28 Nov 2026",
+       "title": "From the video to the position of every frame",
+       "text": "The video module: GoPro chapters, GPMF, a 720p proxy, timed frames and stops; a trajectory editor in the browser beside the video; the time-to-position model with the gyroscope’s turns; a verification page. For a GoPro without GPS, a phone’s GPS track is aligned to it by sound or by turns — 1.5 m at the median on a simulated Kampot ride. Seven takes filmed at Angkor are ingested; their frames are never published."
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28 Nov 2026",
+       "title": "The scenery inventory, and its use in the bake",
+       "text": "A catalogue of scenery categories tied to the engine, read every 25 m on each side by SAM 2.1, SigLIP 2 and Depth Anything V2 on the laptop’s graphics chip, with a check page of 50 frames. In the bake it drives power lines, front walls, parked remorques, houses on concrete stilts, tree species, road surfaces and wall paints, checked with a synthetic inventory; a comparison sheet puts a frame and the engine’s view side by side."
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28 Nov 2026",
+       "title": "The Galaxy A56’s budget met",
+       "text": "A ten-minute drive along Kampot–Kep on the medium preset runs at 85.5 frames per second on average from cold, 112 at the median, with no hitch over 100 ms and 903 MB of memory; warm and on battery, 74. One script now runs the whole session and records its figures, even when a drive does not finish."
+      }
+     ],
+     "fr": [
+      {
+       "time": "2026-11-28",
+       "label": "28 nov. 2026",
+       "title": "Le fork",
+       "text": "phlov part de tout l’historique d’angkor, avec un dépôt distant <code>upstream</code> sur lequel on ne peut pas pousser. Il reçoit son propre nom, sa fenêtre et son paquet Android, une commande <code>phlov</code> qui remplace <code>awe</code>, lit sur place les jeux de données téléchargés par angkor au lieu de les copier, et met toutes les régions précalculées dans la version Android, pas seulement Angkor."
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28 nov. 2026",
+       "title": "Des régions partout, et deux corridors à Kampot",
+       "text": "Les régions deviennent des fichiers, par une boîte ou un corridor le long d’un trajet, chacune avec ses jeux de données téléchargés à la demande, sa zone UTM et sa grille locale ; Angkor Vat en sort identique à upstream, octet par octet. Kampot–Kep (25,8 km, 95 tuiles) est précalculé et parcouru ; les longs trajets sont découpés en sections de 25 km, et Kampot–Kampong Trach (36,2 km, deux sections, 125 tuiles) est précalculé de bout en bout sans raccord. Une région à l’intérieur de celle d’Angkor, comme un trajet à Siem Reap, garde la grille, les quartiers et les temples d’angkor."
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28 nov. 2026",
+       "title": "Des bâtiments et des lieux au-delà d’OpenStreetMap",
+       "text": "Les emprises d’Overture et de Google Open Buildings sont fusionnées là où OpenStreetMap n’en a pas, avec les hauteurs d’Open Buildings 2.5D Temporal ; stations-service, écoles, étals de marché et pagodes sont posés sur les emprises que désignent les lieux, et dans les nouvelles régions la hauteur des abords suit le segment de la route."
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28 nov. 2026",
+       "title": "De la vidéo à la position de chaque image",
+       "text": "Le module vidéo : chapitres GoPro, GPMF, copie en 720p, images horodatées et arrêts ; un éditeur de trajet dans le navigateur à côté de la vidéo ; le modèle temps → position avec les virages du gyroscope ; une page de vérification. Pour une GoPro sans GPS, la trace GPS d’un téléphone est calée dessus par le son ou par les virages — 1,5 m en médiane sur un trajet simulé à Kampot. Sept prises filmées à Angkor sont ingérées ; leurs images ne sont jamais publiées."
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28 nov. 2026",
+       "title": "L’inventaire du décor, et son usage dans le précalcul",
+       "text": "Un catalogue de catégories de décor liées au moteur, lues tous les 25 m de chaque côté par SAM 2.1, SigLIP 2 et Depth Anything V2 sur la puce graphique du portable, avec une page de contrôle de 50 images. Dans le précalcul, il commande lignes électriques, murs de façade, remorques garées, maisons sur pilotis de béton, essences d’arbres, revêtements et peintures des murs, vérifié avec un inventaire synthétique ; une planche met côte à côte une image et la vue du moteur."
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28 nov. 2026",
+       "title": "Le budget du Galaxy A56 tenu",
+       "text": "Un trajet de dix minutes le long de Kampot–Kep en préréglage moyen tourne à 85,5 images par seconde en moyenne à froid, 112 en médiane, sans à-coup de plus de 100 ms et avec 903 Mo de mémoire ; à chaud et sur batterie, 74. Un seul script fait désormais toute la séance et en garde les chiffres, même quand un trajet ne va pas au bout."
+      }
+     ],
+     "km": [
+      {
+       "time": "2026-11-28",
+       "label": "28 វិច្ឆិកា 2026",
+       "title": "fork",
+       "text": "phlov ចាប់ផ្តើមពីប្រវត្តិទាំងមូលរបស់ angkor ជាមួយ remote <code>upstream</code> ដែលមិនអាច push ទៅបាន។ វាទទួលបានឈ្មោះ បង្អួច និង package Android ផ្ទាល់ខ្លួន ពាក្យបញ្ជា <code>phlov</code> ដែលជំនួស <code>awe</code> អានទិន្នន័យដែល angkor បានទាញយក នៅកន្លែងដើម ជំនួសឱ្យការចម្លង ហើយដាក់តំបន់ដែលបានរៀបចំទាំងអស់ ទៅក្នុងកំណែ Android មិនមែនតែអង្គរប៉ុណ្ណោះទេ។"
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28 វិច្ឆិកា 2026",
+       "title": "តំបន់គ្រប់ទីកន្លែង និងច្រករបៀងពីរនៅកំពត",
+       "text": "តំបន់ក្លាយជាឯកសារ ដោយប្រអប់ ឬច្រករបៀងតាមបណ្តោយផ្លូវ ដែលនីមួយៗមានទិន្នន័យទាញយកតាមតម្រូវការ តំបន់ UTM និងក្រឡាក្នុងតំបន់ផ្ទាល់ខ្លួន ហើយអង្គរវត្តចេញមកដូចគ្នានឹង upstream រហូតដល់មួយ byte ម្តងៗ។ កំពត–កែប (25.8 គីឡូម៉ែត្រ ក្រឡា 95) ត្រូវបានរៀបចំ និងបើកបរ ផ្លូវវែងត្រូវបានកាត់ជាផ្នែក 25 គីឡូម៉ែត្រ ហើយកំពត–កំពង់ត្រាច (36.2 គីឡូម៉ែត្រ ពីរផ្នែក ក្រឡា 125) ត្រូវបានរៀបចំពីដើមដល់ចប់ ដោយគ្មានស្នាមតភ្ជាប់។ តំបន់មួយនៅខាងក្នុងតំបន់អង្គរ ដូចជាការធ្វើដំណើរនៅសៀមរាប រក្សាក្រឡា សង្កាត់ក្រុង និងប្រាសាទរបស់ angkor។"
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28 វិច្ឆិកា 2026",
+       "title": "អគារ និងទីកន្លែង លើសពី OpenStreetMap",
+       "text": "ផ្ទៃបាតអគាររបស់ Overture និង Google Open Buildings ត្រូវបានបញ្ចូលគ្នា នៅកន្លែងដែល OpenStreetMap គ្មាន ជាមួយកម្ពស់ពី Open Buildings 2.5D Temporal ស្ថានីយប្រេងឥន្ធនៈ សាលារៀន តូបផ្សារ និងវត្ត ត្រូវបានដាក់លើផ្ទៃបាតដែលទីកន្លែងសម្គាល់ ហើយនៅក្នុងតំបន់ថ្មីៗ កម្ពស់តាមមាត់ផ្លូវ ដើរតាមផ្នែកនៃផ្លូវ។"
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28 វិច្ឆិកា 2026",
+       "title": "ពីវីដេអូ ទៅទីតាំងនៃរូបភាពនីមួយៗ",
+       "text": "module វីដេអូ៖ ជំពូក GoPro, GPMF ច្បាប់ចម្លង 720p រូបភាពដែលមានម៉ោង និងការឈប់ កម្មវិធីកែសម្រួលផ្លូវក្នុង browser នៅក្បែរវីដេអូ គំរូពេលវេលា → ទីតាំង ជាមួយការបត់របស់ gyroscope និងទំព័រផ្ទៀងផ្ទាត់។ សម្រាប់ GoPro ដែលគ្មាន GPS បទ GPS របស់ទូរស័ព្ទ ត្រូវបានតម្រឹមទៅនឹងវា ដោយសំឡេង ឬដោយការបត់ — 1.5 ម៉ែត្រ ជាមធ្យមភាគ (median) លើការធ្វើដំណើរក្លែងធ្វើនៅកំពត។ ការថតប្រាំពីរនៅអង្គរ ត្រូវបាននាំចូល ហើយរូបភាពរបស់វាមិនដែលត្រូវបានផ្សព្វផ្សាយឡើយ។"
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28 វិច្ឆិកា 2026",
+       "title": "សារពើភ័ណ្ឌទេសភាព និងការប្រើវាក្នុងការរៀបចំក្រឡា",
+       "text": "បញ្ជីប្រភេទទេសភាពដែលភ្ជាប់ទៅនឹងម៉ាស៊ីន អានរៀងរាល់ 25 ម៉ែត្រ នៅសងខាង ដោយ SAM 2.1, SigLIP 2 និង Depth Anything V2 លើបន្ទះក្រាហ្វិករបស់កុំព្យូទ័រយួរដៃ ជាមួយទំព័រត្រួតពិនិត្យនៃរូបភាព 50។ ក្នុងការរៀបចំក្រឡា វាគ្រប់គ្រងខ្សែភ្លើង ជញ្ជាំងមុខផ្ទះ រ៉ឺម៉កដែលចត ផ្ទះលើសសរបេតុង ប្រភេទដើមឈើ ផ្ទៃផ្លូវ និងពណ៌លាបជញ្ជាំង ដែលត្រួតពិនិត្យជាមួយសារពើភ័ណ្ឌសំយោគ ហើយសន្លឹកប្រៀបធៀបមួយ ដាក់រូបភាពមួយ និងទិដ្ឋភាពរបស់ម៉ាស៊ីន នៅក្បែរគ្នា។"
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28 វិច្ឆិកា 2026",
+       "title": "គោលដៅល្បឿនរបស់ Galaxy A56 ត្រូវបានសម្រេច",
+       "text": "ការបើកបរដប់នាទី តាមបណ្តោយកំពត–កែប ក្នុងកម្រិតមធ្យម ដំណើរការក្នុងល្បឿនមធ្យម 85.5 រូបភាពក្នុងមួយវិនាទី ពេលនៅត្រជាក់ និង 112 ជាមធ្យមភាគ (median) គ្មានការគាំងលើសពី 100 មិល្លីវិនាទី និងអង្គចងចាំ 903 MB ពេលក្តៅ និងប្រើថ្ម 74។ ឥឡូវនេះ script តែមួយ ធ្វើវគ្គទាំងមូល ហើយរក្សាតួលេខរបស់វា ទោះបីការបើកបរមិនបានដល់ទីបញ្ចប់ក៏ដោយ។"
+      }
+     ]
+    }
    }
   },
   "circuit-editor": {
@@ -2095,6 +3079,154 @@
     "km": [
      "បីភាសា និងអេក្រង់ថ្មី",
      "កម្មវិធីគូរដែលបានបញ្ចូលនៅថ្ងៃទី 28 ខែវិច្ឆិកា និយាយភាសាបារាំង អង់គ្លេស និងខ្មែរ ហើយមានរបារម៉ឺនុយ ការស្វែងរកពាក្យបញ្ជា ជំហានដែលមានលេខ និងបញ្ជីចំណុចឆ្លងកាត់៖ ទំព័រប្រាប់ពីការនេះ ក្នុងផ្នែកថ្មីមួយ និងការផ្លាស់ប្តូរចុងក្រោយថ្មីមួយ។ រូបថតអេក្រង់ទាំងបីរបស់វា ត្រូវបានថតឡើងវិញ ពីកម្មវិធីគូរដែលបានផ្សព្វផ្សាយ ឥឡូវជាភាសាអង់គ្លេស ហើយរូបទីបួនបង្ហាញវាជាភាសាខ្មែរ។"
+    ]
+   },
+   "f37055c": {
+    "en": [
+     "Sent for real, and objects made of data",
+     "The page catches up with the editor from 28 November to 4 December 2026: the first real send and a removal measured on the site and the phone, gates and ramps placed by hand, a stage between two places, monuments and the media library shared with phlov, objects retouched and improved on request, objects made of data in a 3D workshop with a library shared on the site, and from_mesh.py, which rewrites a Chantrea 3D Factory model as a recipe (a Kampot park statue, 140 parts, built in 158 ms on the phone). The figures are brought up to date: 487 objects, 177 Node tests and 316 browser checks, about 10,400 lines; the « Where it stands » table now lists what still waits. Six Last changes summaries are new, six are retired."
+    ],
+    "fr": [
+     "Envoyé pour de vrai, et des objets faits de données",
+     "La page rattrape l’éditeur du 28 novembre au 4 décembre 2026 : le premier vrai envoi et un retrait mesurés sur le site et le téléphone, les portes et tremplins posés à la main, la spéciale entre deux lieux, les monuments et la médiathèque partagée avec phlov, les objets retouchés et améliorables sur demande, les objets faits de données dans un atelier 3D avec une bibliothèque partagée sur le site, et from_mesh.py, qui réécrit un modèle de Chantrea 3D Factory en recette (une statue d’un parc de Kampot, 140 pièces, construite en 158 ms sur le téléphone). Les chiffres sont remis à jour : 487 objets, 177 tests Node et 316 vérifications dans le navigateur, environ 10 400 lignes ; le tableau « Où il en est » dit ce qui attend encore. Six résumés de Derniers changements sont nouveaux, six sont retirés."
+    ],
+    "km": [
+     "ផ្ញើពិតប្រាកដ និងវត្ថុដែលធ្វើពីទិន្នន័យ",
+     "ទំព័រនេះតាមទាន់កម្មវិធីគូរ ពីថ្ងៃទី 28 ខែវិច្ឆិកា ដល់ថ្ងៃទី 4 ខែធ្នូ ឆ្នាំ 2026៖ ការផ្ញើពិតលើកដំបូង និងការដកចេញ ដែលវាស់លើគេហទំព័រ និងលើទូរស័ព្ទ ទ្វារ និងស្ពានលោតដែលដាក់ដោយដៃ វគ្គរវាងទីកន្លែងពីរ វិមាន និងបណ្ណាល័យមេឌៀដែលចែករំលែកជាមួយ phlov វត្ថុដែលកែតម្រូវបាន និងកែលម្អតាមសំណើ វត្ថុដែលធ្វើពីទិន្នន័យ ក្នុងរោងជាង 3D ជាមួយបណ្ណាល័យរួមលើគេហទំព័រ និង from_mesh.py ដែលសរសេរគំរូរបស់ Chantrea 3D Factory ឡើងវិញជារូបមន្ត (រូបចម្លាក់មួយក្នុងសួនច្បារកំពត 140 បំណែក សាងសង់ក្នុងរយៈពេល 158 ms លើទូរស័ព្ទ)។ តួលេខត្រូវបានធ្វើបច្ចុប្បន្នភាព៖ វត្ថុ 487 ការធ្វើតេស្ត Node 177 និងការពិនិត្យ 316 ក្នុង browser ប្រហែល 10 400 បន្ទាត់ ហើយតារាង «ស្ថានភាពបច្ចុប្បន្ន» ប្រាប់អ្វីដែលនៅរង់ចាំ។ សេចក្តីសង្ខេបថ្មីចំនួនប្រាំមួយ នៃការផ្លាស់ប្តូរចុងក្រោយ ហើយប្រាំមួយទៀតត្រូវបានដកចេញ។"
+    ]
+   },
+   "retired": {
+    "f37055c": {
+     "en": [
+      {
+       "time": "2026-11-28",
+       "label": "28 Nov 2026",
+       "title": "The editor published, and its scenery in the game",
+       "text": "The editor’s branch is merged into the site’s main: the page online now has the photos, the scenery, the objects and the altitudes kept on the computer. The same day, 3D Buggy’s main receives the scenery and objects, which it builds where the file puts them."
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28 Nov 2026",
+       "title": "The game’s objects, placed by hand",
+       "text": "A library of the game’s scenery objects with thumbnails rendered by its engine, Cambodia first, grown to 379 with the places of worship, festivals, the village and the river, the street and six big town buildings. Objects are placed by click, in a straight row or along the course, turned, resized, duplicated and moved."
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28 Nov 2026",
+       "title": "Photos, albums and the real place’s scenery",
+       "text": "Photos with their GPS position, JPEG or HEIC, or a whole Google Photos album as a .zip, sorted into places and roles; a course proposed through them when none is drawn; and, on export, the buildings, water and land cover of the real place read from Overture Maps."
+      },
+      {
+       "time": "2026-11-27",
+       "label": "27–28 Nov 2026",
+       "title": "Kept from one visit to the next",
+       "text": "The drawing in progress, the roads Overpass gave and the altitudes Open-Meteo gave are kept on the computer: taking up a drawing on the tour of Kep hill takes 0.4 s instead of 34 s. The relief can be smoothed of bumps and hollows shorter than 300 or 600 m."
+      },
+      {
+       "time": "2026-11-27",
+       "label": "27 Nov 2026",
+       "title": "A program of the computer",
+       "text": "A launcher installs the editor with its own command, window and entry in the applications menu. The delay of a first publication is measured (under a minute), and the README says which game reads the circuits today: 3D Buggy."
+      },
+      {
+       "time": "2026-11-26",
+       "label": "26 Nov 2026",
+       "title": "The format, the page and the Petit Circuit",
+       "text": "The .cambotrack.json format and its JSON Schema; the page, one HTML file with Leaflet; Node tests of its core, an end-to-end test in a browser and a seeded property test; and the Petit Circuit, redrawn 0.15 % short of the original, as the catalogue’s first circuit."
+      }
+     ],
+     "fr": [
+      {
+       "time": "2026-11-28",
+       "label": "28 nov. 2026",
+       "title": "L’éditeur publié, et son décor dans le jeu",
+       "text": "La branche de l’éditeur est fusionnée dans le main du site : la page en ligne a désormais les photos, le décor, les objets et les altitudes gardées sur l’ordinateur. Le même jour, le main de 3D Buggy reçoit le décor et les objets, qu’il construit là où le fichier les met."
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28 nov. 2026",
+       "title": "Les objets du jeu, posés à la main",
+       "text": "Une bibliothèque des objets de décor du jeu, avec des vignettes rendues par son moteur, le Cambodge en tête, portée à 379 avec les lieux de culte, les fêtes, le village et la rivière, la rue et six grands bâtiments de ville. Les objets se posent par clic, en ligne droite ou le long du tracé, se tournent, s’agrandissent, se dupliquent et se déplacent."
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28 nov. 2026",
+       "title": "Photos, albums et décor du lieu réel",
+       "text": "Des photos avec leur position GPS, en JPEG ou en HEIC, ou un album Google Photos entier en .zip, rangées en lieux et en rôles ; un tracé proposé à partir d’elles quand aucun n’est dessiné ; et, à l’export, les bâtiments, l’eau et la couverture du sol du lieu réel, lus dans Overture Maps."
+      },
+      {
+       "time": "2026-11-27",
+       "label": "27–28 nov. 2026",
+       "title": "Gardé d’une visite à l’autre",
+       "text": "Le tracé en cours, les routes données par Overpass et les altitudes données par Open-Meteo sont gardés sur l’ordinateur : reprendre un tracé sur le tour de la colline de Kep prend 0,4 s au lieu de 34 s. Le relief peut être débarrassé des bosses et des creux de moins de 300 ou 600 m."
+      },
+      {
+       "time": "2026-11-27",
+       "label": "27 nov. 2026",
+       "title": "Un programme de l’ordinateur",
+       "text": "Un lanceur installe l’éditeur avec sa commande, sa fenêtre et son entrée dans le menu des applications. Le délai d’une première publication est mesuré (moins d’une minute), et le README dit quel jeu lit les circuits aujourd’hui : 3D Buggy."
+      },
+      {
+       "time": "2026-11-26",
+       "label": "26 nov. 2026",
+       "title": "Le format, la page et le Petit Circuit",
+       "text": "Le format .cambotrack.json et son schéma JSON ; la page, un fichier HTML avec Leaflet ; des tests Node de son cœur, un test de bout en bout dans un navigateur et un test de propriétés à graine fixe ; et le Petit Circuit, redessiné à 0,15 % près de l’original, comme premier circuit du catalogue."
+      }
+     ],
+     "km": [
+      {
+       "time": "2026-11-28",
+       "label": "28 វិច្ឆិកា 2026",
+       "title": "កម្មវិធីគូរបានផ្សព្វផ្សាយ និងទេសភាពរបស់វាក្នុងហ្គេម",
+       "text": "branch របស់កម្មវិធីគូរ ត្រូវបានបញ្ចូលទៅក្នុង main នៃគេហទំព័រ៖ ទំព័រលើអ៊ីនធឺណិត ឥឡូវមានរូបថត ទេសភាព វត្ថុ និងកម្ពស់ដែលរក្សាទុកលើកុំព្យូទ័រ។ នៅថ្ងៃដដែល main របស់ 3D Buggy ទទួលបានទេសភាព និងវត្ថុ ដែលវាសាងសង់នៅកន្លែងដែលឯកសារដាក់។"
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28 វិច្ឆិកា 2026",
+       "title": "វត្ថុរបស់ហ្គេម ដាក់ដោយដៃ",
+       "text": "បណ្ណាល័យវត្ថុទេសភាពរបស់ហ្គេម ជាមួយរូបតូចៗដែលបង្ហាញដោយម៉ាស៊ីនរបស់វា កម្ពុជានៅខាងមុខ ដែលកើនដល់ 379 ជាមួយទីសក្ការៈ ពិធីបុណ្យ ភូមិ និងទន្លេ ផ្លូវ និងអគារធំៗប្រាំមួយក្នុងក្រុង។ វត្ថុត្រូវបានដាក់ដោយការចុច ជាជួរត្រង់ ឬតាមបណ្តោយផ្លូវប្រណាំង ហើយអាចបង្វិល ពង្រីក ចម្លង និងផ្លាស់ទី។"
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28 វិច្ឆិកា 2026",
+       "title": "រូបថត អាល់ប៊ុម និងទេសភាពនៃទីកន្លែងពិត",
+       "text": "រូបថតដែលមានទីតាំង GPS ជា JPEG ឬ HEIC ឬអាល់ប៊ុម Google Photos ទាំងមូលជា .zip ដែលរៀបជាទីកន្លែង និងតួនាទី ផ្លូវប្រណាំងដែលស្នើពីវា ពេលមិនទាន់មានការគូរ ហើយពេលនាំចេញ អគារ ទឹក និងគម្របដីនៃទីកន្លែងពិត ដែលអានពី Overture Maps។"
+      },
+      {
+       "time": "2026-11-27",
+       "label": "27–28 វិច្ឆិកា 2026",
+       "title": "រក្សាទុកពីការចូលមើលមួយទៅមួយទៀត",
+       "text": "ការគូរដែលកំពុងធ្វើ ផ្លូវដែល Overpass បានផ្តល់ និងកម្ពស់ដែល Open-Meteo បានផ្តល់ ត្រូវបានរក្សាទុកលើកុំព្យូទ័រ៖ ការបន្តការគូរលើផ្លូវជុំវិញភ្នំកែប ចំណាយពេល 0.4 វិនាទី ជំនួសឱ្យ 34 វិនាទី។ កម្ពស់ដីអាចត្រូវបានសម្អាតពីទួល និងរណ្តៅ ដែលខ្លីជាង 300 ឬ 600 ម៉ែត្រ។"
+      },
+      {
+       "time": "2026-11-27",
+       "label": "27 វិច្ឆិកា 2026",
+       "title": "កម្មវិធីមួយរបស់កុំព្យូទ័រ",
+       "text": "កម្មវិធីបើកដំណើរការមួយ ដំឡើងកម្មវិធីគូរ ជាមួយពាក្យបញ្ជា បង្អួច និងធាតុរបស់វាក្នុងម៉ឺនុយកម្មវិធី។ រយៈពេលនៃការផ្សព្វផ្សាយលើកដំបូង ត្រូវបានវាស់ (តិចជាងមួយនាទី) ហើយ README ប្រាប់ថា ហ្គេមណាអានសៀគ្វីនៅពេលនេះ៖ 3D Buggy។"
+      },
+      {
+       "time": "2026-11-26",
+       "label": "26 វិច្ឆិកា 2026",
+       "title": "ទម្រង់ឯកសារ ទំព័រ និង Petit Circuit",
+       "text": "ទម្រង់ .cambotrack.json និង JSON Schema របស់វា ទំព័រដែលជាឯកសារ HTML តែមួយជាមួយ Leaflet ការធ្វើតេស្ត Node នៃស្នូលរបស់វា ការធ្វើតេស្តពីដើមដល់ចប់ក្នុង browser និងការធ្វើតេស្តលក្ខណៈដែលមានគ្រាប់ពូជថេរ ហើយ Petit Circuit ដែលគូរឡើងវិញ ខុសពីដើមត្រឹម 0.15 % ជាសៀគ្វីដំបូងនៃបញ្ជី។"
+      }
+     ]
+    }
+   }
+  },
+  "3dfactory": {
+   "ca4d0f4": {
+    "en": [
+     "Its own presentation page",
+     "Chantrea 3D Factory gets a page of its own, in English, French and Khmer, in the In development section: turning photos of a real object into a model Godot can load, the seven steps of the chantrea-3d command, the generative way from one or two photos with TripoSR and TRELLIS.2 measured against a synthetic object, the first real photos of 4 December and the Kampot park statue that the circuit editor rewrote as a recipe for 3D Buggy, where it stands and how it is built, with Last changes running to 4 December 2026. The repository holds no picture, so the page has no capture."
+    ],
+    "fr": [
+     "Sa page de présentation",
+     "Chantrea 3D Factory reçoit sa propre page, en anglais, en français et en khmer, dans la section En développement : transformer des photos d’un objet réel en un modèle que Godot sait charger, les sept étapes de la commande chantrea-3d, la voie générative d’une ou deux photos avec TripoSR et TRELLIS.2 mesurés contre un objet de synthèse, les premières vraies photos du 4 décembre et la statue du parc de Kampot que l’éditeur de circuits a réécrite en recette pour 3D Buggy, où il en est et comment il est construit, avec des Derniers changements qui vont jusqu’au 4 décembre 2026. Le dépôt ne contient aucune image : la page n’a pas de capture."
+    ],
+    "km": [
+     "ទំព័របង្ហាញផ្ទាល់ខ្លួន",
+     "Chantrea 3D Factory ទទួលបានទំព័រផ្ទាល់ខ្លួន ជាភាសាអង់គ្លេស បារាំង និងខ្មែរ នៅក្នុងផ្នែកកំពុងអភិវឌ្ឍ៖ ការបំប្លែងរូបថតនៃវត្ថុពិត ទៅជាគំរូដែល Godot អាចផ្ទុកបាន ជំហានទាំងប្រាំពីរនៃពាក្យបញ្ជា chantrea-3d ផ្លូវបង្កើតពីរូបថតមួយ ឬពីរ ជាមួយ TripoSR និង TRELLIS.2 ដែលវាស់ធៀបនឹងវត្ថុសំយោគ រូបថតពិតដំបូងនៃថ្ងៃទី 4 ខែធ្នូ និងរូបសំណាកនៃសួនកំពត ដែលកម្មវិធីគូរសៀគ្វីបានសរសេរឡើងវិញជារូបមន្តសម្រាប់ 3D Buggy ស្ថានភាពបច្ចុប្បន្ន និងរបៀបដែលវាត្រូវបានបង្កើត ជាមួយការផ្លាស់ប្តូរចុងក្រោយរហូតដល់ថ្ងៃទី 4 ខែធ្នូ ឆ្នាំ 2026។ repository មិនមានរូបភាពណាមួយទេ ដូច្នេះទំព័រនេះគ្មានរូបថតអេក្រង់។"
     ]
    }
   }
