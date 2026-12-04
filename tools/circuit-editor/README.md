@@ -560,6 +560,34 @@ la bibliothèque partagée (« Statue équestre de Kampot (recette) », 156 piè
 [`recipes/statue_equestre_kampot.py`](recipes/statue_equestre_kampot.py) l'écrit à partir
 des mêmes mesures. Posées côte à côte, les deux se comparent.
 
+**Une recette tirée d'un modèle 3D** (étape 28) :
+[`recipes/from_mesh.py`](recipes/from_mesh.py) réécrit un modèle `.glb`, tel que
+[Chantrea 3D Factory](https://github.com/stefan-cambodia/3dfactory) les fait à partir de
+photos (photogrammétrie, TripoSR, TRELLIS) ou tel que n'importe quel programme les exporte,
+en boîtes colorées et, pour ce qui est rond (une cuve, la cloche d'un stupa, une flèche, un
+tronc), en cylindres et cônes. La forme vient du modèle, rien n'est inventé ; la recette
+(190 pièces au plus, 8 couleurs au plus) se colle dans l'atelier par « La recette en texte
+(JSON) », puis se corrige à la main. Il ne demande que numpy et Pillow, et rend la même
+recette pour le même fichier ; il essaie cinq grilles et garde la recette la plus proche du
+modèle (environ 20 à 80 s ; `--tries 1` : une seule, quelques secondes).
+
+```
+python3 recipes/from_mesh.py modele.glb --height 6.5 --name "Stupa" > recette.json
+python3 recipes/from_mesh.py modele.glb --picture cote-a-cote.png --report mesure.json
+python3 recipes/from_mesh.py selftest
+```
+
+Un modèle génératif n'a pas d'échelle : `--height` lui donne sa hauteur en mètres
+(`--scale` sinon, 1 par défaut), `--turn` tourne sa face avant vers `+Z`. Un modèle creux
+avec une porte (une niche) est rempli ; l'espace ouvert sous une maison sur pilotis, ou une
+charpente ajourée, restent vides. La mesure (`--report`, et l'image `--picture` : le modèle
+et la recette de face, de côté et de trois quarts) est le score F de surface, à 1 % et à
+3 % de la taille de l'objet : la part de la surface visible de chacun à moins de cette
+distance de l'autre. Sur six objets du jeu exportés en GLB (`tools/export_prop_glb.gd` de
+3D Buggy), le 4 décembre : à 3 %, 0,97 à 1,0 ; à 1 %, 0,63 (château d'eau, charpente
+ajourée) à 0,89 (maison des esprits), 0,76 pour le stupa, 0,75 pour la statue de Kampot
+contre 0,94 pour sa recette faite à la main.
+
 ## La médiathèque (partagée avec phlov)
 
 Les photos et vidéos géolocalisées de l'auteur forment **une seule médiathèque** pour cet
