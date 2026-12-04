@@ -53,11 +53,11 @@
 <h2>Five steps, each run on the PC and the phone.</h2>
 <p>The project is planned in five steps. Nothing is marked done unless it runs and has been checked, and every step ends with a run on the PC and on a Samsung Galaxy A56.</p>
 <div class="table-wrap"><table>
-<tr><th>Step</th><th>What it is</th><th>State on 28 November 2026</th></tr>
+<tr><th>Step</th><th>What it is</th><th>State on 4 December 2026</th></tr>
 <tr><td>0 · The repository</td><td>The fork, its identity, the <code>phlov</code> command, angkor’s sources read in place</td><td><b>Done</b>: the APK installed and run on the A56</td></tr>
-<tr><td>1 · Video to position</td><td>From a GoPro recording to the position of each of its frames on the map</td><td><b>Built</b>, tested on synthetic footage and GoPro’s published samples; the acceptance test — five places within 30 m on a real ride — is still to do</td></tr>
-<tr><td>2 · Scenery inventory</td><td>What the roadside holds, every 25 m and on each side, read from the frames</td><td><b>Built</b>, run on the graphics chip; its precision is not measured yet</td></tr>
-<tr><td>3 · The engine places it</td><td>Open data for the geometry, the inventory for the appearance</td><td><b>Started</b>: buildings beyond OpenStreetMap, places, the inventory in the bake (with a synthetic one); the phone’s budget met</td></tr>
+<tr><td>1 · Video to position</td><td>From a GoPro recording to the position of each of its frames on the map</td><td><b>Built</b>, and run on a first real ride, in Kampot on 29 November 2026, placed by the phone’s photographs; the acceptance test — five places within 30 m — waits for the owner’s check</td></tr>
+<tr><td>2 · Scenery inventory</td><td>What the roadside holds, every 25 m and on each side, read from the frames</td><td><b>Built</b>, run on the Kampot ride; its scores barely follow the map yet, and its precision is not measured</td></tr>
+<tr><td>3 · The engine places it</td><td>Open data for the geometry, the inventory for the appearance</td><td><b>Started</b>: buildings beyond OpenStreetMap, places, Kampot’s old quarter, roadside ditches, the inventory in the bake (with a synthetic one); the phone’s budget met</td></tr>
 <tr><td>4 · Anywhere in Cambodia</td><td>Regions as files, by a box or along a route, with their own datasets and grid</td><td><b>Done</b>: two corridors at Kampot baked and driven, one inside Angkor at Siem Reap</td></tr>
 </table></div>
 </section>
@@ -77,11 +77,19 @@
 </section>
 
 <section>
+<div class="kicker">Kampot’s old centre</div>
+<h2>Drawn from its sources, then from a ride.</h2>
+<p>Since the night of 28 November 2026, Kampot’s colonial quarter by the river is drawn in its own manner, from what published sources say of it: 164 two-storey shophouses in ochre, yellow and peach lime-wash, with blue shutters and arcaded galleries; the Old Market as one long gable; the former Governor’s Mansion and the 1934 Fish Market in the colours their descriptions give; and a stalled tower at the 23.9 m that Google’s 2.5D model measures, where the map’s 42 storeys had made it 127 m high. Every size the sources do not give is marked as inferred.</p>
+<p>The owner’s photographs of 29 November added what no source described — the riverside promenade and its white balustrade, the Fish Market’s Art Deco front, the monument of the seals roundabout — and his corrections in the editor took out the buildings that open data had put between the river road and the river. The same town file serves Kampot–Kampong Trach, which crosses the town on a grid of its own. Roads were mended in both corridors too: on Kampot–Kep, the road points below the ground went from 922 to 72, and the roads standing more than 1.2 m above it, where land cover had taken salt pans for water, from 3,530 to 1,499.</p>
+</section>
+
+<section>
 <div class="kicker">From the video to the map</div>
 <h2>Where every frame was taken.</h2>
 <p><code>phlov video add</code> reads a GoPro recording: its chapters grouped without re-encoding, the camera’s accelerometer, gyroscope and GPS from its GPMF track, a 720p copy made on the graphics chip, and frames at two a second, each with its exact time. Stops of two seconds or more are found in the picture, with the scooter’s hood masked. A trajectory editor in the browser shows a map beside the video, the two in step both ways: the start and end of the recording are snapped to roads, the shortest route is proposed and the roads taken are added with a click. A time-to-position model then spreads the distance over the moving time between anchors and matches the gyroscope’s turns to the route’s bends — on a simulated 3 km drive, the turns cut the largest error from 580 m to 97 m.</p>
 <p>The GoPro used has no GPS receiver. For the next rides, a phone logs a GPS track while the GoPro films, and <code>phlov video gps</code> aligns the two, by the sound of a video filmed on the phone at the same time or by matching the gyroscope’s turns to the track’s: on a simulated five-minute ride along Kampot–Kep, 600 frames were placed 1.5 m from the truth at the median. A verification page shows a frame, where the model puts it and where it really was.</p>
-<p>The footage stays private. Seven takes filmed at Angkor in September 2026 have been ingested; their frames are kept apart from the project’s own history, and none is published, on this page or anywhere else.</p>
+<p><b>A first real ride.</b> On 29 November 2026 the owner rode through Kampot’s centre with the GoPro on his chest and took 40 photographs with his phone. The camera has no GPS and no track was logged, so the ride is placed by the geotagged photos: one position for each burst, nine in all, and the camera’s clock is found from the stops where they were taken — 82 s behind the phone’s, within 0.3 s of the value found by eye. Where the shortest route between two positions disagrees with the turns the gyroscope felt, <code>phlov video route-check</code> looks for the way that agrees: the ride now follows 3.01 km of streets, and two stretches are left for the owner to decide by eye. It can be replayed in the game. Since then <code>phlov video ride</code> does all this from a folder of chapters and photos, and a GoPro with its own GPS is used directly (1.4 m from the truth at the median, on a simulated track).</p>
+<p>The footage stays private. The seven takes filmed at Angkor in September 2026 and the Kampot ride have been ingested; their frames are kept in a private repository of their own, apart from the project’s history, and none is published, on this page or anywhere else.</p>
 </section>
 
 <section>
@@ -89,11 +97,27 @@
 <h2>Twenty categories, each tied to the engine.</h2>
 <p>The inventory reads a frame every 25 m with three open models under the Apache 2.0 licence, run locally on the laptop’s graphics chip: SAM 2.1 cuts the picture into objects, SigLIP 2 names each one against the categories’ descriptions, and Depth Anything V2 says how far it is. The result is written for each side of the road in <code>inventory.json</code>, and a check page of 50 frames is there to measure its precision.</p>
 <p>The list is fixed and changes only with the engine: a category exists only if the engine can place it. It holds houses on wooden or concrete stilts, shophouses, wats, market stalls, petrol stations and schools; sugar palms, coconut palms, bananas, rice, forest and scrub; power lines, walls and fences, ditches; asphalt and laterite; parked tuk-tuks and motorbikes. In the bake the inventory already drives the power lines, the front walls, the parked remorques, the houses on concrete stilts, the tree species, the road surfaces and the paint of the walls — checked so far with a synthetic inventory along Kampot–Kep, not yet with a real one.</p>
+<p><b>On the Kampot ride.</b> The inventory has run on the ride’s 99 stations. Two corrections came out of it: the scooter’s front and the rider’s arms, 27 % of the picture and always at the same pixels, are now left out before the analysis, and the horizon comes from the accelerometer (the camera looks 11.5° down) instead of the picture. A check against the map that opens no frame, <code>phlov video crosscheck</code>, then shows that the scores barely follow the world yet: for buildings an AUC of 0.55, where 0.5 is chance. With no threshold set, nearly every category is called present almost everywhere — a parked tuk-tuk on 195 sides of 198 — and the road’s width read on the picture is not credible. Setting the thresholds waits for the owner’s 50-frame check.</p>
+</section>
+
+<section>
+<div class="kicker">On foot and in the traffic</div>
+<h2>Get out, walk, and the street answers.</h2>
+<p>Since 30 November 2026 the player can leave the vehicle and go on foot, as in a city game: walk, jog and sprint with a body that has weight and turning circles, jump, vault a low wall or climb over Kampot’s 1.6 m plot walls, swim in the river, sit on a stool, a bamboo bed or a café chair, pick up a plastic stool and throw it, roll after a fall, run out of breath, and hear synthesised footsteps that change with the ground. People in other shirts stroll along the roadsides, go round each other and jump aside from a vehicle; a vehicle stopped in the traffic can be taken, its driver getting out and walking off. Speeds and sizes are estimates, and nobody has listened to the footsteps yet.</p>
+<p>The traffic grew with it on 3 and 4 December: drivers brake and sound the horn for someone in their lane, go round a person or a car left in the road, overtake much slower vehicles, pull over at the roadside a while on two wheels or in a tuk-tuk, signal their turns, look round a corner before turning, keep to the edge when the player sounds the horn behind them, and stop when the player runs into them; a blow to the player’s vehicle is heard as a knock.</p>
+<p>The handling was then reworked on the owner’s three complaints — falls, tight turns at low speed, the steering’s response — measured for all five vehicles and fixed in the riders and drivers, not in the physics: the scooter holds a full lock at 40 km/h where it fell, the auto-rickshaw no longer tips in a lane change, the remorque no longer overturns braking at full lock, and the car turns in 11.3 m, as published. Kerbs are easier to ride than real ones, by the owner’s choice. An auto-driver now takes each vehicle through Kampot’s streets by itself and counts the falls: after these changes, the scooter fell twice in eight runs of 2 to 2.7 km, the motorcycle and the auto-rickshaw not at all — a few runs, not a measurement, and the handling has not been judged by hand yet. The player on foot and the handling went into Angkor World Engine on 4 December 2026, at the owner’s request.</p>
+</section>
+
+<section>
+<div class="kicker">The editor</div>
+<h2>Corrections by hand, in three languages.</h2>
+<p>The editor inherited from angkor grew most between 28 and 30 November 2026, in additions kept to phlov. It speaks English, French and Khmer (484 texts, switched from a menu) and has a menu bar. A building can be drawn as a house, on stilts, a shophouse, a petrol station, a school, market stalls or a pagoda, with its paint and front wall; a road gets its power lines, ditches and measured pavements; trees, rows of trees, walls, fences and village objects can be added where open data has nothing, then moved and reshaped. The recordings are drawn on the map, with a video player whose scenes can be marked and cut out as clips. It measures lengths and areas, exports the layers with the corrections (GeoJSON, GeoPackage, Shapefile, FlatGeobuf, KML), lists the places by category and in a hierarchy (Angkor Thom › Royal Palace › Terrace of the Leper King), and takes a site’s position typed in or dragged on the map. A bake of the edits on Kampot–Kep went from 76–103 s to 16–27 s, its tiles still the same byte for byte.</p>
+<p>Since 1 December, phlov’s editor and the <a href="circuit-editor.html">circuit editor</a> share one library of the owner’s geolocated photos and videos, an entry for each; every ride is filed there with its track. The library is private, like the footage.</p>
 </section>
 
 <section>
 <div class="kicker">On the phone</div>
-<h2>The budget is met.</h2>
+<h2>The budget is still met.</h2>
 <p>On 28 November 2026 a scripted ten-minute drive along Kampot–Kep, on the medium preset, from cold and on the charger, ran on the Galaxy A56 at 85.5 frames per second on average and 112 at the median, with 95 % of frames within 17.0 ms, no hitch over 100 ms and 903 MB of memory, its frame time steady from start to end. Warm and on battery it ran at 74 frames per second on average: the slowdown was heat. <code>tools/a56_session.sh</code> runs the whole session in one command — install, warm-up, benchmark and drive — and writes its figures into the project’s tracking page.</p>
 </section>
 </div>
@@ -111,11 +135,11 @@
 <h2>Cinq étapes, chacune essayée sur PC et sur téléphone.</h2>
 <p>Le projet est prévu en cinq étapes. Rien n’est marqué fait sans tourner et avoir été vérifié, et chaque étape se termine par un essai sur PC et sur un Samsung Galaxy A56.</p>
 <div class="table-wrap"><table>
-<tr><th>Étape</th><th>Ce que c’est</th><th>État au 28 novembre 2026</th></tr>
+<tr><th>Étape</th><th>Ce que c’est</th><th>État au 4 décembre 2026</th></tr>
 <tr><td>0 · Le dépôt</td><td>Le fork, son identité, la commande <code>phlov</code>, les sources d’angkor lues sur place</td><td><b>Fait</b> : l’APK installé et lancé sur l’A56</td></tr>
-<tr><td>1 · De la vidéo à la position</td><td>D’un enregistrement GoPro à la position de chacune de ses images sur la carte</td><td><b>Construit</b>, testé sur des vidéos synthétiques et les exemples publiés par GoPro ; l’essai de réception — cinq lieux à moins de 30 m sur un vrai trajet — reste à faire</td></tr>
-<tr><td>2 · L’inventaire du décor</td><td>Ce que contiennent les abords de la route, tous les 25 m et de chaque côté, lu sur les images</td><td><b>Construit</b>, sur la puce graphique ; sa précision n’est pas encore mesurée</td></tr>
-<tr><td>3 · Le moteur le pose</td><td>Les données ouvertes pour la géométrie, l’inventaire pour l’apparence</td><td><b>Commencé</b> : des bâtiments au-delà d’OpenStreetMap, les lieux, l’inventaire dans le précalcul (avec un inventaire synthétique) ; le budget du téléphone tenu</td></tr>
+<tr><td>1 · De la vidéo à la position</td><td>D’un enregistrement GoPro à la position de chacune de ses images sur la carte</td><td><b>Construit</b>, et essayé sur une première vraie balade, à Kampot le 29 novembre 2026, placée par les photos du téléphone ; l’essai de réception — cinq lieux à moins de 30 m — attend le contrôle du propriétaire</td></tr>
+<tr><td>2 · L’inventaire du décor</td><td>Ce que contiennent les abords de la route, tous les 25 m et de chaque côté, lu sur les images</td><td><b>Construit</b>, lancé sur la balade de Kampot ; ses scores suivent à peine la carte pour l’instant, et sa précision n’est pas mesurée</td></tr>
+<tr><td>3 · Le moteur le pose</td><td>Les données ouvertes pour la géométrie, l’inventaire pour l’apparence</td><td><b>Commencé</b> : des bâtiments au-delà d’OpenStreetMap, les lieux, le quartier ancien de Kampot, les fossés au bord des routes, l’inventaire dans le précalcul (avec un inventaire synthétique) ; le budget du téléphone tenu</td></tr>
 <tr><td>4 · Partout au Cambodge</td><td>Des régions en fichiers, par une boîte ou le long d’un trajet, avec leurs propres données et leur grille</td><td><b>Fait</b> : deux corridors à Kampot précalculés et parcourus, un à l’intérieur d’Angkor, à Siem Reap</td></tr>
 </table></div>
 </section>
@@ -169,11 +193,11 @@
 <h2>ប្រាំជំហាន ដែលនីមួយៗសាកលើកុំព្យូទ័រ និងទូរស័ព្ទ។</h2>
 <p>គម្រោងនេះត្រូវបានគ្រោងជាប្រាំជំហាន។ គ្មានអ្វីត្រូវបានសម្គាល់ថារួចរាល់ទេ លុះត្រាតែវាដំណើរការ ហើយត្រូវបានត្រួតពិនិត្យ ហើយជំហាននីមួយៗបញ្ចប់ដោយការសាកលើកុំព្យូទ័រ និងលើ Samsung Galaxy A56។</p>
 <div class="table-wrap"><table>
-<tr><th>ជំហាន</th><th>អ្វីដែលវាជា</th><th>ស្ថានភាពនៅថ្ងៃទី 28 ខែវិច្ឆិកា ឆ្នាំ 2026</th></tr>
+<tr><th>ជំហាន</th><th>អ្វីដែលវាជា</th><th>ស្ថានភាពនៅថ្ងៃទី 4 ខែធ្នូ ឆ្នាំ 2026</th></tr>
 <tr><td>0 · repository</td><td>fork អត្តសញ្ញាណរបស់វា ពាក្យបញ្ជា <code>phlov</code> និងប្រភពទិន្នន័យរបស់ angkor ដែលអាននៅកន្លែងដើម</td><td><b>រួចរាល់</b>៖ APK បានដំឡើង និងដំណើរការលើ A56</td></tr>
-<tr><td>1 · ពីវីដេអូទៅទីតាំង</td><td>ពីការថត GoPro មួយ ទៅទីតាំងនៃរូបភាពនីមួយៗរបស់វានៅលើផែនទី</td><td><b>បានសាងសង់</b> សាកល្បងលើវីដេអូសំយោគ និងគំរូដែល GoPro ផ្សព្វផ្សាយ ការសាកល្បងទទួលយក — ទីកន្លែងប្រាំ ក្នុងចម្ងាយតិចជាង 30 ម៉ែត្រ លើការធ្វើដំណើរពិត — នៅមិនទាន់ធ្វើ</td></tr>
-<tr><td>2 · សារពើភ័ណ្ឌទេសភាព</td><td>អ្វីដែលមាននៅតាមមាត់ផ្លូវ រៀងរាល់ 25 ម៉ែត្រ និងនៅសងខាង អានពីរូបភាព</td><td><b>បានសាងសង់</b> ដំណើរការលើបន្ទះក្រាហ្វិក ភាពត្រឹមត្រូវរបស់វា មិនទាន់វាស់នៅឡើយ</td></tr>
-<tr><td>3 · ម៉ាស៊ីនដាក់វា</td><td>ទិន្នន័យបើកចំហសម្រាប់ធរណីមាត្រ សារពើភ័ណ្ឌសម្រាប់រូបរាង</td><td><b>បានចាប់ផ្តើម</b>៖ អគារលើសពី OpenStreetMap ទីកន្លែង សារពើភ័ណ្ឌក្នុងការរៀបចំក្រឡា (ជាមួយសារពើភ័ណ្ឌសំយោគ) និងគោលដៅល្បឿនលើទូរស័ព្ទ ត្រូវបានសម្រេច</td></tr>
+<tr><td>1 · ពីវីដេអូទៅទីតាំង</td><td>ពីការថត GoPro មួយ ទៅទីតាំងនៃរូបភាពនីមួយៗរបស់វានៅលើផែនទី</td><td><b>បានសាងសង់</b> ហើយសាកលើការធ្វើដំណើរពិតលើកដំបូង នៅកំពត ថ្ងៃទី 29 ខែវិច្ឆិកា ឆ្នាំ 2026 ដែលដាក់ទីតាំងដោយរូបថតរបស់ទូរស័ព្ទ ការសាកល្បងទទួលយក — ទីកន្លែងប្រាំ ក្នុងចម្ងាយតិចជាង 30 ម៉ែត្រ — កំពុងរង់ចាំការត្រួតពិនិត្យរបស់ម្ចាស់គម្រោង</td></tr>
+<tr><td>2 · សារពើភ័ណ្ឌទេសភាព</td><td>អ្វីដែលមាននៅតាមមាត់ផ្លូវ រៀងរាល់ 25 ម៉ែត្រ និងនៅសងខាង អានពីរូបភាព</td><td><b>បានសាងសង់</b> ដំណើរការលើការធ្វើដំណើរនៅកំពត ពិន្ទុរបស់វា នៅមិនសូវស្របនឹងផែនទីនៅឡើយ ហើយភាពត្រឹមត្រូវរបស់វា មិនទាន់វាស់</td></tr>
+<tr><td>3 · ម៉ាស៊ីនដាក់វា</td><td>ទិន្នន័យបើកចំហសម្រាប់ធរណីមាត្រ សារពើភ័ណ្ឌសម្រាប់រូបរាង</td><td><b>បានចាប់ផ្តើម</b>៖ អគារលើសពី OpenStreetMap ទីកន្លែង សង្កាត់ចាស់នៃកំពត ប្រឡាយតាមមាត់ផ្លូវ សារពើភ័ណ្ឌក្នុងការរៀបចំក្រឡា (ជាមួយសារពើភ័ណ្ឌសំយោគ) និងគោលដៅល្បឿនលើទូរស័ព្ទ ត្រូវបានសម្រេច</td></tr>
 <tr><td>4 · គ្រប់ទីកន្លែងក្នុងប្រទេសកម្ពុជា</td><td>តំបន់ជាឯកសារ ដោយប្រអប់ ឬតាមបណ្តោយផ្លូវ ជាមួយទិន្នន័យ និងក្រឡាផ្ទាល់ខ្លួន</td><td><b>រួចរាល់</b>៖ ច្រករបៀងពីរនៅកំពត ត្រូវបានរៀបចំ និងបើកបរ និងមួយទៀតនៅខាងក្នុងតំបន់អង្គរ នៅសៀមរាប</td></tr>
 </table></div>
 </section>
