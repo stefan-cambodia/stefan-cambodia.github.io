@@ -560,6 +560,12 @@ la bibliothèque partagée (« Statue équestre de Kampot (recette) », 156 piè
 [`recipes/statue_equestre_kampot.py`](recipes/statue_equestre_kampot.py) l'écrit à partir
 des mêmes mesures. Posées côte à côte, les deux se comparent.
 
+La première recette tirée d'un vrai objet est aussi dans la bibliothèque partagée :
+« Statue du parc de Kampot (d'après photo) » (`statue_parc_kampot`, 140 pièces), un cavalier
+sur un animal, maillé par Chantrea 3D Factory (TripoSR, d'une seule photo de face) puis
+réécrit par `from_mesh.py` ; sa hauteur, 7,2 m, est donnée à la main (un modèle génératif
+n'a pas d'échelle).
+
 **Une recette tirée d'un modèle 3D** (étape 28) :
 [`recipes/from_mesh.py`](recipes/from_mesh.py) réécrit un modèle `.glb`, tel que
 [Chantrea 3D Factory](https://github.com/stefan-cambodia/3dfactory) les fait à partir de
