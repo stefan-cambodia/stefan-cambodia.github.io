@@ -137,6 +137,10 @@ textes restés en français en anglais et en khmer (aucun aujourd'hui).
    - la même route empruntée deux fois ;
    - le tracé qui se croise ;
    - une épingle de moins de 8 m de rayon (en mètres de jeu, après lissage) ;
+   - un demi-tour sur place : le tracé qui revient sur ses pas, au bout d'une impasse
+     ou à un point posé dans une rue de côté (150° de virage ou plus sur 16 m de jeu).
+     La voiture doit s'y arrêter et manœuvrer, le pilote automatique s'y bloque ; la
+     carte de l'onglet Envoi le dit aussi (« ⚠ Prêt, mais un demi-tour sur place ») ;
    - moins de 1,5 km ou plus de 40 km de jeu.
 
    Un tronçon sans chemin est dessiné en **pointillé rouge**, avec la raison : routes non
@@ -971,8 +975,9 @@ reste du réseau est simulé.
 - **Les virages très serrés restent serrés.** Une moyenne glissante arrondit un angle droit,
   pas une épingle à 150° : l'avertissement « épingle » est là pour cela. Un demi-tour sur
   place (un aller-retour de plus de 30 m sur la même route) donne un rebroussement que
-  l'éditeur signale, et qu'il refuse d'exporter quand deux points se retrouvent à moins de
-  50 cm l'un de l'autre.
+  l'éditeur signale (« demi-tour sur place »), et qu'il refuse d'exporter quand deux points
+  se retrouvent à moins de 50 cm l'un de l'autre. Il ne le transforme pas en boucle de
+  retournement : le tracé reste celui des routes.
 - **Le relief d'un long circuit se fait attendre.** L'éditeur demande une altitude tous les
   30 m réels et Open-Meteo en donne 600 par minute : jusqu'à 18 km de vraies routes
   (7,2 km de jeu à l'échelle 2,5), le relief arrive en quelques secondes ; au-delà, il faut

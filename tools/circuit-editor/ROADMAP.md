@@ -48,7 +48,7 @@ téléphone.
 
 | Étape | Contenu | Terminé quand | Attend |
 |---|---|---|---|
-| — | Rien d'ouvert : la prochaine étape vient de Stefan | | |
+| 30 | **Les demi-tours sur place signalés** : le pilote automatique ne finissait pas testcircuit2 (bloqué 25 s puis 30 s, 14 chocs). La cause : deux demi-tours sur place (le tracé va au bout d'une impasse et revient, aux points de passage 4 et 5), que l'éditeur ne voyait pas : il cherche les épingles par le cercle qui passe par trois points voisins, et sur un aller-retour ces points sont presque alignés, le cercle est immense. Le virage est maintenant aussi additionné point par point : 150° ou plus sur 16 m de jeu font un « demi-tour sur place », dit une fois (pas en plus comme épingle), dans la liste des avertissements et sur la carte de l'onglet Envoi (« ⚠ Prêt, mais un demi-tour sur place : il faudra s'arrêter et manœuvrer », « Voir le demi-tour »), en anglais et en khmer (khmer non relu). Aucun fichier ne change : seulement ce que l'éditeur dit. testcircuit2 refait depuis les vraies routes OSM par le cœur de l'éditeur (même longueur, 2 971,5 m) : 2 demi-tours trouvés, là où le pilote se bloque. 178 tests Node, 316 vérifications dans le navigateur | branche `editor/uturn-warning` (site) | la PR fusionnée | **Stefan** : la fusion ; et s'il veut, une boucle de retournement faite par l'éditeur ou le jeu (un choix de conduite) |
 
 Le but des étapes 25 à 28 (demande de Stefan, 1er déc.) : que les objets se fassent et
 s'améliorent depuis l'éditeur, d'abord sans code (26, 27), puis sans Claude (28). Une recette
