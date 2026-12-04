@@ -622,6 +622,38 @@ test('warnings: a hairpin under 8 m of radius after smoothing', () => {
   assert.ok(!build(square, [[0, 0], [1500, 800]], { kind: 'stage', smooth_m: 15 }).res.warnings.some((x) => x.code === 'hairpin'));
 });
 
+test('warnings: a U-turn on the spot, at the end of a dead end', () => {
+  // A side road 300 m long that leads nowhere: the waypoint at its end makes
+  // the course go up it and come back down the same road. The circle through
+  // three points sees no hairpin there (they stand in a row).
+  const g = network([[1, 0, 0], [2, 1000, 0], [3, 2000, 0], [4, 1000, 300]],
+    [[10, [1, 2, 3], { highway: 'primary' }], [11, [2, 4], { highway: 'residential' }]]);
+  for (const smooth_m of [0, 15, 40]) {
+    const res = build(g, [[0, 0], [1000, 300], [2000, 0]], { kind: 'stage', scale: 1, smooth_m }).res;
+    if (!res.ok) { assert.equal(res.errors[0].code, 'gap_rule', JSON.stringify(res.errors)); continue; }
+    const w = res.warnings.find((x) => x.code === 'uturn');
+    assert.ok(w, `smoothing ${smooth_m} m: ${JSON.stringify(res.warnings.map((x) => x.code))}`);
+    assert.equal(w.count, 1);
+    assert.ok(C.distance(w.at[0][0], w.at[0][1], ...ll(1000, 300)) < 40, 'at the end of the dead end');
+    const pins = res.warnings.find((x) => x.code === 'hairpin');
+    assert.ok(!pins || pins.at.every(([la, lo]) => C.distance(la, lo, ...ll(1000, 300)) > 100),
+      `smoothing ${smooth_m} m: the end of the dead end is said once, as a U-turn (the corners at the junction may be hairpins)`);
+  }
+  // Up the dead end, back, to the end of the main road (a dead end too), back,
+  // and up the side road again to finish there: two U-turns, none at the finish.
+  const twice = build(g, [[0, 0], [1000, 300], [2000, 0], [1000, 300]], { kind: 'stage', scale: 1 }).res;
+  if (twice.ok) assert.equal(twice.warnings.find((x) => x.code === 'uturn').count, 2);
+  // Corners and hairpins are not U-turns.
+  assert.ok(!build(rectangle(), RECT_VIA, {}).res.warnings.some((x) => x.code === 'uturn'));
+  const square = network([[1, 0, 0], [2, 1500, 0], [3, 1500, 800]], [[10, [1, 2, 3], { highway: 'tertiary' }]]);
+  for (const smooth_m of [0, 5, 15]) {
+    assert.ok(!build(square, [[0, 0], [1500, 800]], { kind: 'stage', smooth_m }).res.warnings.some((x) => x.code === 'uturn'), `square, ${smooth_m} m`);
+  }
+  const vee = network([[1, 0, 0], [2, 1500, 0], [3, 200, 750]], [[10, [1, 2, 3], { highway: 'tertiary' }]]);
+  const pin = build(vee, [[0, 0], [200, 750]], { kind: 'stage', scale: 2.5 }).res;
+  assert.ok(pin.warnings.some((x) => x.code === 'hairpin') && !pin.warnings.some((x) => x.code === 'uturn'), 'a 30 degree vee is a hairpin');
+});
+
 test('a U-turn of a few metres beside a junction is dropped, a long one is kept', () => {
   // The waypoint sits 12 m up a side road: the course would go in and come back.
   const g = network([[1, 0, 0], [2, 1000, 0], [3, 2000, 0], [4, 1000, 400]],
