@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """A recipe (FORMAT.md, « Objets faits de données ») from a 3D model: the shape of a
 GLB file, as Chantrea 3D Factory makes them from photos (photogrammetry, TripoSR,
-TRELLIS) or as any program exports them, reduced to boxes in its own colours. The
+TRELLIS) or as any program exports them, reduced to boxes in its own colours, and
+what is round (a tank, a stupa's bell, a spire, a trunk) to cylinders and cones. The
 model does the shape; this only rewrites it in the parts the game builds, so the
 author starts in the workshop from a recipe of the right size and colours instead
 of an empty one. Nothing is invented here: what the model lacks, the recipe lacks.
@@ -16,14 +17,17 @@ The recipe is printed (or written with --out) as one kind, the text the workshop
 « La recette en texte (JSON) » takes with « Appliquer ce texte ».
 
 How: the model's surface is sampled (its texture or vertex colours under its base
-colour), the samples mark cells of a grid, the cells no path from the sides or the
-top reaches are filled (an object on the ground is closed by it: a shell open
-underneath is solid), the surface colours are reduced to a few (k-means in Lab,
-then each cell takes the colour most of its neighbours have, against the noise of a
-photographed texture), and the solid cells are merged into boxes, each of one
-colour, a hidden inside cell joining any. The grid is made coarser until the boxes
-are no more than --parts. The measure (--report) is the share of the model's volume
-the recipe fills the same way (intersection over union on a fine grid), and a
+colour). On a fine grid, the cells the samples mark and those no path from the
+sides or the top reaches are solid (a shell open underneath is solid; the room under
+a house on stilts, a lattice, stay empty; a hollow model with a doorway is filled,
+see solid_of). The fine cells are gathered into larger ones (solid when half full,
+or crossed by something thin: a pole, a flag). The colours are reduced to a few
+(k-means in Lab over the surface), each visible cell taking the one most of its
+seen points have, faces turned to the sky counting more. Round columns become
+cylinders and cones; the rest is merged into boxes of one colour, each face brought
+back to the model on the fine grid. The cells grow until the parts are no more than
+--parts; a few fine grids are tried and the recipe closest to the model kept. The
+measure (--report) is the surface F-score at 1 % and 3 % of the object's size, and a
 picture (--picture) shows the model and the recipe from the front, the side and
 three quarters, each lit the same.
 
@@ -47,6 +51,11 @@ import numpy as np
 
 FORMAT_LIMITS = {"xz": 40.0, "y_lo": -5.0, "y_hi": 60.0, "size_lo": 0.02, "size_hi": 60.0, "parts": 200, "cost": 3000}
 BOX_COST = 12
+COST_MAX = 2950  # FORMAT's 3 000, with room for rounding
+# The radius of the ball that finds the outside through openings no narrower than
+# a tenth of the object (a doorway into a hollow model is narrower), as a part of
+# its size.
+BALL = 0.05
 
 # --- colours -----------------------------------------------------------------
 
@@ -351,11 +360,12 @@ class Grid:
     game's, a recipe) rarely falls on the limit between two cells, where rounding
     would scatter its points on both."""
 
-    def __init__(self, lo, hi, c):
+    def __init__(self, lo, hi, c, margin=1):
         self.c = c
         self.ground = float(lo[1])
-        self.o = np.array([lo[0] - 1.537 * c, lo[1] - 0.137 * c, lo[2] - 1.537 * c])
-        top = np.array([hi[0] + c, hi[1] + c, hi[2] + c])
+        m = margin + 0.537
+        self.o = np.array([lo[0] - m * c, lo[1] - 0.137 * c, lo[2] - m * c])
+        top = np.array([hi[0] + margin * c, hi[1] + margin * c, hi[2] + margin * c])
         self.n = np.maximum(np.ceil((top - self.o) / c).astype(int), 1)  # x, y, z
 
     def coarse(self, s):
@@ -374,9 +384,15 @@ class Grid:
         return i[:, 1], i[:, 2], i[:, 0]
 
 
-def solid_of(grid, P):
+def solid_of(grid, P, ball=0):
     """The cells the surface P marks, then filled: what no path through empty cells
-    from the sides or the top reaches."""
+    from the sides or the top reaches, and that is closed in the five directions
+    (along x and z both ways, and above: the room under a house on stilts, which
+    the things stood around it close at the grid's scale, stays empty; the inside
+    of a box without a bottom is still filled). With `ball` (in cells), also what
+    a ball of that radius cannot reach, in pockets with a small mouth: the inside
+    of a model with a doorway (a stupa's niche) is filled, not left a shell. Only covered room counts (a line upwards meets the surface): the
+    ring between a plinth and the chains around it, open to the sky, stays empty."""
     surf = np.zeros(grid.shape(), dtype=bool)
     surf[grid.cells(P)] = True
     empty = ~surf
@@ -385,12 +401,79 @@ def solid_of(grid, P):
     seed[:, :, 0] = seed[:, :, -1] = True
     seed[-1, :, :] = True
     out = _flood(empty, seed & empty)
-    # Shut in by the surface, but also closed in the five directions (along x and z
-    # both ways, and above): the room under a house on stilts, which the things
-    # stood around it close at the grid's scale, stays empty; the inside of a box
-    # without a bottom is still filled.
-    shut = ~out & _bounded(surf)
+    closed = _bounded(surf)
+    shut = ~out & (closed == 5)
+    if ball > 0:
+        room = empty.copy()  # where the ball's centre fits
+        for _ in range(ball):
+            room = _erode(room)
+        far = _flood(room, seed & room)
+        for _ in range(ball):
+            far = _dilate(far)
+        covered = np.flip(np.logical_or.accumulate(np.flip(surf, 0), axis=0), 0)
+        shut |= _pockets(~far & empty & ~shut & covered, far)
     return surf, shut | surf
+
+
+def _pockets(pocket, far):
+    """Of the room the ball does not reach, the pockets whose mouth (their cells
+    next to where the ball goes) is small beside their volume: a hall behind a
+    doorway, not the open space under a house on stilts. Each pocket is filled
+    when its mouth is under its volume to the power 2/3 (the area of a cube of
+    that volume)."""
+    if not pocket.any():
+        return pocket
+    zs = np.nonzero(pocket)
+    lo = [int(a.min()) for a in zs]
+    hi = [int(a.max()) + 1 for a in zs]
+    crop = tuple(slice(a, b) for a, b in zip(lo, hi))
+    m = pocket[crop]
+    BIG = np.iinfo(np.int64).max
+    lab = np.where(m, np.arange(m.size).reshape(m.shape), BIG)
+    while True:
+        n = lab.copy()
+        for ax in range(3):
+            a = [slice(None)] * 3
+            b = [slice(None)] * 3
+            a[ax], b[ax] = slice(1, None), slice(None, -1)
+            n[tuple(a)] = np.minimum(n[tuple(a)], lab[tuple(b)])
+            n[tuple(b)] = np.minimum(n[tuple(b)], lab[tuple(a)])
+        n = np.where(m, n, BIG)
+        if np.array_equal(n, lab):
+            break
+        lab = n
+    mouth = m & _dilate(far)[crop]
+    ids, inv = np.unique(lab[m], return_inverse=True)
+    vol = np.bincount(inv)
+    mo = np.bincount(inv, weights=mouth[m])
+    keep = mo < vol ** (2 / 3)
+    out = np.zeros_like(pocket)
+    sub = np.zeros(m.shape, dtype=bool)
+    sub[m] = keep[inv]
+    out[crop] = sub
+    return out
+
+
+def _erode(m):
+    e = m.copy()
+    e[1:] &= m[:-1]
+    e[:-1] &= m[1:]
+    e[:, 1:] &= m[:, :-1]
+    e[:, :-1] &= m[:, 1:]
+    e[:, :, 1:] &= m[:, :, :-1]
+    e[:, :, :-1] &= m[:, :, 1:]
+    return e
+
+
+def _dilate(m):
+    d = m.copy()
+    d[1:] |= m[:-1]
+    d[:-1] |= m[1:]
+    d[:, 1:] |= m[:, :-1]
+    d[:, :-1] |= m[:, 1:]
+    d[:, :, 1:] |= m[:, :, :-1]
+    d[:, :, :-1] |= m[:, :, 1:]
+    return d
 
 
 def _flood(empty, out):
@@ -416,14 +499,13 @@ def _flood(empty, out):
 
 
 def _bounded(surf):
-    """Cells that a straight line along +x, -x, +z, -z and +y leaves only through
-    the surface."""
-    b = np.ones(surf.shape, dtype=bool)
+    """For each cell, in how many of the five directions (+x, -x, +z, -z, +y) a
+    straight line from it meets the surface."""
+    b = np.zeros(surf.shape, dtype=np.int8)
     for ax in (1, 2):
-        ahead = np.flip(np.logical_or.accumulate(np.flip(surf, ax), axis=ax), ax)
-        behind = np.logical_or.accumulate(surf, axis=ax)
-        b &= ahead & behind
-    b &= np.flip(np.logical_or.accumulate(np.flip(surf, 0), axis=0), 0)
+        b += np.flip(np.logical_or.accumulate(np.flip(surf, ax), axis=ax), ax)
+        b += np.logical_or.accumulate(surf, axis=ax)
+    b += np.flip(np.logical_or.accumulate(np.flip(surf, 0), axis=0), 0)
     return b
 
 
@@ -571,7 +653,7 @@ def normalise(mesh, height=None, scale=1.0, turn=0.0):
     return m.transformed(lambda v: (v - centre) * s)
 
 
-def convert(mesh, parts=190, colours=8, samples=400000, name="Objet", fine_cells=120, smooth=2):
+def convert(mesh, parts=190, colours=8, samples=400000, name="Objet", fine_cells=120, smooth=2, cylinders=True):
     P, C, NRM = sample(mesh, samples)
     # The palette from the samples themselves (a cell's mean would mix two colours
     # where they meet), each sample then labelled by its nearest colour. At each
@@ -597,8 +679,9 @@ def convert(mesh, parts=190, colours=8, samples=400000, name="Objet", fine_cells
     # the room between stilts, stay open. A box cell is then solid when the fine
     # cells fill 30 % of it or more, or when something crosses it from face to
     # opposite face (a pole, a leg, a thin roof or flag), so thin parts stay.
-    fine = Grid(lo, hi, extent / fine_cells)
-    fsolid = solid_of(fine, P)[1]
+    ball = max(2, round(fine_cells * BALL))
+    fine = Grid(lo, hi, extent / fine_cells, margin=ball + 2)
+    fsolid = solid_of(fine, P, ball)[1]
     front = fsolid[fine.cells(P + NRM * fine.c * 1.01)]
     back = fsolid[fine.cells(P - NRM * fine.c * 1.01)]
     seen = ~(front & back)  # a face between two pieces of the model, hidden, has solid on both sides
@@ -640,9 +723,14 @@ def convert(mesh, parts=190, colours=8, samples=400000, name="Objet", fine_cells
             allowed = np.where(lab.ravel() >= 0, bits.sum(1) | (1 << np.maximum(lab.ravel(), 0)), 0)
             allowed[lab.ravel() == INSIDE] = -1
             allowed = allowed.reshape(shape)
+            rounds = _round_parts(solid, lab, fsolid, s, fine, K) if cylinders else []
+            for r in rounds:
+                allowed[r["cells"]] = 0
             boxes = boxes_of(lab, allowed)
-            tried.append((cells, K, len(boxes)))
-            if len(boxes) <= parts or cells <= 6:
+            count = len(boxes) + len(rounds)
+            cost = BOX_COST * len(boxes) + sum(part_cost(r["part"]) for r in rounds)
+            tried.append((cells, K, len(boxes), len(rounds)))
+            if (count <= parts and cost <= COST_MAX) or cells <= 6:
                 done = True
                 break
         if not done:
@@ -666,8 +754,171 @@ def convert(mesh, parts=190, colours=8, samples=400000, name="Objet", fine_cells
         out.append({"t": "box", "at": [r2(x), r2(y), r2(z)],
                     "size": [max(r2(size[0]), 0.02), max(r2(size[1]), 0.02), max(r2(size[2]), 0.02)],
                     "color": hex_of_lin(pal[colour])})
+    for r in rounds:
+        p = dict(r["part"])
+        p["color"] = hex_of_lin(pal[r["colour"]])
+        out.append({k: p[k] for k in ("t", "at", "size", "color", "top", "sides") if k in p})
     recipe = {"name": name[:60], "hit": "solid", "parts": out}
-    return recipe, {"cells_across": cells, "cell_m": round(c, 3), "tries": tried, "colours": [hex_of_lin(p) for p in pal]}
+    return recipe, {"cells_across": cells, "cylinders": len(rounds), "cell_m": round(c, 3), "tries": tried, "colours": [hex_of_lin(p) for p in pal]}
+
+
+def best_of(mesh, tries=5, parts=190, colours=8, name="Objet"):
+    """convert() on a few fine grids of slightly different sizes, the recipe
+    closest to the model kept (its F-score at 1 %, then at 3 %). Where the cells
+    fall against the model's faces decides much: on the game's objects, the same
+    model scored from 0.48 to 0.75 at 1 % from one grid to the next."""
+    sizes = [120 + 4 * (i // 2 + 1) * (1 if i % 2 == 0 else -1) for i in range(tries - 1)]
+    best = None
+    for fc in [120] + sizes:
+        recipe, info = convert(mesh, parts, colours, name=name, fine_cells=fc)
+        if tries == 1:
+            return recipe, info
+        sc = scores(mesh, recipe_mesh(recipe))
+        key = (sc["1%"]["f"], sc["3%"]["f"])
+        info["fine_cells"] = fc
+        if best is None or key > best[0]:
+            best = (key, recipe, info)
+    best[2]["grids_tried"] = tries
+    return best[1], best[2]
+
+
+def _round_parts(solid, lab, fsolid, s, fine, K):
+    """Round columns as cylinders and cones (FORMAT's `cyl`, `top` the ratio of the
+    top's width to the base's): a tank, a stupa's bell, a spire, a trunk, a pot.
+    In each layer of cells, the pieces of solid that are round (their cells fill
+    62 to 90 % of their square bounds, at least 4 cells across: a square fills
+    all of it) are followed upwards while their centre stays put; a column is cut
+    where its colour changes or its width stops changing evenly, and each stretch
+    becomes one part, its width measured on the fine grid, kept only when the
+    part drawn back in cells covers three quarters of what it replaces. Returns
+    [{"part", "colour", "cells"}], the cells (a mask) for the boxes to leave."""
+    Y, Z, X = solid.shape
+    BIG = np.iinfo(np.int64).max
+    lab2 = np.where(solid, np.arange(solid.size).reshape(solid.shape), BIG)
+    while True:  # the pieces of each layer: the least index spread over 4 neighbours
+        m = lab2.copy()
+        m[:, 1:] = np.minimum(m[:, 1:], lab2[:, :-1])
+        m[:, :-1] = np.minimum(m[:, :-1], lab2[:, 1:])
+        m[:, :, 1:] = np.minimum(m[:, :, 1:], lab2[:, :, :-1])
+        m[:, :, :-1] = np.minimum(m[:, :, :-1], lab2[:, :, 1:])
+        m = np.where(solid, m, BIG)
+        if np.array_equal(m, lab2):
+            break
+        lab2 = m
+    ys, zs, xs = np.nonzero(solid)
+    ids, inv = np.unique(lab2[ys, zs, xs], return_inverse=True)
+    n = len(ids)
+    area = np.bincount(inv, minlength=n)
+    cx = np.bincount(inv, weights=xs, minlength=n) / area
+    cz = np.bincount(inv, weights=zs, minlength=n) / area
+    layer = np.zeros(n, dtype=int)
+    layer[inv] = ys
+    x0 = np.full(n, X); x1 = np.full(n, -1); z0 = np.full(n, Z); z1 = np.full(n, -1)
+    np.minimum.at(x0, inv, xs); np.maximum.at(x1, inv, xs)
+    np.minimum.at(z0, inv, zs); np.maximum.at(z1, inv, zs)
+    w, d = x1 - x0 + 1, z1 - z0 + 1
+    fill = area / (w * d)
+    round_ = (w >= 4) & (d >= 4) & (np.abs(w - d) <= np.maximum(1, 0.2 * np.maximum(w, d))) & (fill >= 0.62) & (fill <= 0.9)
+    # Follow them upwards.
+    columns = []
+    open_ = {}  # comp of the layer below -> column
+    for y in range(Y):
+        now = {}
+        for c in np.nonzero(round_ & (layer == y))[0]:
+            col = None
+            for b, cl in open_.items():
+                if math.hypot(cx[b] - cx[c], cz[b] - cz[c]) <= 1.0 and 0.6 <= w[c] / w[b] <= 1.6 and cl[-1] == b:
+                    col = cl
+                    break
+            if col is None:
+                col = []
+                columns.append(col)
+            col.append(c)
+            now[c] = col
+        open_ = now
+    # The fine grid, whole cells of s.
+    f = np.pad(fsolid, ((0, -fsolid.shape[0] % s), (0, -fsolid.shape[1] % s), (0, -fsolid.shape[2] % s)))
+    fc = fine.c
+    c_ = fine.c * s
+    out = []
+    for col in columns:
+        if len(col) < 2:
+            continue
+        info = []
+        for c in col:
+            mask = np.zeros((Z, X), dtype=bool)
+            sel = inv == c
+            mask[zs[sel], xs[sel]] = True
+            fm = np.kron(mask, np.ones((s, s), dtype=bool))
+            y = layer[c]
+            fl = f[y * s:(y + 1) * s][:, fm]
+            a = fl.sum() / s  # fine cells per fine layer
+            labs = lab[y][mask]
+            labs = labs[labs >= 0]
+            colour = int(np.bincount(labs, minlength=K).argmax()) if len(labs) else -1
+            fz, fx = np.nonzero(fm)
+            wts = f[y * s:(y + 1) * s][:, fm].sum(0)
+            if wts.sum() == 0:
+                info = None
+                break
+            ccx = fine.o[0] + (np.average(fx, weights=wts) + 0.5) * fc
+            ccz = fine.o[2] + (np.average(fz, weights=wts) + 0.5) * fc
+            info.append({"y": y, "d": 2 * math.sqrt(a / math.pi) * fc, "x": ccx, "z": ccz, "colour": colour, "mask": mask})
+        if not info:
+            continue
+        i = 0
+        while i < len(info) - 1:
+            j = i + 1
+            best = None
+            while j < len(info):
+                seg = info[i:j + 1]
+                if seg[-1]["colour"] != seg[0]["colour"] or seg[-1]["y"] != seg[-2]["y"] + 1:
+                    break
+                yy = np.array([q["y"] + 0.5 for q in seg])
+                dd = np.array([q["d"] for q in seg])
+                k, b0 = np.polyfit(yy, dd, 1)
+                if np.max(np.abs(k * yy + b0 - dd)) > 0.6 * c_:
+                    break
+                mx = np.mean([q["x"] for q in seg]); mz = np.mean([q["z"] for q in seg])
+                if max(math.hypot(q["x"] - mx, q["z"] - mz) for q in seg) > 0.6 * c_:
+                    break
+                best = (j, k, b0, mx, mz)
+                j += 1
+            if best is None:
+                i += 1
+                continue
+            j, k, b0, mx, mz = best
+            seg = info[i:j + 1]
+            ya, yb = seg[0]["y"], seg[-1]["y"] + 1
+            d0, d1 = k * ya + b0, k * yb + b0
+            if d0 < 0.05 or d1 < 0 or d1 / d0 > 2.0 or seg[0]["colour"] < 0:
+                i += 1
+                continue
+            # Drawn back in cells, does it cover what it replaces?
+            gx = fine.o[0] + (np.arange(X) + 0.5) * c_
+            gz = fine.o[2] + (np.arange(Z) + 0.5) * c_
+            inter = union = 0
+            for q in seg:
+                r = (k * (q["y"] + 0.5) + b0) / 2
+                disc = (gx[None, :] - mx) ** 2 + (gz[:, None] - mz) ** 2 <= r * r
+                inter += int((disc & q["mask"]).sum())
+                union += int((disc | q["mask"]).sum())
+            if union == 0 or inter / union < 0.75:
+                i += 1
+                continue
+            y = fine.o[1] + ya * c_
+            h = (yb - ya) * c_
+            if y < fine.ground:
+                h -= fine.ground - y
+                y = fine.ground
+            cells = np.zeros(solid.shape, dtype=bool)
+            for q in seg:
+                cells[q["y"]][q["mask"]] = True
+            part = {"t": "cyl", "at": [r2(mx), r2(y), r2(mz)], "size": [r2(d0), r2(h), r2(d0)],
+                    "top": round(min(max(d1 / d0, 0.0), 2.0), 2), "sides": 16 if d0 >= 1.5 else 12}
+            out.append({"part": part, "colour": seg[0]["colour"], "cells": cells})
+            i = j + 1
+    return out
 
 
 def _coarsen(fsolid, s):
@@ -929,6 +1180,16 @@ def selftest():
     assert np.allclose(hi - lo, [2, 1, 2], atol=0.1), (lo, hi)
     vol = sum(p["size"][0] * p["size"][1] * p["size"][2] for p in out["parts"])
     assert abs(vol - 4.0) < 0.6, (vol, out["parts"])  # a fine cell (6.7 cm here) of rounding on a side
+    # A round tank on a cone: cylinders come back as cylinders, near their size.
+    r = {"name": "t", "parts": [
+        {"t": "cyl", "at": [0, 0, 0], "size": [3, 3, 3], "sides": 24, "color": "#c0c0c0"},
+        {"t": "cyl", "at": [0, 3, 0], "size": [3, 2, 3], "top": 0, "sides": 24, "color": "#c03020"}]}
+    out, info = convert(recipe_mesh(r), samples=150000, fine_cells=60)
+    cyls = [p for p in out["parts"] if p["t"] == "cyl"]
+    assert cyls, out["parts"]
+    big = max(cyls, key=lambda p: p["size"][0] * p["size"][1])
+    assert abs(big["size"][0] - 3) < 0.4 and big["size"][1] > 1.5, big
+    assert len(out["parts"]) < 40, len(out["parts"])
     # The FORMAT's cylinder with 4 sides is exactly the rectangle l x p.
     t = part_triangles({"t": "cyl", "at": [0, 0, 0], "size": [3, 1, 2], "sides": 4})
     assert np.allclose(t.reshape(-1, 3).min(0), [-1.5, 0, -1]) and np.allclose(t.reshape(-1, 3).max(0), [1.5, 1, 1])
@@ -955,6 +1216,7 @@ def main(argv):
     ap.add_argument("--id", default="", help="write {kinds: {id: recipe}} instead of the recipe alone")
     ap.add_argument("--parts", type=int, default=190, help="at most this many boxes (FORMAT: 200)")
     ap.add_argument("--colours", type=int, default=8, help="at most this many colours")
+    ap.add_argument("--tries", type=int, default=5, help="grids tried, the closest recipe kept (1: one, faster)")
     ap.add_argument("--out", help="write the recipe there instead of printing it")
     ap.add_argument("--report", help="write the measure there (JSON)")
     ap.add_argument("--picture", help="write the model and the recipe side by side there (PNG)")
@@ -965,7 +1227,7 @@ def main(argv):
     if a.model:
         mesh = normalise(read_glb(a.model), a.height, a.scale, a.turn)
         name = a.name or os.path.splitext(os.path.basename(a.model))[0].replace("_", " ")
-        recipe, info = convert(mesh, a.parts, a.colours, name=name)
+        recipe, info = best_of(mesh, a.tries, a.parts, a.colours, name=name)
         rmesh = recipe_mesh(recipe)
     else:
         recipe = load_recipe(a.recipe)
