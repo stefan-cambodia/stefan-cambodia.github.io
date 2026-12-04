@@ -560,6 +560,30 @@ la bibliothèque partagée (« Statue équestre de Kampot (recette) », 156 piè
 [`recipes/statue_equestre_kampot.py`](recipes/statue_equestre_kampot.py) l'écrit à partir
 des mêmes mesures. Posées côte à côte, les deux se comparent.
 
+**Une recette tirée d'un modèle 3D** (étape 28) :
+[`recipes/from_mesh.py`](recipes/from_mesh.py) réécrit en boîtes colorées un modèle
+`.glb`, tel que [Chantrea 3D Factory](https://github.com/stefan-cambodia/3dfactory) les fait
+à partir de photos (photogrammétrie, TripoSR, TRELLIS) ou tel que n'importe quel programme
+les exporte. La forme vient du modèle, rien n'est inventé ; la recette (190 pièces au plus,
+8 couleurs au plus) se colle dans l'atelier par « La recette en texte (JSON) », puis se
+corrige à la main. Il ne demande que numpy et Pillow, et rend la même recette pour le même
+fichier.
+
+```
+python3 recipes/from_mesh.py modele.glb --height 6.5 --name "Stupa" > recette.json
+python3 recipes/from_mesh.py modele.glb --picture cote-a-cote.png --report mesure.json
+python3 recipes/from_mesh.py selftest
+```
+
+Un modèle génératif n'a pas d'échelle : `--height` lui donne sa hauteur en mètres
+(`--scale` sinon, 1 par défaut), `--turn` tourne sa face avant vers `+Z`. La mesure
+(`--report`, et l'image `--picture` : le modèle et la recette de face, de côté et de trois
+quarts) est le score F de surface, à 1 % et à 3 % de la taille de l'objet : la part de la
+surface visible de chacun à moins de cette distance de l'autre. Sur six objets du jeu
+exportés en GLB (`tools/export_prop_glb.gd` de 3D Buggy), le 4 décembre : à 3 %, 0,93 à
+1,0 ; à 1 %, 0,44 (château d'eau, charpente ajourée) à 0,90 (maison des esprits), 0,67 pour
+la statue de Kampot contre 0,94 pour sa recette faite à la main.
+
 ## La médiathèque (partagée avec phlov)
 
 Les photos et vidéos géolocalisées de l'auteur forment **une seule médiathèque** pour cet
