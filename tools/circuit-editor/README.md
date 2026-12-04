@@ -984,11 +984,9 @@ reste du réseau est simulé.
 - **Overpass peut être lent ou saturé** ; l'éditeur change de serveur et le dit. Pour une zone
   déjà chargée un jour sur cet ordinateur, il n'en dépend plus
   ([Les routes gardées](#les-routes-gardées)).
-- **L'envoi à GitHub n'a été essayé que contre une API simulée**, faute de jeton pendant le
-  développement (les en-têtes CORS et la forme des réponses ont été contrôlés sur l'API
-  réelle, sans authentification). Le premier envoi réel est à surveiller.
-- **Le délai d'une mise à jour du catalogue n'est pas mesuré** ; celui d'une première
-  publication l'est (section Publication).
-- **Pas de suppression** : retirer un circuit publié se fait à la main, dans le dépôt
-  (son fichier et sa ligne de `tracks/index.json`).
+- **Renvoyer un circuit sans changer sa route** (objets, recettes, décor, photos : hors du
+  hash) : le catalogue le date à nouveau, mais un téléphone qui l'a déjà ne propose
+  « Mettre à jour » que si le hash change. Il faut le supprimer du téléphone et le
+  télécharger de nouveau (corrigé dans 3D Buggy par la PR #38, pas encore fusionnée :
+  le jeu retient la date de l'entrée du catalogue).
 - La largeur indiquée par la carte n'est utilisée que pour les ponts.
