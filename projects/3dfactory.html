@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<meta name="description" content="Chantrea 3D Factory: a workshop on one Linux laptop that turns photos of a real object into a textured 3D model a Godot game can load. Photogrammetry on the processor (pycolmap, OpenMVS), finishing in Blender, a check in Godot, and a generative fallback from one or two photos (TripoSR, TRELLIS.2) on Intel Arc graphics, without CUDA. Validated on synthetic images; first real photos on 4 December 2026.">
+<title data-en="Chantrea 3D Factory, from photos to game models — Chantrea Systems" data-fr="Chantrea 3D Factory, des photos aux modèles de jeu — Chantrea Systems" data-km="Chantrea 3D Factory ពីរូបថតទៅគំរូសម្រាប់ហ្គេម — Chantrea Systems">Chantrea 3D Factory, from photos to game models — Chantrea Systems</title>
+<link rel="icon" type="image/svg+xml" href="../assets/logo/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&family=Kantumruy+Pro:wght@300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../games/game.css">
+<script src="../games/game.js"></script>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="brand" href="../" aria-label="Chantrea Systems"><img class="brand-logo" src="../assets/logo/chantrea-mark.svg" alt="" width="56" height="43"><span class="brand-name"><span class="brand-word">chantrea<i>_</i></span><span class="brand-sub"><span>SYSTEMS</span><span lang="km">ចន្ទ្រា</span></span></span></a>
+<div class="nav-right"><a class="back" href="../#dev">← <span data-l="en">In development</span><span data-l="fr">En développement</span><span data-l="km">កំពុងអភិវឌ្ឍ</span></a><button class="lang" id="langBtn">EN / FR / ខ្មែរ</button></div>
+</div></header>
+<main class="wrap">
+
+<div class="hero">
+<div class="kicker"><span data-l="en">In development</span><span data-l="fr">En développement</span><span data-l="km">កំពុងអភិវឌ្ឍ</span> / 05</div>
+<h1>Chantrea 3D Factory</h1>
+<div class="alias">3dfactory · <span data-l="en">photos to game models</span><span data-l="fr">des photos aux modèles de jeu</span><span data-l="km">ពីរូបថតទៅគំរូសម្រាប់ហ្គេម</span></div>
+<p class="lead" data-l="en">A workshop on one laptop that turns photos of a real object into a textured 3D model, cleaned up, light enough for a game and checked by Godot. Twenty to forty photos taken round the object give a measured shape by photogrammetry, which runs on the processor; Blender finishes the model without opening its window, and Godot 4 must load it before it enters the library. When there are only one or two photos, two generative engines, TripoSR and TRELLIS.2, make a model on the laptop’s Intel Arc graphics: its hidden sides are invented and it has no scale, so it is marked “generated, not measured”. No CUDA anywhere. The chain is validated on synthetic images; the first real photos came on 4 December 2026.</p>
+<p class="lead" data-l="fr">Un atelier sur un seul ordinateur portable, qui transforme des photos d’un objet réel en modèle 3D texturé, nettoyé, assez léger pour un jeu et contrôlé par Godot. Vingt à quarante photos prises autour de l’objet donnent une forme mesurée par photogrammétrie, qui tourne sur le processeur ; Blender finit le modèle sans ouvrir sa fenêtre, et Godot 4 doit le charger avant qu’il entre dans la bibliothèque. Quand il n’y a qu’une ou deux photos, deux moteurs génératifs, TripoSR et TRELLIS.2, font un modèle sur la carte graphique Intel Arc du portable : ses faces cachées sont inventées et il n’a pas d’échelle, il est donc marqué « généré, non mesuré ». Nulle part de CUDA. La chaîne est validée sur des images de synthèse ; les premières vraies photos sont arrivées le 4 décembre 2026.</p>
+<p class="lead" data-l="km">រោងជាងមួយនៅលើកុំព្យូទ័រយួរដៃតែមួយ ដែលបំប្លែងរូបថតនៃវត្ថុពិតមួយ ទៅជាគំរូ 3D ដែលមានវាយនភាព ត្រូវបានសម្អាត ស្រាលល្មមសម្រាប់ហ្គេម និងត្រួតពិនិត្យដោយ Godot។ រូបថតពីម្ភៃទៅសែសិប ដែលថតជុំវិញវត្ថុ ផ្តល់រូបរាងដែលវាស់បាន តាមរយៈ photogrammetry ដែលដំណើរការលើ processor។ Blender បញ្ចប់គំរូដោយមិនបើកបង្អួចរបស់វា ហើយ Godot 4 ត្រូវតែផ្ទុកវាបាន មុនពេលវាចូលក្នុងបណ្ណាល័យ។ ពេលមានរូបថតតែមួយ ឬពីរ ម៉ាស៊ីនបង្កើតពីរ គឺ TripoSR និង TRELLIS.2 បង្កើតគំរូមួយលើកាតក្រាហ្វិក Intel Arc របស់កុំព្យូទ័រ៖ ផ្នែកដែលមើលមិនឃើញរបស់វា ត្រូវបានបង្កើតដោយការស្មាន ហើយវាគ្មានមាត្រដ្ឋានទេ ដូច្នេះវាត្រូវបានសម្គាល់ថា «បង្កើតឡើង មិនបានវាស់»។ គ្មាន CUDA នៅកន្លែងណាទេ។ ខ្សែសង្វាក់នេះ ត្រូវបានផ្ទៀងផ្ទាត់លើរូបភាពសំយោគ ហើយរូបថតពិតដំបូង បានមកដល់នៅថ្ងៃទី 4 ខែធ្នូ ឆ្នាំ 2026។</p>
+<div class="tags"><span class="tag p">Linux</span><span class="tag t" data-l="en">Tools</span><span class="tag t" data-l="fr">Outils</span><span class="tag t" data-l="km">ឧបករណ៍</span><span class="tag">Python</span><span class="tag">COLMAP</span><span class="tag">OpenMVS</span><span class="tag">Blender</span><span class="tag">Godot 4</span><span class="tag">Intel Arc</span></div>
+<div class="actions"><a class="btn primary" href="https://github.com/stefan-cambodia/3dfactory" target="_blank" rel="noopener noreferrer"><span data-l="en">View repository</span><span data-l="fr">Voir le dépôt</span><span data-l="km">មើលឃ្លាំងកូដ</span> ↗</a><a class="btn secondary" href="../history/3dfactory.html"><span data-l="en">History</span><span data-l="fr">Historique</span><span data-l="km">ប្រវត្តិ</span> →</a></div>
+</div>
+
+<div class="stats">
+<div class="stat"><strong>1.9 mm</strong><span data-l="en">Median error, synthetic object of 2.65 m</span><span data-l="fr">Écart médian, objet de synthèse de 2,65 m</span><span data-l="km">គម្លាតមធ្យម លើវត្ថុសំយោគ 2.65 ម៉ែត្រ</span></div>
+<div class="stat"><strong>96 %</strong><span data-l="en">Of its visible surface found</span><span data-l="fr">De sa surface visible retrouvée</span><span data-l="km">នៃផ្ទៃដែលមើលឃើញ ត្រូវបានរកឃើញ</span></div>
+<div class="stat"><strong>12 min</strong><span data-l="en">One photo to a model, TRELLIS.2 on Intel Arc</span><span data-l="fr">D’une photo à un modèle, TRELLIS.2 sur Intel Arc</span><span data-l="km">ពីរូបថតមួយទៅគំរូមួយ TRELLIS.2 លើ Intel Arc</span></div>
+<div class="stat"><strong>43</strong><span data-l="en">Tests passing, one skipped</span><span data-l="fr">Tests réussis, un sauté</span><span data-l="km">ការធ្វើតេស្តជោគជ័យ មួយត្រូវបានរំលង</span></div>
+</div>
+
+<div data-l="en">
+<section>
+<div class="kicker">The idea</div>
+<h2>A real object, in the game.</h2>
+<p>3D Buggy builds its scenery objects from code or from recipes of simple shapes, piece by piece. The Factory is to bring in real objects as well: a statue, a stall, a piece of furniture, photographed and turned into a model light enough for a phone. It was started on 3 December 2026 with an audit of the laptop it runs on, an Intel Core Ultra 7 with Intel Arc integrated graphics and 15 GiB of memory shared with them; its repository, public, opened the next morning. The games it aims at are 3D Buggy and Cambodia Rally; the adapter that hands a model to each game is still to write, and the library it fills belongs to no game.</p>
+<p>The audit settled the route. Dense photogrammetry has no path on an Intel graphics card: COLMAP’s dense step and Meshroom need CUDA, and Gaussian splatting needs CUDA and gives no mesh. So the photos are aligned with pycolmap and turned into a mesh and a texture with OpenMVS, both on the processor; the graphics card serves Blender and the generative engines.</p>
+</section>
+
+<section>
+<div class="kicker">The chain</div>
+<h2>One command, seven steps.</h2>
+<p>Everything goes through <code>chantrea-3d</code>: <code>import</code>, <code>analyze</code>, <code>reconstruct</code>, <code>optimize</code>, <code>export</code>, <code>publish</code>, or <code>run</code> for all of it at once, with <code>status</code> to see where each object stands and <code>doctor</code> to check the tools, the disks, the memory and the power.</p>
+<div class="table-wrap"><table>
+<tr><th>Step</th><th>What happens</th></tr>
+<tr><td>Import</td><td>The photos are copied and checked by their fingerprint; the originals are never touched. JPEG, PNG, HEIC, TIFF or WebP; or a video of a slow tour of the object, of which the sharpest frame of each slice of time is kept, 80 by default, leaving out the moments when the camera does not move.</td></tr>
+<tr><td>Analysis</td><td>Blur measured in pixels and by direction, to catch a shake as well; burnt or blocked areas; near-identical photos; camera, size and focal length of the batch. An unreadable or clearly blurred photo is set aside; under 5 photos the command stops and points to the generative way.</td></tr>
+<tr><td>Preparation</td><td>Working copies, upright, in sRGB JPEG, 3,200 pixels at most, without their GPS position.</td></tr>
+<tr><td>Reconstruction</td><td>Alignment with pycolmap, dense point cloud and mesh with OpenMVS, the ground cut away by the Factory’s own code, texture with OpenMVS, and a check that the texture is not black. With <code>--align-only</code>, it only says which photos fit together; under 5, it stops before the long computing and says how to take the photos.</td></tr>
+<tr><td>Finishing</td><td>In Blender without its window: cleaning, the model stood upright and set on the ground, put to scale when one real dimension is given (<code>--height</code> or <code>--longest</code>, in metres), reduced to about 5,000 triangles for the game, texture reduced, a preview picture.</td></tr>
+<tr><td>Export</td><td><code>model_high.glb</code>, <code>model_game.glb</code>, <code>preview.png</code> and <code>metadata.json</code>, after Godot 4.7.2 has loaded both models without an error.</td></tr>
+<tr><td>Publication</td><td>Into a library with its catalogue. A model Godot has not loaded is refused, a published one is not overwritten without <code>--replace</code>, and the record carries no disk path, no photo name and no position.</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="kicker">From one or two photos</div>
+<h2>Generated, not measured.</h2>
+<p>Two engines, in an environment of their own: TripoSR on PyTorch for Intel graphics (XPU), and TRELLIS.2 through trellis.cpp on Vulkan, which also takes a second photo with its angle. The object is cut out of its background first; a cut-out retouched by hand can be given instead. On the same synthetic view, set against the true shape:</p>
+<div class="table-wrap"><table>
+<tr><th></th><th>TripoSR</th><th>TRELLIS.2, 512, q4</th></tr>
+<tr><td>Time</td><td>3 to 4 min</td><td>12 min</td></tr>
+<tr><td>Godot loads both models</td><td>yes</td><td>yes</td></tr>
+<tr><td>Median error, set as it comes</td><td>5.2 cm on 2.65 m</td><td>11.6 cm: it came out tilted by 54°</td></tr>
+<tr><td>Median error, turned freely</td><td>5.2 cm</td><td>6.7 cm</td></tr>
+<tr><td>Colours</td><td>blurred, washed out</td><td>sharp, more saturated than the photo</td></tr>
+</table></div>
+<p>TRELLIS.2 needed two changes on this laptop. The graphics driver cancels any work left more than 20 seconds in its queue, and the first run ended after 3 min 24 s in a “GPU hang”: the work is now sent in pieces. And Godot refused the texture Blender wrote back with a colour profile: the model goes through an OBJ with a JPEG texture written by Pillow. The run is stopped by itself if the memory, the swap or the battery fall below their limits. TripoSR needed three fixes of its own, the same texture trap among them. From a front view, which hides the object’s depth, TripoSR made it half as deep as it is (14.2 cm of median error); from three quarters, 5.2 cm.</p>
+</section>
+
+<section>
+<div class="kicker">First real photos</div>
+<h2>A park in Kampot, and a statue in a game.</h2>
+<p>On 4 December, 22 photos taken with a phone in a park of Kampot: all sharp, but only 4 fit together. They go round the park, not round one object, and photogrammetry needs 20 to 40 photos of the same object, each overlapping the next. The analysis had said “ok” because it judges each photo, not how they overlap; the command now finds out by aligning first and stops there, with a message that explains how to take the photos.</p>
+<p>From the same batch, the generative engines made one of the park’s statues. TripoSR, from one photo, in 2 minutes: the base right, the figure rough. TRELLIS.2, from one photo, in 10 minutes: recognisable and upright. From a photo of the front and one of the back, in 17 minutes, what is seen only from behind takes its true shape. There is no measured truth for this statue: that is a judgement by eye.</p>
+<p>The <a href="circuit-editor.html">circuit editor</a> took it from there the same day. Its <code>from_mesh.py</code> rewrote a Factory model of the statue, made by TripoSR from one front photo, as a recipe of 140 simple parts that 3D Buggy builds, its height of 7.2 m given by hand since a generated model has no scale. Placed on a test circuit, it builds in 158 ms on the phone and the autopilot finishes the race; it is in the site’s shared object library.</p>
+</section>
+
+<section>
+<div class="kicker">Within the laptop’s means</div>
+<h2>It checks before it starts.</h2>
+<p>Before each heavy step the Factory checks the free disk space, the available memory and the power: on battery under 20 %, nothing heavy is written to the data disk. Only one heavy job runs at a time, a step already done is not done again, and the number of threads for feature extraction is worked out from the memory it may use. The work data — photos, intermediate files, the library — live on an external disk; the code and the tests stay on the laptop.</p>
+</section>
+
+<section>
+<div class="kicker">Where it stands</div>
+<h2>Proven on synthetic images, not yet on a real object.</h2>
+<div class="table-wrap"><table>
+<tr><th>Part</th><th>State on 4 December 2026</th></tr>
+<tr><td>Photogrammetry</td><td>Validated end to end by the command on 24 synthetic views of a known object rendered by Blender: 24 photos aligned on 24, median error of 1.9 to 2.2 mm from one run to another, 96 % of the visible surface, scale from a given height 0.2 % off. Not yet run on 20 to 40 real photos of one object.</td></tr>
+<tr><td>Video</td><td>Tried on a video made from the synthetic views: frames as sharp as the photos. Not yet on a real phone video; the conversion of an HDR video is not checked for its colours.</td></tr>
+<tr><td>Generative</td><td>Both engines run on the Intel card and their models load in Godot. TRELLIS.2’s exact attention mode, slower, is not tried; SF3D is not tried; righting a tilted model automatically was tried and set aside.</td></tr>
+<tr><td>Finishing</td><td>Still to do: a new UV unwrap, texture baking, levels of detail and fine collisions.</td></tr>
+<tr><td>Games</td><td>The adapters for 3D Buggy and Cambodia Rally are still to write. The analysis thresholds were set on synthetic images and are to be checked on real photos.</td></tr>
+</table></div>
+</section>
+</div>
+
+<div data-l="fr">
+<section>
+<div class="kicker">L’idée</div>
+<h2>Un objet réel, dans le jeu.</h2>
+<p>3D Buggy construit ses objets de décor en code ou à partir de recettes de formes simples, pièce par pièce. La Factory doit y faire entrer aussi des objets réels : une statue, un étal, un meuble, photographiés et transformés en un modèle assez léger pour un téléphone. Elle a commencé le 3 décembre 2026 par un audit du portable sur lequel elle tourne, un Intel Core Ultra 7 avec une carte graphique intégrée Intel Arc et 15 Gio de mémoire partagés avec elle ; son dépôt, public, a été ouvert le lendemain matin. Les jeux visés sont 3D Buggy et Cambodia Rally ; l’adaptateur qui remet un modèle à chaque jeu reste à écrire, et la bibliothèque qu’elle remplit n’appartient à aucun jeu.</p>
+<p>L’audit a fixé la route. La photogrammétrie dense n’a pas de chemin sur une carte graphique Intel : l’étape dense de COLMAP et Meshroom demandent CUDA, et le Gaussian splatting demande CUDA et ne donne pas de maillage. Les photos sont donc alignées avec pycolmap et transformées en maillage et en texture avec OpenMVS, tous deux sur le processeur ; la carte graphique sert à Blender et aux moteurs génératifs.</p>
+</section>
+
+<section>
+<div class="kicker">La chaîne</div>
+<h2>Une commande, sept étapes.</h2>
+<p>Tout passe par <code>chantrea-3d</code> : <code>import</code>, <code>analyze</code>, <code>reconstruct</code>, <code>optimize</code>, <code>export</code>, <code>publish</code>, ou <code>run</code> pour tout d’un coup, avec <code>status</code> pour voir où en est chaque objet et <code>doctor</code> pour vérifier les outils, les disques, la mémoire et l’alimentation.</p>
+<div class="table-wrap"><table>
+<tr><th>Étape</th><th>Ce qui se passe</th></tr>
+<tr><td>Import</td><td>Les photos sont copiées et vérifiées par leur empreinte ; les originaux ne sont jamais touchés. JPEG, PNG, HEIC, TIFF ou WebP ; ou une vidéo d’un tour lent de l’objet, dont on garde l’image la plus nette de chaque tranche de temps, 80 par défaut, en laissant de côté les moments où la caméra ne bouge pas.</td></tr>
+<tr><td>Analyse</td><td>Flou mesuré en pixels et par direction, pour voir aussi un bougé ; zones brûlées ou bouchées ; photos presque identiques ; appareil, taille et focale du lot. Une photo illisible ou nettement floue est écartée ; sous 5 photos, la commande s’arrête et renvoie vers la voie générative.</td></tr>
+<tr><td>Préparation</td><td>Des copies de travail, droites, en JPEG sRGB, de 3 200 pixels au plus, sans leur position GPS.</td></tr>
+<tr><td>Reconstruction</td><td>Alignement avec pycolmap, nuage dense et maillage avec OpenMVS, sol retiré par le code de la Factory, texture avec OpenMVS, et contrôle que la texture n’est pas noire. Avec <code>--align-only</code>, elle dit seulement quelles photos se raccordent ; sous 5, elle s’arrête avant le long calcul et explique comment prendre les photos.</td></tr>
+<tr><td>Finition</td><td>Dans Blender sans sa fenêtre : nettoyage, modèle mis debout et posé au sol, mis à l’échelle quand une dimension réelle est donnée (<code>--height</code> ou <code>--longest</code>, en mètres), réduit à environ 5 000 triangles pour le jeu, texture réduite, image d’aperçu.</td></tr>
+<tr><td>Export</td><td><code>model_high.glb</code>, <code>model_game.glb</code>, <code>preview.png</code> et <code>metadata.json</code>, une fois que Godot 4.7.2 a chargé les deux modèles sans erreur.</td></tr>
+<tr><td>Publication</td><td>Dans une bibliothèque avec son catalogue. Un modèle que Godot n’a pas chargé est refusé, un modèle publié n’est pas écrasé sans <code>--replace</code>, et la fiche ne porte ni chemin du disque, ni nom de photo, ni position.</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="kicker">D’une ou deux photos</div>
+<h2>Généré, non mesuré.</h2>
+<p>Deux moteurs, dans un environnement à part : TripoSR sur PyTorch pour carte Intel (XPU), et TRELLIS.2 par trellis.cpp sur Vulkan, qui prend aussi une deuxième photo avec son angle. L’objet est d’abord détouré ; un détourage retouché à la main peut être donné à la place. Sur la même vue de synthèse, comparés à la forme vraie :</p>
+<div class="table-wrap"><table>
+<tr><th></th><th>TripoSR</th><th>TRELLIS.2, 512, q4</th></tr>
+<tr><td>Durée</td><td>3 à 4 min</td><td>12 min</td></tr>
+<tr><td>Godot charge les deux modèles</td><td>oui</td><td>oui</td></tr>
+<tr><td>Écart médian, posé tel quel</td><td>5,2 cm sur 2,65 m</td><td>11,6 cm : sorti penché de 54°</td></tr>
+<tr><td>Écart médian, orientation libre</td><td>5,2 cm</td><td>6,7 cm</td></tr>
+<tr><td>Couleurs</td><td>floues, délavées</td><td>nettes, plus saturées que la photo</td></tr>
+</table></div>
+<p>TRELLIS.2 a demandé deux changements sur ce portable. Le pilote graphique annule tout travail resté plus de 20 secondes dans sa file, et le premier essai s’est arrêté au bout de 3 min 24 s sur un « GPU hang » : le travail est désormais envoyé par morceaux. Et Godot refusait la texture que Blender réécrivait avec un profil de couleur : le modèle passe par un OBJ avec une texture JPEG écrite par Pillow. Le calcul s’arrête de lui-même si la mémoire, le fichier d’échange ou la batterie passent sous leurs seuils. TripoSR a demandé trois corrections, dont le même piège de texture. D’une vue de face, qui cache la profondeur de l’objet, TripoSR l’a fait deux fois trop court (14,2 cm d’écart médian) ; de trois quarts, 5,2 cm.</p>
+</section>
+
+<section>
+<div class="kicker">Premières vraies photos</div>
+<h2>Un parc de Kampot, et une statue dans un jeu.</h2>
+<p>Le 4 décembre, 22 photos prises au téléphone dans un parc de Kampot : toutes nettes, mais 4 seulement se raccordent. Elles font le tour du parc, pas d’un objet, et la photogrammétrie demande 20 à 40 photos du même objet, chacune recouvrant largement la suivante. L’analyse disait « ok » parce qu’elle juge chaque photo, pas leur recouvrement ; la commande le vérifie désormais en alignant d’abord, et s’arrête là, avec un message qui explique comment prendre les photos.</p>
+<p>Du même lot, les moteurs génératifs ont fait l’une des statues du parc. TripoSR, d’une photo, en 2 minutes : le socle juste, la figure grossière. TRELLIS.2, d’une photo, en 10 minutes : reconnaissable et debout. D’une photo de face et d’une de dos, en 17 minutes, ce qui ne se voit que de dos prend sa vraie forme. Il n’existe pas de vérité mesurée pour cette statue : c’est un jugement à l’œil.</p>
+<p>L’<a href="circuit-editor.html">éditeur de circuits</a> a pris le relais le jour même. Son <code>from_mesh.py</code> a réécrit un modèle de la statue fait par la Factory, avec TripoSR à partir d’une photo de face, en une recette de 140 pièces simples que 3D Buggy construit, sa hauteur de 7,2 m donnée à la main puisqu’un modèle généré n’a pas d’échelle. Posée sur un circuit d’essai, elle se construit en 158 ms sur le téléphone et le pilote automatique finit la course ; elle est dans la bibliothèque d’objets partagée du site.</p>
+</section>
+
+<section>
+<div class="kicker">Selon les moyens du portable</div>
+<h2>Il vérifie avant de commencer.</h2>
+<p>Avant chaque étape lourde, la Factory vérifie l’espace libre sur le disque, la mémoire disponible et l’alimentation : sur batterie sous 20 %, rien de lourd n’est écrit sur le disque de données. Un seul calcul lourd tourne à la fois, une étape déjà faite n’est pas refaite, et le nombre de fils de l’extraction des points est calculé d’après la mémoire permise. Les données de travail — photos, fichiers intermédiaires, bibliothèque — vivent sur un disque externe ; le code et les tests restent sur le portable.</p>
+</section>
+
+<section>
+<div class="kicker">Où il en est</div>
+<h2>Éprouvé sur des images de synthèse, pas encore sur un vrai objet.</h2>
+<div class="table-wrap"><table>
+<tr><th>Partie</th><th>État au 4 décembre 2026</th></tr>
+<tr><td>Photogrammétrie</td><td>Validée de bout en bout par la commande sur 24 vues de synthèse d’un objet connu, rendues par Blender : 24 photos alignées sur 24, écart médian de 1,9 à 2,2 mm selon les essais, 96 % de la surface visible, échelle tirée d’une hauteur donnée à 0,2 % près. Pas encore essayée sur 20 à 40 vraies photos d’un objet.</td></tr>
+<tr><td>Vidéo</td><td>Essayée sur une vidéo fabriquée à partir des vues de synthèse : images aussi nettes que les photos. Pas encore sur une vraie vidéo de téléphone ; les couleurs de la conversion d’une vidéo HDR ne sont pas vérifiées.</td></tr>
+<tr><td>Génératif</td><td>Les deux moteurs tournent sur la carte Intel et leurs modèles se chargent dans Godot. Le mode d’attention exact de TRELLIS.2, plus lent, n’est pas essayé ; SF3D n’est pas essayé ; redresser automatiquement un modèle penché a été essayé et écarté.</td></tr>
+<tr><td>Finition</td><td>Restent à faire : un nouveau dépliage UV, la cuisson des textures, les niveaux de détail et les collisions fines.</td></tr>
+<tr><td>Jeux</td><td>Les adaptateurs pour 3D Buggy et Cambodia Rally restent à écrire. Les seuils de l’analyse ont été réglés sur des images de synthèse et sont à revoir sur de vraies photos.</td></tr>
+</table></div>
+</section>
+</div>
+
+<div data-l="km">
+<section>
+<div class="kicker">គំនិតដើម</div>
+<h2>វត្ថុពិតមួយ នៅក្នុងហ្គេម។</h2>
+<p>3D Buggy សាងសង់វត្ថុទេសភាពរបស់វា ដោយកូដ ឬពីរូបមន្តនៃរាងសាមញ្ញៗ មួយដុំម្តងៗ។ Factory នេះ គឺដើម្បីនាំវត្ថុពិតចូលទៅផងដែរ៖ រូបសំណាក តូប ឬគ្រឿងសង្ហារិម ដែលថតរូប ហើយបំប្លែងទៅជាគំរូមួយ ដែលស្រាលល្មមសម្រាប់ទូរស័ព្ទ។ វាបានចាប់ផ្តើមនៅថ្ងៃទី 3 ខែធ្នូ ឆ្នាំ 2026 ដោយការត្រួតពិនិត្យកុំព្យូទ័រយួរដៃ ដែលវាដំណើរការលើ គឺ Intel Core Ultra 7 ជាមួយកាតក្រាហ្វិកក្នុងតួ Intel Arc និងអង្គចងចាំ 15 GiB ដែលប្រើរួមគ្នាជាមួយកាតនោះ។ repository របស់វា ដែលជាសាធារណៈ ត្រូវបានបើកនៅព្រឹកបន្ទាប់។ ហ្គេមគោលដៅ គឺ 3D Buggy និង Cambodia Rally។ កម្មវិធីភ្ជាប់ ដែលបញ្ជូនគំរូទៅហ្គេមនីមួយៗ នៅមិនទាន់សរសេរនៅឡើយ ហើយបណ្ណាល័យដែលវាបំពេញ មិនមែនជារបស់ហ្គេមណាមួយទេ។</p>
+<p>ការត្រួតពិនិត្យនោះ បានកំណត់ផ្លូវ។ photogrammetry ក្រាស់ គ្មានផ្លូវលើកាតក្រាហ្វិក Intel ទេ៖ ជំហានក្រាស់របស់ COLMAP និង Meshroom ត្រូវការ CUDA ហើយ Gaussian splatting ត្រូវការ CUDA និងមិនផ្តល់ mesh ទេ។ ដូច្នេះ រូបថតត្រូវបានតម្រៀបដោយ pycolmap ហើយបំប្លែងទៅជា mesh និងវាយនភាពដោយ OpenMVS ទាំងពីរលើ processor។ កាតក្រាហ្វិក បម្រើឱ្យ Blender និងម៉ាស៊ីនបង្កើត។</p>
+</section>
+
+<section>
+<div class="kicker">ខ្សែសង្វាក់</div>
+<h2>ពាក្យបញ្ជាមួយ ប្រាំពីរជំហាន។</h2>
+<p>អ្វីៗទាំងអស់ឆ្លងកាត់ <code>chantrea-3d</code>៖ <code>import</code>, <code>analyze</code>, <code>reconstruct</code>, <code>optimize</code>, <code>export</code>, <code>publish</code> ឬ <code>run</code> សម្រាប់ទាំងអស់ក្នុងពេលតែមួយ ជាមួយ <code>status</code> ដើម្បីមើលថាវត្ថុនីមួយៗនៅដល់ណា និង <code>doctor</code> ដើម្បីពិនិត្យឧបករណ៍ ថាស អង្គចងចាំ និងថាមពល។</p>
+<div class="table-wrap"><table>
+<tr><th>ជំហាន</th><th>អ្វីដែលកើតឡើង</th></tr>
+<tr><td>នាំចូល</td><td>រូបថតត្រូវបានចម្លង ហើយពិនិត្យតាមស្នាមម្រាមដៃរបស់វា។ ឯកសារដើមមិនដែលត្រូវបានប៉ះពាល់ទេ។ JPEG, PNG, HEIC, TIFF ឬ WebP ឬវីដេអូនៃការដើរជុំវិញវត្ថុយឺតៗ ដែលរូបភាពច្បាស់បំផុតនៃចន្លោះពេលនីមួយៗត្រូវបានរក្សាទុក 80 តាមលំនាំដើម ដោយទុកចោលពេលដែលកាមេរ៉ាមិនផ្លាស់ទី។</td></tr>
+<tr><td>វិភាគ</td><td>ភាពព្រិលដែលវាស់ជាភីកសែល និងតាមទិស ដើម្បីចាប់ការញ័រផងដែរ តំបន់ភ្លឺពេក ឬងងឹតពេក រូបថតដែលស្ទើរតែដូចគ្នា និងកាមេរ៉ា ទំហំ និងប្រវែងកំណុំនៃរូបថតទាំងបាច់។ រូបថតដែលអានមិនបាន ឬព្រិលច្បាស់ ត្រូវបានដាក់ចេញ។ ក្រោម 5 រូប ពាក្យបញ្ជាឈប់ ហើយណែនាំទៅផ្លូវបង្កើត។</td></tr>
+<tr><td>រៀបចំ</td><td>ច្បាប់ចម្លងសម្រាប់ធ្វើការ ដែលត្រង់ ជា JPEG sRGB យ៉ាងច្រើន 3 200 ភីកសែល ដោយគ្មានទីតាំង GPS របស់វា។</td></tr>
+<tr><td>សាងសង់ឡើងវិញ</td><td>ការតម្រៀបដោយ pycolmap ពពកចំណុចក្រាស់ និង mesh ដោយ OpenMVS ដីត្រូវបានកាត់ចេញដោយកូដរបស់ Factory ផ្ទាល់ វាយនភាពដោយ OpenMVS និងការពិនិត្យថា វាយនភាពមិនខ្មៅ។ ជាមួយ <code>--align-only</code> វាគ្រាន់តែប្រាប់ថា រូបថតណាខ្លះភ្ជាប់គ្នា។ ក្រោម 5 រូប វាឈប់មុនការគណនាយូរ ហើយពន្យល់ពីរបៀបថតរូប។</td></tr>
+<tr><td>បញ្ចប់</td><td>នៅក្នុង Blender ដោយគ្មានបង្អួចរបស់វា៖ សម្អាត ដាក់គំរូឱ្យឈរត្រង់ និងដាក់លើដី ដាក់តាមមាត្រដ្ឋាន ពេលផ្តល់វិមាត្រពិតមួយ (<code>--height</code> ឬ <code>--longest</code> ជាម៉ែត្រ) បន្ថយមកប្រហែល 5 000 ត្រីកោណសម្រាប់ហ្គេម បន្ថយវាយនភាព និងរូបភាពមើលជាមុន។</td></tr>
+<tr><td>នាំចេញ</td><td><code>model_high.glb</code>, <code>model_game.glb</code>, <code>preview.png</code> និង <code>metadata.json</code> បន្ទាប់ពី Godot 4.7.2 បានផ្ទុកគំរូទាំងពីរ ដោយគ្មានកំហុស។</td></tr>
+<tr><td>ផ្សព្វផ្សាយ</td><td>ចូលទៅក្នុងបណ្ណាល័យមួយ ជាមួយបញ្ជីរបស់វា។ គំរូដែល Godot មិនបានផ្ទុក ត្រូវបានបដិសេធ គំរូដែលបានផ្សព្វផ្សាយ មិនត្រូវបានសរសេរជាន់ដោយគ្មាន <code>--replace</code> ទេ ហើយកំណត់ត្រារបស់វា មិនមានផ្លូវលើថាស ឈ្មោះរូបថត ឬទីតាំងណាមួយទេ។</td></tr>
+</table></div>
+</section>
+
+<section>
+<div class="kicker">ពីរូបថតមួយ ឬពីរ</div>
+<h2>បង្កើតឡើង មិនបានវាស់។</h2>
+<p>ម៉ាស៊ីនពីរ ក្នុងបរិស្ថានដាច់ដោយឡែក៖ TripoSR លើ PyTorch សម្រាប់កាតក្រាហ្វិក Intel (XPU) និង TRELLIS.2 តាមរយៈ trellis.cpp លើ Vulkan ដែលក៏ទទួលរូបថតទីពីរ ជាមួយមុំរបស់វាផងដែរ។ វត្ថុត្រូវបានកាត់ចេញពីផ្ទៃខាងក្រោយជាមុន ហើយអាចផ្តល់រូបដែលកាត់ និងកែដោយដៃជំនួសបាន។ លើទិដ្ឋភាពសំយោគដដែល ប្រៀបធៀបនឹងរូបរាងពិត៖</p>
+<div class="table-wrap"><table>
+<tr><th></th><th>TripoSR</th><th>TRELLIS.2, 512, q4</th></tr>
+<tr><td>រយៈពេល</td><td>3 ទៅ 4 នាទី</td><td>12 នាទី</td></tr>
+<tr><td>Godot ផ្ទុកគំរូទាំងពីរ</td><td>បាន</td><td>បាន</td></tr>
+<tr><td>គម្លាតមធ្យម ដាក់ដូចដែលវាចេញមក</td><td>5.2 សង់ទីម៉ែត្រ លើ 2.65 ម៉ែត្រ</td><td>11.6 សង់ទីម៉ែត្រ៖ វាចេញមកទ្រេត 54°</td></tr>
+<tr><td>គម្លាតមធ្យម បង្វិលដោយសេរី</td><td>5.2 សង់ទីម៉ែត្រ</td><td>6.7 សង់ទីម៉ែត្រ</td></tr>
+<tr><td>ពណ៌</td><td>ព្រិល និងស្លេក</td><td>ច្បាស់ ប៉ុន្តែដិតជាងរូបថត</td></tr>
+</table></div>
+<p>TRELLIS.2 ត្រូវការការផ្លាស់ប្តូរពីរ លើកុំព្យូទ័រនេះ។ កម្មវិធីបញ្ជាក្រាហ្វិក លុបចោលការងារណាដែលនៅក្នុងជួររង់ចាំលើសពី 20 វិនាទី ហើយការសាកល្បងដំបូង បានឈប់ក្រោយ 3 នាទី 24 វិនាទី ដោយ «GPU hang»៖ ឥឡូវការងារត្រូវបានបញ្ជូនជាដុំៗ។ ហើយ Godot បានបដិសេធវាយនភាព ដែល Blender សរសេរឡើងវិញជាមួយ profile ពណ៌៖ គំរូឆ្លងកាត់ OBJ មួយ ជាមួយវាយនភាព JPEG ដែលសរសេរដោយ Pillow។ ការគណនាឈប់ដោយខ្លួនឯង ប្រសិនបើអង្គចងចាំ swap ឬថ្មធ្លាក់ក្រោមដែនកំណត់របស់វា។ TripoSR ត្រូវការការកែតម្រូវបីរបស់វាផ្ទាល់ ក្នុងនោះមានអន្ទាក់វាយនភាពដដែល។ ពីទិដ្ឋភាពខាងមុខ ដែលលាក់ជម្រៅរបស់វត្ថុ TripoSR បានធ្វើវាខ្លីពាក់កណ្តាល (គម្លាតមធ្យម 14.2 សង់ទីម៉ែត្រ)។ ពីមុំបីភាគបួន 5.2 សង់ទីម៉ែត្រ។</p>
+</section>
+
+<section>
+<div class="kicker">រូបថតពិតដំបូង</div>
+<h2>សួនមួយនៅកំពត និងរូបសំណាកមួយក្នុងហ្គេម។</h2>
+<p>នៅថ្ងៃទី 4 ខែធ្នូ រូបថត 22 ដែលថតដោយទូរស័ព្ទ នៅក្នុងសួនមួយនៃកំពត៖ ទាំងអស់ច្បាស់ ប៉ុន្តែមានតែ 4 ប៉ុណ្ណោះដែលភ្ជាប់គ្នា។ ពួកវាថតជុំវិញសួន មិនមែនជុំវិញវត្ថុតែមួយទេ ហើយ photogrammetry ត្រូវការរូបថតពី 20 ទៅ 40 នៃវត្ថុតែមួយ ដែលរូបនីមួយៗត្រួតលើរូបបន្ទាប់យ៉ាងទូលាយ។ ការវិភាគបាននិយាយថា «ok» ព្រោះវាវាយតម្លៃរូបថតនីមួយៗ មិនមែនការត្រួតគ្នារបស់វាទេ។ ឥឡូវពាក្យបញ្ជាពិនិត្យរឿងនេះ ដោយតម្រៀបជាមុន ហើយឈប់នៅទីនោះ ជាមួយសារមួយដែលពន្យល់ពីរបៀបថតរូប។</p>
+<p>ពីរូបថតទាំងបាច់ដដែល ម៉ាស៊ីនបង្កើតបានធ្វើរូបសំណាកមួយនៃសួននោះ។ TripoSR ពីរូបថតមួយ ក្នុងរយៈពេល 2 នាទី៖ ជើងទម្រត្រឹមត្រូវ តួរូបគ្រើម។ TRELLIS.2 ពីរូបថតមួយ ក្នុងរយៈពេល 10 នាទី៖ អាចស្គាល់បាន និងឈរត្រង់។ ពីរូបថតខាងមុខមួយ និងខាងក្រោយមួយ ក្នុងរយៈពេល 17 នាទី ផ្នែកដែលមើលឃើញតែពីខាងក្រោយ ទទួលបានរូបរាងពិតរបស់វា។ គ្មានការពិតដែលវាស់បាន សម្រាប់រូបសំណាកនេះទេ៖ នេះជាការវាយតម្លៃដោយភ្នែក។</p>
+<p><a href="circuit-editor.html">កម្មវិធីគូរសៀគ្វី</a> បានបន្តការងារនេះនៅថ្ងៃដដែល។ <code>from_mesh.py</code> របស់វា បានសរសេរគំរូរូបសំណាកដែល Factory ធ្វើ ដោយ TripoSR ពីរូបថតខាងមុខមួយ ឡើងវិញជារូបមន្តនៃដុំសាមញ្ញ 140 ដែល 3D Buggy សាងសង់ ដោយកម្ពស់ 7.2 ម៉ែត្រ ត្រូវបានផ្តល់ដោយដៃ ព្រោះគំរូដែលបង្កើតឡើង គ្មានមាត្រដ្ឋានទេ។ ពេលដាក់លើសៀគ្វីសាកល្បង វាត្រូវបានសាងសង់ក្នុងរយៈពេល 158 មិល្លីវិនាទី លើទូរស័ព្ទ ហើយអ្នកបើកបរស្វ័យប្រវត្តិ បញ្ចប់ការប្រណាំង។ វាស្ថិតនៅក្នុងបណ្ណាល័យវត្ថុរួមរបស់គេហទំព័រ។</p>
+</section>
+
+<section>
+<div class="kicker">តាមលទ្ធភាពរបស់កុំព្យូទ័រ</div>
+<h2>វាពិនិត្យមុនពេលចាប់ផ្តើម។</h2>
+<p>មុនជំហានធ្ងន់នីមួយៗ Factory ពិនិត្យទំហំទំនេរលើថាស អង្គចងចាំដែលនៅសល់ និងថាមពល៖ ពេលប្រើថ្មក្រោម 20 % គ្មានអ្វីធ្ងន់ត្រូវបានសរសេរទៅថាសទិន្នន័យទេ។ ការគណនាធ្ងន់តែមួយប៉ុណ្ណោះ ដំណើរការក្នុងពេលតែមួយ ជំហានដែលធ្វើរួចហើយ មិនត្រូវធ្វើម្តងទៀតទេ ហើយចំនួន thread សម្រាប់ការទាញយកចំណុចសំខាន់ៗ ត្រូវបានគណនាតាមអង្គចងចាំដែលអនុញ្ញាត។ ទិន្នន័យការងារ — រូបថត ឯកសារកណ្តាល និងបណ្ណាល័យ — នៅលើថាសខាងក្រៅ ហើយកូដ និងការធ្វើតេស្ត នៅលើកុំព្យូទ័រយួរដៃ។</p>
+</section>
+
+<section>
+<div class="kicker">ស្ថានភាពបច្ចុប្បន្ន</div>
+<h2>បានបញ្ជាក់លើរូបភាពសំយោគ មិនទាន់លើវត្ថុពិតទេ។</h2>
+<div class="table-wrap"><table>
+<tr><th>ផ្នែក</th><th>ស្ថានភាពនៅថ្ងៃទី 4 ខែធ្នូ ឆ្នាំ 2026</th></tr>
+<tr><td>Photogrammetry</td><td>ត្រូវបានផ្ទៀងផ្ទាត់ពីដើមដល់ចប់ ដោយពាក្យបញ្ជា លើទិដ្ឋភាពសំយោគ 24 នៃវត្ថុដែលគេស្គាល់ ដែល Blender បង្ហាញ៖ រូបថត 24 ក្នុងចំណោម 24 ត្រូវបានតម្រៀប គម្លាតមធ្យមពី 1.9 ទៅ 2.2 មិល្លីម៉ែត្រ តាមការសាកល្បងនីមួយៗ 96 % នៃផ្ទៃដែលមើលឃើញ និងមាត្រដ្ឋានពីកម្ពស់ដែលផ្តល់ ខុសត្រឹម 0.2 %។ មិនទាន់សាកល្បងលើរូបថតពិត 20 ទៅ 40 នៃវត្ថុមួយនៅឡើយទេ។</td></tr>
+<tr><td>វីដេអូ</td><td>បានសាកល្បងលើវីដេអូមួយ ដែលធ្វើពីទិដ្ឋភាពសំយោគ៖ រូបភាពច្បាស់ដូចរូបថត។ មិនទាន់លើវីដេអូពិតពីទូរស័ព្ទនៅឡើយទេ ហើយពណ៌នៃការបំប្លែងវីដេអូ HDR មិនទាន់ត្រូវបានពិនិត្យទេ។</td></tr>
+<tr><td>ការបង្កើត</td><td>ម៉ាស៊ីនទាំងពីរដំណើរការលើកាត Intel ហើយគំរូរបស់វាផ្ទុកបានក្នុង Godot។ របៀប attention ត្រឹមត្រូវរបស់ TRELLIS.2 ដែលយឺតជាង មិនទាន់សាកល្បងទេ SF3D មិនទាន់សាកល្បងទេ ហើយការតម្រង់គំរូដែលទ្រេតដោយស្វ័យប្រវត្តិ ត្រូវបានសាកល្បង ហើយដាក់ចោល។</td></tr>
+<tr><td>បញ្ចប់</td><td>នៅត្រូវធ្វើ៖ ការលាត UV ថ្មី ការដុតវាយនភាព កម្រិតលម្អិត និងការប៉ះទង្គិចលម្អិត។</td></tr>
+<tr><td>ហ្គេម</td><td>កម្មវិធីភ្ជាប់សម្រាប់ 3D Buggy និង Cambodia Rally នៅមិនទាន់សរសេរនៅឡើយ។ កម្រិតកំណត់នៃការវិភាគ ត្រូវបានកំណត់លើរូបភាពសំយោគ ហើយត្រូវពិនិត្យឡើងវិញលើរូបថតពិត។</td></tr>
+</table></div>
+</section>
+</div>
+
+<section data-l="en">
+<div class="kicker">Under the hood</div>
+<h2>How it is built.</h2>
+<div class="table-wrap"><table class="kv">
+<tr><td>Machine</td><td>One laptop under Linux: Intel Core Ultra 7 155H, 22 threads, Intel Arc integrated graphics with no memory of their own, 15 GiB of memory shared between the processor and the graphics, no CUDA. Work data on an external disk.</td></tr>
+<tr><td>Photogrammetry</td><td>pycolmap 4.2 for the alignment, OpenMVS 2.4.0 for the dense cloud, the mesh and the texture, on the processor. The ground is cut away by the Factory’s own code, written with numpy alone: OpenMVS’s own cropping cut off the bottom 30 cm of the test object, and with the new cut the surface found went from 77 % to 96 %.</td></tr>
+<tr><td>Generative</td><td>TripoSR on PyTorch 2.15 for Intel graphics, TRELLIS.2 through trellis.cpp compiled for Vulkan, background removal with rembg, in an environment of their own. Their code and weights are not in the repository: a script fetches them at pinned revisions and checks their fingerprints.</td></tr>
+<tr><td>Finishing and check</td><td>Blender 5.3 without its window, and a small Godot 4.7.2 project that loads each GLB and fails if a texture the file declares was not loaded.</td></tr>
+<tr><td>Measure</td><td>Tools that set a model against the true shape of the synthetic object: exact point-to-triangle distances, median error, surface found and F-score at 1, 2 and 5 % of the size, for a reconstructed model and for a generated one.</td></tr>
+<tr><td>Code and tests</td><td>About 5,000 lines of Python and 1,000 of tests; 43 tests pass and one is skipped. A journal in the repository notes every installation, change and test, with its figures.</td></tr>
+</table></div>
+</section>
+
+<section data-l="fr">
+<div class="kicker">Sous le capot</div>
+<h2>Comment c’est construit.</h2>
+<div class="table-wrap"><table class="kv">
+<tr><td>Machine</td><td>Un portable sous Linux : Intel Core Ultra 7 155H, 22 fils, carte graphique intégrée Intel Arc sans mémoire propre, 15 Gio de mémoire partagés entre le processeur et la carte, pas de CUDA. Données de travail sur un disque externe.</td></tr>
+<tr><td>Photogrammétrie</td><td>pycolmap 4.2 pour l’alignement, OpenMVS 2.4.0 pour le nuage dense, le maillage et la texture, sur le processeur. Le sol est retiré par le code de la Factory, écrit avec numpy seul : le recadrage d’OpenMVS coupait les 30 cm du bas de l’objet d’essai, et avec la nouvelle coupe la surface retrouvée est passée de 77 % à 96 %.</td></tr>
+<tr><td>Génératif</td><td>TripoSR sur PyTorch 2.15 pour carte Intel, TRELLIS.2 par trellis.cpp compilé pour Vulkan, détourage avec rembg, dans un environnement à part. Leur code et leurs poids ne sont pas dans le dépôt : un script les télécharge à des révisions figées et vérifie leurs empreintes.</td></tr>
+<tr><td>Finition et contrôle</td><td>Blender 5.3 sans sa fenêtre, et un petit projet Godot 4.7.2 qui charge chaque GLB et échoue si une texture déclarée par le fichier n’a pas été chargée.</td></tr>
+<tr><td>Mesure</td><td>Des outils qui comparent un modèle à la forme vraie de l’objet de synthèse : distances exactes point–triangle, écart médian, surface retrouvée et F-score à 1, 2 et 5 % de la taille, pour un modèle reconstruit comme pour un modèle généré.</td></tr>
+<tr><td>Code et tests</td><td>Environ 5 000 lignes de Python et 1 000 de tests ; 43 tests réussissent et un est sauté. Un journal dans le dépôt note chaque installation, chaque modification et chaque essai, avec ses chiffres.</td></tr>
+</table></div>
+</section>
+
+<section data-l="km">
+<div class="kicker">ផ្នែកបច្ចេកទេស</div>
+<h2>របៀបដែលវាត្រូវបានបង្កើត។</h2>
+<div class="table-wrap"><table class="kv">
+<tr><td>ម៉ាស៊ីន</td><td>កុំព្យូទ័រយួរដៃមួយ ដំណើរការ Linux៖ Intel Core Ultra 7 155H, 22 thread កាតក្រាហ្វិកក្នុងតួ Intel Arc ដែលគ្មានអង្គចងចាំផ្ទាល់ខ្លួន អង្គចងចាំ 15 GiB ដែលប្រើរួមគ្នារវាង processor និងកាតក្រាហ្វិក ហើយគ្មាន CUDA។ ទិន្នន័យការងារនៅលើថាសខាងក្រៅ។</td></tr>
+<tr><td>Photogrammetry</td><td>pycolmap 4.2 សម្រាប់ការតម្រៀប OpenMVS 2.4.0 សម្រាប់ពពកចំណុចក្រាស់ mesh និងវាយនភាព លើ processor។ ដីត្រូវបានកាត់ចេញដោយកូដរបស់ Factory ផ្ទាល់ ដែលសរសេរដោយ numpy តែម្យ៉ាង៖ ការកាត់របស់ OpenMVS បានកាត់ផ្នែកខាងក្រោម 30 សង់ទីម៉ែត្រ នៃវត្ថុសាកល្បង ហើយជាមួយការកាត់ថ្មី ផ្ទៃដែលរកឃើញ បានកើនពី 77 % ដល់ 96 %។</td></tr>
+<tr><td>ការបង្កើត</td><td>TripoSR លើ PyTorch 2.15 សម្រាប់កាតក្រាហ្វិក Intel, TRELLIS.2 តាមរយៈ trellis.cpp ដែល compile សម្រាប់ Vulkan និងការកាត់ផ្ទៃខាងក្រោយដោយ rembg ក្នុងបរិស្ថានដាច់ដោយឡែក។ កូដ និងទម្ងន់របស់វា មិនមាននៅក្នុង repository ទេ៖ script មួយទាញយកវា តាមកំណែដែលកំណត់ថេរ ហើយពិនិត្យស្នាមម្រាមដៃរបស់វា។</td></tr>
+<tr><td>បញ្ចប់ និងពិនិត្យ</td><td>Blender 5.3 ដោយគ្មានបង្អួចរបស់វា និងគម្រោង Godot 4.7.2 តូចមួយ ដែលផ្ទុក GLB នីមួយៗ ហើយបរាជ័យ ប្រសិនបើវាយនភាពដែលឯកសារប្រកាស មិនត្រូវបានផ្ទុក។</td></tr>
+<tr><td>ការវាស់</td><td>ឧបករណ៍ដែលប្រៀបធៀបគំរូមួយ ជាមួយរូបរាងពិតនៃវត្ថុសំយោគ៖ ចម្ងាយពិតប្រាកដពីចំណុចទៅត្រីកោណ គម្លាតមធ្យម ផ្ទៃដែលរកឃើញ និង F-score នៅ 1, 2 និង 5 % នៃទំហំ សម្រាប់គំរូដែលសាងសង់ឡើងវិញ និងគំរូដែលបង្កើតឡើង។</td></tr>
+<tr><td>កូដ និងការធ្វើតេស្ត</td><td>កូដ Python ប្រហែល 5 000 បន្ទាត់ និងការធ្វើតេស្ត 1 000 បន្ទាត់។ ការធ្វើតេស្ត 43 ជោគជ័យ ហើយមួយត្រូវបានរំលង។ កំណត់ហេតុមួយនៅក្នុង repository កត់ត្រារាល់ការដំឡើង ការផ្លាស់ប្តូរ និងការសាកល្បង ជាមួយតួលេខរបស់វា។</td></tr>
+</table></div>
+</section>
+
+<section class="changes" data-l="en">
+<div class="kicker">Last changes</div>
+<h2>From a synthetic object to the first real photos.</h2>
+<p class="changes-note">A summary of the latest commits in the repository, up to 4 December 2026.</p>
+<ol class="changelog">
+<li><time datetime="2026-12-04">4 Dec 2026</time><div><b>First real photos: a park, not an object</b><p>22 photos taken with a phone in a park of Kampot, all sharp, of which only 4 fit together: they go round the park rather than round one object. The command now aligns first and stops before the long computing when fewer than 5 photos fit, saying how to take them. From one and two of these photos, TripoSR and TRELLIS.2 made a statue of the park, marked generated, not measured; TRELLIS.2 gives it upright and recognisable.</p></div></li>
+<li><time datetime="2026-12-04">4 Dec 2026</time><div><b>A filmed tour instead of photos</b><p>A video can be imported in place of photos: ffmpeg reads it twice, the sharpest frame of each slice of time is kept, 80 by default, a still camera gives a single frame and a video held upright comes out straight. A new sharpness measure in four directions tells a shaken frame from a sharp one. Tried on a video made from the synthetic views; not yet on a real phone video.</p></div></li>
+<li><time datetime="2026-12-04">4 Dec 2026</time><div><b>TRELLIS.2 on the Intel card</b><p>The first run was stopped by the graphics driver after 3 min 24 s: it cancels any work queued for more than 20 s. Sent in pieces, the run ends: 12 minutes for one photo, with memory, swap and battery watched. The texture is rewritten so that Godot reads it. Measured against the true shape, the model came out tilted by 54°; set upright, it is about as close as TripoSR’s.</p></div></li>
+<li><time datetime="2026-12-04">4 Dec 2026</time><div><b>The chantrea-3d command</b><p>Import checked by fingerprint, analysis of blur, exposure and near-duplicates, working copies without GPS, reconstruction, finishing to a real height, export, a library with its catalogue, and <code>run</code>, <code>status</code>, <code>doctor</code>. Disk, memory and battery are checked before each heavy step, one at a time. Run end to end on the synthetic object, its scale from the given height is 0.2 % off.</p></div></li>
+<li><time datetime="2026-12-04">4 Dec 2026</time><div><b>TripoSR repaired and measured</b><p>Three fixes, made outside TripoSR’s own code: weights named for an older version of a library, a texture step that only worked on the processor, and a texture Godot refused. A new tool sets a generated model against the true shape: 5.2 cm of median error from a three-quarter view, 14.2 cm from the front, which hides the object’s depth.</p></div></li>
+<li><time datetime="2026-12-04">4 Dec 2026</time><div><b>The repository opens</b><p>The public repository receives the photogrammetry chain, pycolmap then OpenMVS then Blender then a check in Godot, validated on 24 synthetic views after four defects were fixed: a black texture, a texture Godot would not read, a model upside down and the memory of feature extraction. Its own ground cut-out replaces OpenMVS’s cropping, which cut off the bottom of the object: 96 % of the visible surface, 1.9 mm of median error. The generative engines are installed alongside.</p></div></li>
+<li><time datetime="2026-12-03">3 Dec 2026</time><div><b>Audit and installation</b><p>An audit of the laptop, with nothing installed: the Intel Arc card works for PyTorch and Blender, but dense photogrammetry has no path on it without CUDA, so the chain runs on the processor; 14 GiB were left on the internal disk, so the work data go to an external disk. Then the Python environment and OpenMVS 2.4.0 are installed, and the first modules written.</p></div></li>
+</ol>
+<p class="changes-more">Earlier versions of this page, with their captures and videos: <a href="../history/3dfactory.html">History →</a></p>
+</section>
+
+<section class="changes" data-l="fr">
+<div class="kicker">Derniers changements</div>
+<h2>D’un objet de synthèse aux premières vraies photos.</h2>
+<p class="changes-note">Un résumé des derniers commits du dépôt, jusqu’au 4 décembre 2026.</p>
+<ol class="changelog">
+<li><time datetime="2026-12-04">4 déc. 2026</time><div><b>Premières vraies photos : un parc, pas un objet</b><p>22 photos prises au téléphone dans un parc de Kampot, toutes nettes, dont 4 seulement se raccordent : elles font le tour du parc plutôt que d’un objet. La commande aligne désormais d’abord et s’arrête avant le long calcul quand moins de 5 photos se raccordent, en disant comment les prendre. D’une et de deux de ces photos, TripoSR et TRELLIS.2 ont fait une statue du parc, marquée générée, non mesurée ; TRELLIS.2 la donne debout et reconnaissable.</p></div></li>
+<li><time datetime="2026-12-04">4 déc. 2026</time><div><b>Un tour filmé au lieu des photos</b><p>Une vidéo peut être importée à la place des photos : ffmpeg la lit deux fois, l’image la plus nette de chaque tranche de temps est gardée, 80 par défaut, une caméra immobile ne donne qu’une image et une vidéo tenue en portrait sort droite. Une nouvelle mesure de netteté dans quatre directions distingue une image bougée d’une image nette. Essayé sur une vidéo fabriquée à partir des vues de synthèse ; pas encore sur une vraie vidéo de téléphone.</p></div></li>
+<li><time datetime="2026-12-04">4 déc. 2026</time><div><b>TRELLIS.2 sur la carte Intel</b><p>Le premier essai a été arrêté par le pilote graphique au bout de 3 min 24 s : il annule tout travail resté plus de 20 s dans sa file. Envoyé par morceaux, le calcul aboutit : 12 minutes pour une photo, avec la mémoire, le fichier d’échange et la batterie surveillés. La texture est réécrite pour que Godot la lise. Comparé à la forme vraie, le modèle est sorti penché de 54° ; remis droit, il vaut à peu près celui de TripoSR.</p></div></li>
+<li><time datetime="2026-12-04">4 déc. 2026</time><div><b>La commande chantrea-3d</b><p>Import vérifié par empreinte, analyse du flou, de l’exposition et des quasi-doublons, copies de travail sans GPS, reconstruction, finition à une hauteur réelle, export, une bibliothèque avec son catalogue, et <code>run</code>, <code>status</code>, <code>doctor</code>. Disque, mémoire et batterie sont vérifiés avant chaque étape lourde, une seule à la fois. Passée de bout en bout sur l’objet de synthèse, son échelle tirée de la hauteur donnée est juste à 0,2 % près.</p></div></li>
+<li><time datetime="2026-12-04">4 déc. 2026</time><div><b>TripoSR réparé et mesuré</b><p>Trois corrections, faites hors du code de TripoSR : des poids nommés pour une ancienne version d’une bibliothèque, une étape de texture qui ne marchait que sur le processeur, et une texture que Godot refusait. Un nouvel outil compare un modèle généré à la forme vraie : 5,2 cm d’écart médian depuis une vue de trois quarts, 14,2 cm depuis la face, qui cache la profondeur de l’objet.</p></div></li>
+<li><time datetime="2026-12-04">4 déc. 2026</time><div><b>Le dépôt s’ouvre</b><p>Le dépôt public reçoit la chaîne de photogrammétrie, pycolmap puis OpenMVS puis Blender puis un contrôle dans Godot, validée sur 24 vues de synthèse après la correction de quatre défauts : une texture noire, une texture que Godot ne lisait pas, un modèle à l’envers et la mémoire de l’extraction des points. Son propre détourage du sol remplace le recadrage d’OpenMVS, qui coupait le bas de l’objet : 96 % de la surface visible, 1,9 mm d’écart médian. Les moteurs génératifs sont installés à côté.</p></div></li>
+<li><time datetime="2026-12-03">3 déc. 2026</time><div><b>Audit et installation</b><p>Un audit du portable, sans rien installer : la carte Intel Arc marche pour PyTorch et Blender, mais la photogrammétrie dense n’a pas de chemin sur elle sans CUDA, la chaîne tourne donc sur le processeur ; il restait 14 Gio sur le disque interne, les données de travail vont donc sur un disque externe. Puis l’environnement Python et OpenMVS 2.4.0 sont installés, et les premiers modules écrits.</p></div></li>
+</ol>
+<p class="changes-more">Les versions antérieures de cette page, avec leurs captures et leurs vidéos : <a href="../history/3dfactory.html">Historique →</a></p>
+</section>
+
+<section class="changes" data-l="km">
+<div class="kicker">ការផ្លាស់ប្តូរចុងក្រោយ</div>
+<h2>ពីវត្ថុសំយោគ ទៅរូបថតពិតដំបូង។</h2>
+<p class="changes-note">សេចក្តីសង្ខេបនៃ commit ចុងក្រោយក្នុង repository រហូតដល់ថ្ងៃទី 4 ខែធ្នូ ឆ្នាំ 2026។</p>
+<ol class="changelog">
+<li><time datetime="2026-12-04">4 ធ្នូ 2026</time><div><b>រូបថតពិតដំបូង៖ សួនមួយ មិនមែនវត្ថុមួយទេ</b><p>រូបថត 22 ដែលថតដោយទូរស័ព្ទ នៅក្នុងសួនមួយនៃកំពត ទាំងអស់ច្បាស់ ប៉ុន្តែមានតែ 4 ប៉ុណ្ណោះដែលភ្ជាប់គ្នា៖ ពួកវាថតជុំវិញសួន ជាជាងជុំវិញវត្ថុតែមួយ។ ឥឡូវពាក្យបញ្ជាតម្រៀបជាមុន ហើយឈប់មុនការគណនាយូរ ពេលរូបថតដែលភ្ជាប់គ្នាមានតិចជាង 5 ដោយប្រាប់ពីរបៀបថតវា។ ពីរូបថតមួយ និងពីរក្នុងចំណោមនោះ TripoSR និង TRELLIS.2 បានធ្វើរូបសំណាកមួយនៃសួន ដែលសម្គាល់ថា បង្កើតឡើង មិនបានវាស់។ TRELLIS.2 ផ្តល់វាឈរត្រង់ និងអាចស្គាល់បាន។</p></div></li>
+<li><time datetime="2026-12-04">4 ធ្នូ 2026</time><div><b>ការថតវីដេអូជុំវិញ ជំនួសរូបថត</b><p>វីដេអូមួយអាចនាំចូលជំនួសរូបថតបាន៖ ffmpeg អានវាពីរដង រូបភាពច្បាស់បំផុតនៃចន្លោះពេលនីមួយៗត្រូវបានរក្សាទុក 80 តាមលំនាំដើម កាមេរ៉ាដែលនៅស្ងៀម ផ្តល់រូបភាពតែមួយ ហើយវីដេអូដែលកាន់បញ្ឈរ ចេញមកត្រង់។ ការវាស់ភាពច្បាស់ថ្មី ក្នុងទិសបួន បែងចែករូបភាពដែលញ័រ ពីរូបភាពច្បាស់។ បានសាកល្បងលើវីដេអូដែលធ្វើពីទិដ្ឋភាពសំយោគ មិនទាន់លើវីដេអូពិតពីទូរស័ព្ទទេ។</p></div></li>
+<li><time datetime="2026-12-04">4 ធ្នូ 2026</time><div><b>TRELLIS.2 លើកាត Intel</b><p>ការសាកល្បងដំបូង ត្រូវបានបញ្ឈប់ដោយកម្មវិធីបញ្ជាក្រាហ្វិក ក្រោយ 3 នាទី 24 វិនាទី៖ វាលុបចោលការងារណាដែលនៅក្នុងជួររង់ចាំលើសពី 20 វិនាទី។ ពេលបញ្ជូនជាដុំៗ ការគណនាបានបញ្ចប់៖ 12 នាទីសម្រាប់រូបថតមួយ ដោយមានការតាមដានអង្គចងចាំ swap និងថ្ម។ វាយនភាពត្រូវបានសរសេរឡើងវិញ ដើម្បីឱ្យ Godot អានវាបាន។ ពេលវាស់ធៀបនឹងរូបរាងពិត គំរូចេញមកទ្រេត 54°។ ពេលដាក់ឱ្យត្រង់វិញ វាជិតប្រហាក់ប្រហែលនឹងគំរូរបស់ TripoSR។</p></div></li>
+<li><time datetime="2026-12-04">4 ធ្នូ 2026</time><div><b>ពាក្យបញ្ជា chantrea-3d</b><p>ការនាំចូលដែលពិនិត្យតាមស្នាមម្រាមដៃ ការវិភាគភាពព្រិល ពន្លឺ និងរូបដែលស្ទើរតែដូចគ្នា ច្បាប់ចម្លងសម្រាប់ធ្វើការដោយគ្មាន GPS ការសាងសង់ឡើងវិញ ការបញ្ចប់តាមកម្ពស់ពិត ការនាំចេញ បណ្ណាល័យមួយជាមួយបញ្ជីរបស់វា និង <code>run</code>, <code>status</code>, <code>doctor</code>។ ថាស អង្គចងចាំ និងថ្ម ត្រូវបានពិនិត្យមុនជំហានធ្ងន់នីមួយៗ ម្តងមួយ។ ពេលដំណើរការពីដើមដល់ចប់ លើវត្ថុសំយោគ មាត្រដ្ឋានដែលទាញពីកម្ពស់ដែលផ្តល់ ខុសត្រឹម 0.2 %។</p></div></li>
+<li><time datetime="2026-12-04">4 ធ្នូ 2026</time><div><b>TripoSR ត្រូវបានជួសជុល និងវាស់</b><p>ការកែតម្រូវបី ដែលធ្វើនៅក្រៅកូដរបស់ TripoSR៖ ទម្ងន់ដែលដាក់ឈ្មោះសម្រាប់កំណែចាស់នៃបណ្ណាល័យមួយ ជំហានវាយនភាពដែលដំណើរការតែលើ processor និងវាយនភាពដែល Godot បដិសេធ។ ឧបករណ៍ថ្មីមួយ ប្រៀបធៀបគំរូដែលបង្កើតឡើង ជាមួយរូបរាងពិត៖ គម្លាតមធ្យម 5.2 សង់ទីម៉ែត្រ ពីទិដ្ឋភាពបីភាគបួន និង 14.2 សង់ទីម៉ែត្រ ពីខាងមុខ ដែលលាក់ជម្រៅរបស់វត្ថុ។</p></div></li>
+<li><time datetime="2026-12-04">4 ធ្នូ 2026</time><div><b>repository បើក</b><p>repository សាធារណៈ ទទួលបានខ្សែសង្វាក់ photogrammetry គឺ pycolmap បន្ទាប់មក OpenMVS បន្ទាប់មក Blender និងការពិនិត្យក្នុង Godot ដែលត្រូវបានផ្ទៀងផ្ទាត់លើទិដ្ឋភាពសំយោគ 24 ក្រោយការកែកំហុសបួន៖ វាយនភាពខ្មៅ វាយនភាពដែល Godot អានមិនបាន គំរូដែលក្រឡាប់ និងអង្គចងចាំនៃការទាញយកចំណុចសំខាន់ៗ។ ការកាត់ដីរបស់វាផ្ទាល់ ជំនួសការកាត់របស់ OpenMVS ដែលកាត់ផ្នែកខាងក្រោមនៃវត្ថុ៖ 96 % នៃផ្ទៃដែលមើលឃើញ និងគម្លាតមធ្យម 1.9 មិល្លីម៉ែត្រ។ ម៉ាស៊ីនបង្កើត ត្រូវបានដំឡើងនៅក្បែរនោះ។</p></div></li>
+<li><time datetime="2026-12-03">3 ធ្នូ 2026</time><div><b>ការត្រួតពិនិត្យ និងការដំឡើង</b><p>ការត្រួតពិនិត្យកុំព្យូទ័រយួរដៃ ដោយមិនដំឡើងអ្វីទាំងអស់៖ កាត Intel Arc ដំណើរការសម្រាប់ PyTorch និង Blender ប៉ុន្តែ photogrammetry ក្រាស់ គ្មានផ្លូវលើវាដោយគ្មាន CUDA ទេ ដូច្នេះខ្សែសង្វាក់ដំណើរការលើ processor។ នៅសល់ 14 GiB លើថាសខាងក្នុង ដូច្នេះទិន្នន័យការងារទៅលើថាសខាងក្រៅ។ បន្ទាប់មក បរិស្ថាន Python និង OpenMVS 2.4.0 ត្រូវបានដំឡើង ហើយម៉ូឌុលដំបូងៗត្រូវបានសរសេរ។</p></div></li>
+</ol>
+<p class="changes-more">កំណែមុនៗនៃទំព័រនេះ ជាមួយរូបថតអេក្រង់ និងវីដេអូរបស់វា៖ <a href="../history/3dfactory.html">ប្រវត្តិ →</a></p>
+</section>
+
+<nav class="pager">
+<a href="circuit-editor.html"><small>← <span data-l="en">Previous</span><span data-l="fr">Précédent</span><span data-l="km">មុន</span></small><b><span data-l="en">Circuit editor</span><span data-l="fr">Éditeur de circuits</span><span data-l="km">កម្មវិធីគូរសៀគ្វី</span></b></a>
+<a href="nautica.html"><small><span data-l="en">Next</span><span data-l="fr">Suivant</span><span data-l="km">បន្ទាប់</span> →</small><b>Cambodia Nautic</b></a>
+</nav>
+</main>
+<footer><div class="wrap foot"><span>© <span id="year"></span> CHANTREA SYSTEMS</span><a href="../#dev">← <span data-l="en">Back to projects in development</span><span data-l="fr">Retour aux projets en développement</span><span data-l="km">ត្រឡប់ទៅគម្រោងកំពុងអភិវឌ្ឍ</span></a></div></footer>
+</body></html>
