@@ -284,6 +284,125 @@ lieu réel (`scenery`) ne touche pas aux objets posés.
 Qui lit le fichier écarte un objet malformé (sorte qui n'en est pas une, nombre
 non fini ou hors des bornes) sans refuser le circuit.
 
+## Objets faits de données
+
+`recipes` est facultatif (depuis le 3 décembre 2026). Ce sont des **sortes d'objets
+décrites par une recette** : une liste de formes simples (boîtes, cylindres et cônes,
+sphères, toits à deux pans), chacune avec sa place, sa taille, sa couleur. Le jeu les
+construit au chargement comme ses objets écrits en code, sans rien savoir d'elles à
+l'avance : un nouveau monument, ou un objet du jeu refait, n'a besoin ni d'une nouvelle
+version du jeu ni de son code. Une recette se pose comme tout autre objet, par une ligne
+de `objects` dont la sorte est son identifiant ; elle se retouche de même. Le champ
+**n'entre pas dans le hash**. Un jeu qui ne connaît pas `recipes` l'ignore et saute les
+objets dont il ne connaît pas la sorte : il montre le circuit sans eux.
+
+```json
+"recipes": {"v": 1, "kinds": {
+  "stupa_blanc": {"name": "Stupa blanc", "hit": "solid", "parts": [
+    {"t": "box", "at": [0, 0, 0], "size": [4, 0.6, 4], "color": "#d8d4c8"},
+    {"t": "cyl", "at": [0, 0.6, 0], "size": [3, 2, 3], "top": 0.6, "sides": 16, "color": "#f2efe6"},
+    {"t": "sphere", "at": [0, 2.4, 0], "size": [1.8, 1.4, 1.8], "color": "#f2efe6"},
+    {"t": "cyl", "at": [0, 3.6, 0], "size": [0.5, 2.2, 0.5], "top": 0, "color": "#d9a520", "m": "metal"},
+    {"t": "roof", "at": [0, 0.6, 3], "size": [2, 0.8, 1.2], "rot": [0, 90, 0], "color": "#a03c28"}
+  ]}
+}}
+```
+
+| Champ | Type | Rôle |
+|---|---|---|
+| `v` | `1` | Version. Un jeu ignore des recettes d'une version qu'il ne connaît pas. |
+| `kinds` | objet, 1 à 64 recettes | Identifiant de la sorte → sa recette. |
+
+L'identifiant est une sorte comme celles de `objects` (`[a-z0-9_]`, 1 à 48 caractères).
+S'il est aussi celui d'un objet du jeu, **la recette l'emporte dans ce fichier** :
+c'est ainsi qu'un objet du jeu est refait sans toucher au jeu. L'éditeur n'écrit dans le
+fichier que les recettes dont un objet posé se sert, et il change `objects.made` quand
+l'une d'elles change (c'est par `objects.made` qu'un jeu sait que l'habillage a changé).
+
+Une recette :
+
+| Champ | Type | Rôle |
+|---|---|---|
+| `name` | texte, 1 à 60 caractères | Son nom dans l'éditeur. Le jeu ne le lit pas. |
+| `hit` | `"solid"` (défaut), `"soft"` ou `"none"` | Ses collisions : un obstacle, un obstacle mou (il freine, comme la paille), ou rien. |
+| `parts` | tableau de 1 à 200 pièces | Les formes, dans l'ordre où elles ont été posées. |
+| `by`, `updated` | texte (40 au plus), date ISO 8601 UTC | Facultatifs : qui l'a faite, quand elle a changé (la bibliothèque partagée garde la plus récente). Le jeu ne les lit pas. |
+
+Le repère d'une recette est celui des objets du jeu : l'origine **au sol, au centre de
+l'emprise**, `+Y` vers le haut, `+Z` la face avant (celle que « Face à la route »
+tourne vers la route), `+X` à droite de qui regarde cette face. Les longueurs sont en
+mètres du jeu, à la taille 1.
+
+Une pièce :
+
+| Champ | Type | Rôle |
+|---|---|---|
+| `t` | `"box"`, `"cyl"`, `"sphere"` ou `"roof"` | La forme. Une forme inconnue est sautée, pas la recette. |
+| `at` | `[x, y, z]`, 2 décimales au plus | Le **centre de sa base** (le milieu de sa face du dessous, avant de la tourner) : `x` et `z` de −40 à 40, `y` de −5 à 60. |
+| `size` | `[largeur, hauteur, profondeur]`, chacune de 0,02 à 60, 2 décimales au plus | Sa taille selon `X`, `Y`, `Z`, avant de la tourner. |
+| `rot` | `[rx, ry, rz]` en degrés, chacun de −180 à 180, 1 décimale au plus ; facultatif (`[0, 0, 0]`) | La pièce tournée **autour du centre de sa base** : d'abord `rz` autour de `Z`, puis `rx` autour de `X`, puis `ry` autour de `Y` (`R = Ry · Rx · Rz`, la règle de la main droite : un `ry` positif tourne `+X` vers `−Z`). Dans Godot : `Basis.from_euler(Vector3(rx, ry, rz))` en radians (ordre YXZ). |
+| `color` | `"#rrggbb"`, minuscules | Sa couleur, comme on la voit (sRGB). |
+| `m` | `"matte"` (défaut), `"paint"`, `"metal"`, `"glass"` ou `"glow"` | Sa matière : mate, peinte (brillante), métal, verre, lumineuse (une lampe). Une matière inconnue est mate. |
+| `top` | nombre de 0 à 2, 2 décimales au plus ; `cyl` seulement (défaut `1`) | La section du haut, en part de celle de la base : `0` un cône ou une pyramide, `1` un cylindre, entre les deux un tronc de cône. |
+| `sides` | entier ; `cyl` de 3 à 24, `sphere` de 6 à 16 (défaut `12`) | Le nombre de faces autour. |
+
+Les formes, dans le repère de la pièce (sa base centrée sur l'origine, dans le plan
+`y = 0`) :
+
+- `box` : la boîte de `−l/2` à `l/2` en `X`, de `0` à `h` en `Y`, de `−p/2` à `p/2` en `Z`.
+- `cyl` : un prisme à `sides` faces de `y = 0` à `y = h`. Sa section est le polygone
+  régulier **circonscrit** au cercle de rayon 1 (ses faces le touchent ; ses sommets
+  sont aux angles `(2k + 1)·π/sides`, à `1/cos(π/sides)` du centre, l'angle compté de
+  `+X` vers `+Z`), étiré de `l/2` en `X` et de `p/2` en `Z` : avec 4 faces, c'est
+  exactement le rectangle `l × p` ; avec 12, un cylindre de diamètre `l`. La section
+  du haut est celle de la base multipliée par `top`. Les deux bouts sont fermés.
+- `sphere` : l'ellipsoïde inscrit dans la boîte ci-dessus (centre à `y = h/2`), à
+  `sides` fuseaux et `max(4, arrondi(2 × sides / 3))` tranches.
+- `roof` : un toit à deux pans, le faîte le long de `X` : la base est le rectangle
+  `l × p` à `y = 0`, le faîte va de `(−l/2, h, 0)` à `(l/2, h, 0)` ; deux pans, deux
+  pignons triangulaires, le dessous fermé.
+
+**Coût** d'une pièce : `box` 12, `roof` 8, `cyl` 4 × `sides`, `sphere` 2 × `sides` ×
+tranches. Une recette coûte au plus **3 000** ; l'éditeur refuse d'en ajouter au-delà.
+Un jeu ne lit que les 200 premières pièces de la liste (une pièce mal formée y tient sa
+place, sans être construite) et s'arrête à la première pièce valable qui ferait dépasser
+le coût : rien de ce qui la suit n'est lu.
+
+**Collisions** (`hit` autre que `"none"`) : une pièce est un obstacle quand son point
+le plus bas est à moins de 1,6 m du sol, que son sommet dépasse 0,25 m, et que son
+emprise au sol fait au moins 0,3 m dans sa plus grande dimension. L'emprise d'une
+pièce qui n'est tournée qu'autour de `Y` (`rx = rz = 0`) est son rectangle `l × p`
+tourné ; celle d'une pièce penchée, le rectangle droit qui contient les huit coins de
+sa boîte tournée. L'obstacle est une capsule couchée le long du grand côté de ce
+rectangle, large comme son petit côté, du sol jusqu'au sommet de la pièce (un obstacle
+n'a pas de dessous : une pièce qui commence à 1,5 m arrête aussi au ras du sol). Au plus
+16 obstacles par recette : les pièces de plus grande emprise d'abord (à égalité, dans
+l'ordre de la liste). Sous une pièce haute (un toit sur des poteaux), on passe.
+
+**Couleurs** : un jeu garde les couleurs de ses modèles en linéaire sur 8 bits par canal ;
+une couleur sombre y bouge d'un ton ou deux (`#a03c28` devient `#a03d26`). Les couleurs
+principales d'un objet, celles qu'une retouche nomme dans `colors`, sont dites sur ces
+couleurs-là ; la retouche reconnaît de toute façon une couleur à sa peinture, pas au ton
+près.
+
+L'emprise et la hauteur de l'objet entier sont celles de ses pièces ; `taille`, la
+retouche (`stretch`, `colors`) et le cap d'une ligne de `objects` s'y appliquent comme à
+tout objet. De loin, le jeu peut alléger le modèle (moins de faces, les plus petites
+pièces omises) : cela ne se règle pas dans le fichier.
+
+Qui lit le fichier écarte une pièce malformée (nombre non fini ou hors des bornes,
+couleur qui n'en est pas une) sans refuser la recette, et une recette sans aucune pièce
+valable sans refuser le circuit : les objets posés de cette sorte sont alors sautés.
+
+### La bibliothèque partagée des recettes
+
+Les recettes sont rangées dans le dépôt du site, dans **`tracks/objects.json`** :
+`{"v": 1, "updated": "<date>", "kinds": {"<identifiant>": <recette>, ...}}`, les mêmes
+recettes que dans un fichier, chacune avec son `by` et son `updated`. L'éditeur le lit
+à l'ouverture (`https://stefan-cambodia.github.io/tracks/objects.json`), y ajoute les
+recettes gardées sur l'ordinateur, et y envoie une recette avec le même jeton que pour
+envoyer un circuit. Les jeux ne lisent pas ce fichier : un circuit porte ses recettes.
+
 ## Monuments
 
 Les monuments ne sont pas un champ du fichier : ce sont des **objets posés** que

@@ -510,6 +510,56 @@ le commit) : l'éditeur la montre alors « faite ». Une demande :
  "status": "open", "created": "2026-12-01T08:15:00Z", "by": "circuit-editor", "done": null}
 ```
 
+### Fabriquer un objet (l'atelier)
+
+Un monument qui manque à la bibliothèque se fabrique ici, sans attendre une version du
+jeu : **Fabriquer un objet…** (onglet Objets, ou menu Édition) ouvre l'**atelier d'objets**.
+Un objet y est une **recette** : une liste de formes simples (boîte, cylindre, cône,
+sphère, toit à deux pans), chacune avec sa place, sa taille, sa couleur et sa matière
+(mate, peinte, métal, verre, lumineuse). Le jeu construit l'objet de cette liste au
+chargement du circuit, comme ses objets écrits en code ; le fichier du circuit porte la
+recette (champ `recipes`, [`FORMAT.md`](FORMAT.md), « Objets faits de données »).
+
+- **La vue** montre l'objet en 3D, sur un quadrillage d'un mètre ; la flèche rouge au sol
+  est son avant (le côté tourné vers la route quand on le pose). Glisser tourne la vue,
+  <kbd>Maj</kbd> + glisser la déplace, la molette approche, « Voir tout » recadre.
+- **Les pièces** : « + Boîte », « + Cylindre »… pose une pièce sur la pièce choisie, dans sa
+  couleur. Un clic dans la vue ou dans la liste choisit une pièce ; on la règle par ses
+  nombres (place, taille, rotations en degrés, couleur, matière ; pour un cylindre, la
+  section du haut, de 0 pour un cône à 2 pour un évasement, et le nombre de faces : 4
+  donne une section carrée, donc un tronc de pyramide), on la glisse dans la vue (elle
+  reste à sa hauteur), ou on la pousse aux flèches du clavier (10 cm, 50 cm avec
+  <kbd>Maj</kbd> ; <kbd>Page ↑</kbd> et <kbd>Page ↓</kbd> la montent et la descendent).
+  « Dupliquer », « En miroir » (sa jumelle de l'autre côté du milieu), « Supprimer la
+  pièce ». Ctrl+Z et Ctrl+Y annulent et rétablissent dans l'atelier seulement.
+- **Le coût** : 200 pièces au plus, et un coût de 3 000 (une boîte 12, un toit 8, un
+  cylindre 4 par face, une sphère jusqu'à 352) : de quoi faire un monument, pas de quoi
+  ralentir le téléphone. La ligne sous le nom donne la taille de l'objet et son coût.
+- **Les collisions** : un obstacle (par défaut), un obstacle mou, ou aucune. Le jeu les
+  déduit des pièces basses de l'objet (celles qui commencent sous 1,6 m) : sous un
+  portique on passe, contre ses poteaux on s'arrête.
+- **Enregistrer** range l'objet dans la bibliothèque, famille « Faits de données » (en
+  tête de la liste), avec une vignette dessinée sur place. Il se pose, se tourne, se
+  duplique et se **retouche** comme les autres ; « Modifier dans l'atelier… » (sous un objet
+  posé, ou le crayon de sa vignette) le rouvre. Une recette modifiée change tous les
+  objets de cette sorte déjà posés.
+- **Partager sur le site** écrit la recette dans la bibliothèque partagée
+  (`tracks/objects.json` du site, avec le jeton de l'onglet Envoi) : tout éditeur la
+  propose alors, une minute ou deux plus tard. Sans partage, l'objet reste sur cet
+  ordinateur (clé `circuit-editor.recipes`). « Retirer du partage » l'enlève du site.
+- **La recette en texte (JSON)** : pour la copier, ou en coller une autre et
+  l'appliquer.
+
+Un circuit ouvert apporte ses recettes : elles sont gardées sur l'ordinateur quand il
+n'en a pas de plus récentes. L'éditeur lit la bibliothèque partagée à l'ouverture et en
+garde la dernière lecture (clé `circuit-editor.recipes-shared`) pour les jours sans réseau.
+Sans WebGL, la vue manque mais l'objet se règle quand même par ses nombres.
+
+La statue équestre de Kampot, que 3D Buggy modélise en code, est refaite en recette dans
+la bibliothèque partagée (« Statue équestre de Kampot (recette) », 156 pièces) :
+[`recipes/statue_equestre_kampot.py`](recipes/statue_equestre_kampot.py) l'écrit à partir
+des mêmes mesures. Posées côte à côte, les deux se comparent.
+
 ## La médiathèque (partagée avec phlov)
 
 Les photos et vidéos géolocalisées de l'auteur forment **une seule médiathèque** pour cet
@@ -662,7 +712,8 @@ chacun avec ses conditions.
 | **cdnjs** | Leaflet 1.9.4. | Fichiers épinglés par leur empreinte SRI (ci-dessous). |
 | **Overture Maps** `tiles.overturemaps.org` | Le décor du lieu réel, à l'export (bâtiments, eau, sol). | Données ODbL (OpenStreetMap, Microsoft ML Buildings) et CC BY 4.0 (ESA WorldCover) : la mention est écrite dans `scenery.source`. Archives publiques lues par requêtes « Range », sans clé. |
 | **jsDelivr** | Le décodeur des photos HEIC, libheif-js 1.23.5 (libheif en WebAssembly, LGPL-3.0, 2 Mo). | Chargé seulement quand une photo HEIC est importée, épinglé par son empreinte SRI (ci-dessous). |
-| **API GitHub** | « Envoyer au jeu », « Circuits publiés » et « Retirer ». | Seulement avec le jeton de l'utilisateur, seulement sur `tracks/` du dépôt du site. |
+| **API GitHub** | « Envoyer au jeu », « Circuits publiés », « Retirer », et « Partager sur le site » de l'atelier d'objets. | Seulement avec le jeton de l'utilisateur, seulement sur `tracks/` du dépôt du site. |
+| **Le site lui-même** `stefan-cambodia.github.io/tracks/objects.json` | La bibliothèque partagée des objets faits de données, lue une fois à l'ouverture. | Un fichier public du site, sans jeton ; absent, la bibliothèque partagée est vide. |
 
 > **Open-Meteo est gratuit pour un usage non commercial.** Les deux jeux sont gratuits
 > aujourd'hui. Si l'un d'eux devenait payant, ce point serait à revoir : offre commerciale
@@ -805,7 +856,7 @@ que depuis le lancement.
 ## Tests
 
 ```sh
-node --test tools/circuit-editor/test/                 # 160 tests, sans dépendance (essayé avec Node 26)
+node --test tools/circuit-editor/test/                 # 177 tests, sans dépendance (essayé avec Node 26)
 python3 tools/circuit-editor/test/e2e_playwright.py    # un navigateur, réseau simulé
 node tools/circuit-editor/test/make-fixtures.mjs       # réécrit les fichiers d'exemple
 ```
@@ -823,6 +874,7 @@ extraient ce bloc et l'évaluent dans un contexte `node:vm` vide.
 | `photos.test.mjs` | La lecture de la position GPS dans l'Exif (les deux ordres d'octets, les quatre hémisphères, altitude, date, direction, bloc après un premier segment, minutes absentes), les refus (sans Exif, sans GPS, position nulle, pas un JPEG), un fichier coupé à chaque octet ou abîmé octet par octet sans jamais planter ; la place d'une photo au bord du parcours, le côté selon le sens, l'écart admis, la limite de 24, le hash inchangé, la relecture d'un fichier, le tracé en cours sans les images ; les lieux et les rôles (ordre de prise de vue, choix à la main, relecture), l'angle de la boussole avec la route ; les archives zip (écrite par le `zipfile` de Python, ZIP64, coupée ou abîmée sans planter) ; la position d'une photo HEIC, métadonnées avant ou après l'image, et un HEIC abîmé octet par octet sans planter ; la fiche de `photos-brief.mjs`. |
 | `scenery.test.mjs` | Le décor : les identifiants de tuile PMTiles contre le code de la spécification, une archive avec et sans répertoire feuille, les tuiles vectorielles (propriétés de chaque type, anneaux fermés, tuile coupée refusée), le plus petit rectangle d'un bâtiment, le décor d'une boucle (bâtiments gardés ou écartés, un bâtiment coupé par deux tuiles recollé, couverture par ordre d'affichage, usage bâti, étang et son île), la vérification d'un décor abîmé. |
 | `objects.test.mjs` | Les objets posés : leur place dans le repère des points (arrondis, cap, taille), les objets refusés, ce que la vérification du champ refuse, la réouverture au même endroit, l'emprise et la flèche selon le cap (contre la rotation de Godot), le tracé en cours, la bibliothèque (identifiants valides et uniques, familles nommées, vignettes dans l'ordre, pas de mobilier de course), un circuit avec objets : même hash que sans, schéma, écriture et relecture, champ abîmé signalé sans rendre le fichier illisible. |
+| `recipes.test.mjs` | Les objets faits de données : une pièce nettoyée comme le fichier l'écrit et refusée hors bornes, le coût, une recette arrêtée à la dernière pièce qui tient, chaque forme dans sa boîte (un cylindre à 4 faces est sa boîte, un cône finit en pointe, la sphère est l'ellipsoïde inscrit), les normales vers l'extérieur, les rotations (autour du centre de la base, Ry · Rx · Rz, main droite), le maillage et ses couleurs, la ligne de bibliothèque, les obstacles (pièces basses, les plus larges d'abord, seize au plus, la capsule le long du grand côté), le champ `recipes` du fichier (seulement les recettes des objets posés, le schéma), la bibliothèque partagée (la plus récente gagne, une pièce par ligne) et celle du site même (`tracks/objects.json` telle que l'éditeur l'écrit). **Contre le jeu** : pour les recettes d'exemple (`fixtures/recipes-sample.json`), le coût, les triangles, les dimensions de chaque pièce, les obstacles et les couleurs principales sont ceux que 3D Buggy construit (`fixtures/recipes-sample.game.json`, écrit par son `tools/recipe_check.gd` ; à refaire quand une forme change). |
 | `jumps.test.mjs` | Les portes et tremplins posés à la main : chacun au point du tracé le plus proche, dans l'ordre de la course, la ligne `jumps=` du hash seulement quand le champ est là (le fichier d'exemple garde son hash), « Aucun » qui est une liste vide, les marques trop loin, trop près du départ ou d'un autre tremplin écartées et dites, les portes à la main qui remplacent les automatiques, un ancien tracé en cours sans portes qui reste sans portes, la vérification qui refuse des tremplins dans le désordre ou hors du tracé. |
 | `draft.test.mjs` | Le tracé en cours : il revient tel qu'il a été écrit, avec les zones de ses routes, ses portes et tremplins posés à la main ; ce qui n'en est pas un est refusé, ce qui est inutilisable est écarté. Les cadres : leur clé, et si l'un contient l'autre. |
 | `petit-circuit.test.mjs` | **Recette** : les points de passage du Petit Circuit des jeux, recalés et routés sur la carte d'aujourd'hui, donnent 7 089 m de jeu pour un tour à l'échelle 2,5, soit −0,15 % par rapport aux 7,1 km du circuit existant (tolérance : 3 %). Aucun point n'a dû être déplacé ; le plus éloigné de sa route en est à 50 m. |

@@ -126,6 +126,9 @@ class Network:
         self.overture = {name: (HERE / "fixtures" / ("overture-%s.pmtiles" % name)).read_bytes() for name in ("buildings", "base")}
         self.overture_calls = []          # (archive, first byte, length)
         self.overture_down = False
+        self.shared_recipes = None        # tracks/objects.json of the site (bytes), or None: not there
+        self.recipes_reads = 0
+        self.recipes_down = False         # the site cannot be reached
 
     def handle(self, route, request):
         url = urllib.parse.urlparse(request.url)
@@ -163,6 +166,14 @@ class Network:
             return route.fulfill(status=200, content_type="application/json", body=json.dumps(body), headers=CORS)
         if host == "api.github.com":
             return self.github(route, request, url)
+        if host == "stefan-cambodia.github.io" and url.path == "/tracks/objects.json":
+            # The shared library of recipes, as the site serves it (none until one is shared).
+            self.recipes_reads += 1
+            if self.recipes_down:
+                return route.abort()
+            if self.shared_recipes is None:
+                return route.fulfill(status=404, content_type="text/plain", body="Not Found", headers=CORS)
+            return route.fulfill(status=200, content_type="application/json", body=self.shared_recipes, headers=CORS)
         self.unexpected.append(request.url)
         return route.abort()
 
@@ -1675,6 +1686,328 @@ def libsearch_run(context, net, errors, base, shots):
     page.close()
 
 
+def shop_state(page):
+    return page.evaluate("(() => { const s = window.circuitEditor.shop; return { id: s.id, sel: s.sel, parts: s.recipe.parts, name: s.recipe.name, hit: s.recipe.hit || 'solid', yaw: s.cam.yaw, dist: s.cam.dist }; })()")
+
+
+def view_pixel(page, fx, fy):
+    """The colour the workshop's 3D view shows at a point (fractions of its width and height)."""
+    page.wait_for_timeout(120)
+    return page.evaluate("""([fx, fy]) => { const cv = document.getElementById('rc-view'), c = document.createElement('canvas');
+        c.width = cv.width; c.height = cv.height; const x = c.getContext('2d'); x.drawImage(cv, 0, 0);
+        return Array.from(x.getImageData(Math.floor(cv.width * fx), Math.floor(cv.height * fy), 1, 1).data); }""", [fx, fy])
+
+
+def view_point(page, fx, fy):
+    r = page.evaluate("(() => { const r = document.getElementById('rc-view').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()")
+    return r[0] + r[2] * fx, r[1] + r[3] * fy
+
+
+def recipes_run(context, net, errors, base, shots, tmp):
+    """Objects made of data: the workshop, the library's family, the file, the shared library."""
+    print("Objects made of data: the workshop")
+    net.shared_recipes = None
+    page = new_page(context, errors, base, 1280, 800)
+    page.evaluate("['circuit-editor.recipes', 'circuit-editor.recipes-shared'].forEach((k) => localStorage.removeItem(k))")
+    page.close()
+    reads = net.recipes_reads
+    page = new_page(context, errors, base, 1280, 800)
+    page.wait_for_timeout(300)
+    check(net.recipes_reads == reads + 1, "the shared library of recipes is asked of the site at opening, once")
+    frame_and_load(page)
+    for lat, lon in WAYPOINTS:
+        click_latlon(page, lat, lon)
+    page.wait_for_function("window.circuitEditor.current.result && window.circuitEditor.current.result.ok", timeout=30000)
+    page.click("#tabbtn-settings")
+    page.fill("#f-name", "Circuit au stupa")
+    page.fill("#f-author", "e2e")
+    page.click("#tabbtn-objects")
+    groups = page.evaluate("Array.from(document.getElementById('obj-group').options).map(o => o.value)")
+    check("recipes" not in groups and page.locator("#obj-make").is_visible(), "no recipe yet: no family of them, and « Fabriquer un objet… » in the Objets tab")
+
+    # A new object: one box, seen in 3D.
+    page.click("#obj-make")
+    page.wait_for_selector("#rc-veil:not([hidden])")
+    st = shop_state(page)
+    check(len(st["parts"]) == 1 and st["parts"][0]["t"] == "box" and st["sel"] == 0 and "1 pièce" in page.inner_text("#rc-figures"),
+          "the workshop opens on one box (%s)" % page.inner_text("#rc-figures").replace(" ", " "))
+    centre, corner = view_pixel(page, 0.5, 0.5), view_pixel(page, 0.02, 0.02)
+    check(page.locator("#rc-nogl").is_hidden() and corner[:3] == [237, 242, 245] and centre[:3] != corner[:3],
+          "the 3D view draws it (the middle %s, the background %s)" % (centre[:3], corner[:3]))
+    check(page.locator("#rc-save").is_enabled() and page.locator("#rc-delete").is_hidden() and page.locator("#rc-share-box").is_hidden(),
+          "a new object: nothing to delete or share yet")
+    # Parts are added on the chosen one, in its colour.
+    page.click("#rc-add button[data-shape=cyl]")
+    st = shop_state(page)
+    check(len(st["parts"]) == 2 and st["sel"] == 1 and st["parts"][1]["t"] == "cyl" and st["parts"][1]["at"] == [0, 1, 0] and st["parts"][1]["color"] == st["parts"][0]["color"],
+          "« + Cylindre » stands a cylinder on the chosen part, in its colour (%s)" % st["parts"][1])
+    page.fill("#rc-w", "1.5")
+    page.fill("#rc-d", "1.5")
+    page.fill("#rc-h", "2")
+    page.dispatch_event("#rc-h", "change")
+    page.fill("#rc-top", "0.6")
+    page.dispatch_event("#rc-top", "change")
+    page.fill("#rc-sides", "16")
+    page.dispatch_event("#rc-sides", "change")
+    page.fill("#rc-color", "#f2efe6")
+    page.dispatch_event("#rc-color", "change")
+    page.select_option("#rc-finish", "paint")
+    st = shop_state(page)
+    check(st["parts"][1] == {"t": "cyl", "at": [0, 1, 0], "size": [1.5, 2, 1.5], "color": "#f2efe6", "m": "paint", "top": 0.6, "sides": 16},
+          "its size, its top, its faces, its colour and its finish are set by the form (%s)" % st["parts"][1])
+    page.fill("#rc-w", "0")
+    check(shop_state(page)["parts"][1]["size"][0] == 1.5, "a size under 2 cm is not taken")
+    page.dispatch_event("#rc-w", "change")
+    check(page.input_value("#rc-w") == "1.5", "and the field comes back to the part's size")
+    for shape in ("sphere", "cone", "roof"):
+        page.click("#rc-add button[data-shape=%s]" % shape)
+    st = shop_state(page)
+    fig = page.inner_text("#rc-figures").replace(" ", " ").replace(" ", " ")
+    check([p["t"] for p in st["parts"]] == ["box", "cyl", "sphere", "cyl", "roof"] and st["parts"][3].get("top") == 0 and st["parts"][2]["at"] == [0, 3, 0]
+          and "5 pièces" in fig and "coût 324" in fig, "a sphere, a cone (a cylinder with no top) and a roof, each on the one before (%s)" % fig)
+    check(page.locator("#rc-cyl").is_hidden() and page.locator("#rc-sides-box").is_hidden(), "a roof has neither top section nor faces to set")
+    # Undo and redo, in the workshop only.
+    page.keyboard.press("Control+z")
+    check(len(shop_state(page)["parts"]) == 4 and page.evaluate("window.circuitEditor.state.waypoints.length") == 4, "Ctrl+Z takes back the last part (and nothing of the circuit)")
+    page.keyboard.press("Control+y")
+    check(len(shop_state(page)["parts"]) == 5, "Ctrl+Y gives it back")
+    # The keys move the chosen part as the view shows it.
+    at = shop_state(page)["parts"][4]["at"]
+    page.keyboard.press("ArrowRight")
+    page.keyboard.press("PageUp")
+    page.keyboard.press("Shift+ArrowUp")
+    at2 = shop_state(page)["parts"][4]["at"]
+    check([round(at2[i] - at[i], 2) for i in range(3)] == [0.1, 0.1, -0.5], "the arrows move the chosen part, Page ↑ raises it, Maj makes larger steps (%s)" % at2)
+    page.keyboard.press("Control+z")
+    check(shop_state(page)["parts"][4]["at"] == at, "one Ctrl+Z for a run of moves")
+    # The view: a click chooses a part, a click beside chooses none, a drag turns the view, the wheel comes nearer.
+    x, y = view_point(page, 0.03, 0.05)
+    page.mouse.click(x, y)
+    check(shop_state(page)["sel"] == -1 and page.locator("#rc-part").is_hidden(), "a click beside the object chooses no part")
+    x, y = view_point(page, 0.5, 0.5)
+    page.mouse.click(x, y)
+    picked = shop_state(page)["sel"]
+    check(picked >= 0 and page.locator("#rc-part").is_visible(), "a click on the object chooses the part under it (part %d)" % (picked + 1))
+    yaw, dist = shop_state(page)["yaw"], shop_state(page)["dist"]
+    x, y = view_point(page, 0.06, 0.5)
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x + 60, y, steps=4)
+    page.mouse.up()
+    page.mouse.wheel(0, -300)
+    st = shop_state(page)
+    check(abs(st["yaw"] - yaw) > 0.3 and st["dist"] < dist * 0.8 and st["sel"] == picked, "a drag turns the view and the wheel comes nearer (the part stays chosen)")
+    page.click("#rc-fit")
+    st2 = shop_state(page)
+    check(abs(st2["dist"] - dist) < 1e-6 and st2["yaw"] == st["yaw"], "« Voir tout » frames the object again, from the side it is seen from")
+    # A drag on the chosen part moves it at its height.
+    x, y = view_point(page, 0.5, 0.5)
+    page.mouse.click(x, y)
+    picked = shop_state(page)["sel"]
+    before = shop_state(page)["parts"][picked]["at"]
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x + 30, y + 6, steps=5)
+    page.mouse.up()
+    after = shop_state(page)["parts"][picked]["at"]
+    check(after[1] == before[1] and (after[0] != before[0] or after[2] != before[2]), "dragging the chosen part slides it at its height (%s -> %s)" % (before, after))
+    page.keyboard.press("Control+z")
+    check(shop_state(page)["parts"][picked]["at"] == before, "and Ctrl+Z puts it back")
+    # Twin, copy, delete.
+    page.evaluate("document.querySelectorAll('#rc-parts button')[4].click()")
+    page.fill("#rc-x", "1.2")
+    page.fill("#rc-ry", "30")
+    page.dispatch_event("#rc-ry", "change")
+    page.click("#rc-part-mirror")
+    st = shop_state(page)
+    check(len(st["parts"]) == 6 and st["parts"][5]["at"][0] == -1.2 and st["parts"][5]["rot"] == [0, -30, 0], "« En miroir » adds the twin on the other side (%s)" % st["parts"][5])
+    page.click("#rc-part-dup")
+    check(len(shop_state(page)["parts"]) == 7, "« Dupliquer » adds a copy beside")
+    page.keyboard.press("Delete")
+    page.click("#rc-part-del")
+    check(len(shop_state(page)["parts"]) == 5, "Suppr and « Supprimer la pièce » take a part away each")
+    page.select_option("#rc-hit", "soft")
+    check(shop_state(page)["hit"] == "soft", "the collisions of the object: a soft obstacle")
+    page.select_option("#rc-hit", "solid")
+    # Saving needs a name.
+    page.click("#rc-save")
+    check(page.evaluate("localStorage.getItem('circuit-editor.recipes')") is None and page.evaluate("document.activeElement.id") == "rc-name", "no name: not saved, the name is asked for")
+    page.fill("#rc-name", "Stupa d'essai")
+    shot(page, shots, "desktop-workshop.png")
+    page.click("#rc-save")
+    kept = json.loads(page.evaluate("localStorage.getItem('circuit-editor.recipes')"))
+    check(list(kept) == ["stupa_d_essai"] and kept["stupa_d_essai"]["name"] == "Stupa d'essai" and len(kept["stupa_d_essai"]["parts"]) == 5 and kept["stupa_d_essai"]["by"] == "e2e"
+          and re.match(r"^\d{4}-\d\d-\d\dT", kept["stupa_d_essai"]["updated"]) is not None, "saved on this computer under an identifier made from its name (%s)" % list(kept))
+    check(page.locator("#rc-delete").is_visible() and "Sur cet ordinateur seulement" in page.inner_text("#rc-share-status"), "once saved it can be deleted or shared")
+    # Closing with a change asks first.
+    page.fill("#rc-name", "Stupa d'essai bis")
+    page.click("#rc-close")
+    check(page.locator("#rc-ask").is_visible() and page.locator("#rc-veil").is_visible(), "closing with a change not saved asks first")
+    page.click("#rc-ask-no")
+    check(page.locator("#rc-ask").is_hidden() and page.locator("#rc-veil").is_visible(), "« Non, continuer » stays in the workshop")
+    page.keyboard.press("Escape")
+    page.click("#rc-ask-yes")
+    check(page.locator("#rc-veil").is_hidden(), "« Oui, fermer » closes it")
+    # The library has it, in a family of its own, with its picture.
+    groups = page.evaluate("Array.from(document.getElementById('obj-group').options).map(o => [o.value, o.textContent])")
+    check(groups[1][0] == "recipes" and "Faits de données (1)" in groups[1][1].replace(" ", " "), "the library has a family « Faits de données » (%s)" % groups[1][1])
+    tile = page.locator("#obj-lib .otile[data-kind=stupa_d_essai]")
+    check(tile.count() == 1 and page.evaluate("document.querySelector('#obj-lib .otile').dataset.kind") == "stupa_d_essai" and "Stupa d'essai" in tile.inner_text()
+          and "blob:" in page.evaluate("document.querySelector('#obj-lib .otile[data-kind=stupa_d_essai] .othumb').getAttribute('style')"),
+          "its tile comes first, with a picture drawn here")
+    page.fill("#obj-search", "stupa essai")
+    check("stupa_d_essai" in page.evaluate("Array.from(document.querySelectorAll('#obj-lib .otile')).map(b => b.dataset.kind)"), "the search finds it by its name")
+    page.fill("#obj-search", "")
+
+    # Placed like any object; the file carries its recipe.
+    tile.click()
+    spot = page.evaluate("(() => { const l = window.circuitEditor.current.route.line, k = Math.floor(l.lat.length / 3); return [l.lat[k] + 0.0004, l.lon[k]]; })()")
+    click_latlon(page, spot[0], spot[1])
+    page.wait_for_function("window.circuitEditor.state.objects.length === 1")
+    page.keyboard.press("Escape")
+    sel = page.inner_text("#obj-sel").replace(" ", " ")
+    check(page.evaluate("window.circuitEditor.state.objects[0].kind") == "stupa_d_essai" and "Stupa d'essai" in sel and "fait de données" in sel
+          and page.locator("#obj-recipe").is_visible() and page.locator("#obj-improve").is_hidden() and page.locator(".omark").count() == 1,
+          "placed on the map like the game's own objects; its panel offers the workshop (%s)" % sel.split("\n")[0])
+    page.evaluate("document.getElementById('obj-retouch').open = true")
+    check(page.locator("#obj-colors input[type=color]").count() >= 1, "« Retoucher » offers its main colours (%d)" % page.locator("#obj-colors input[type=color]").count())
+    page.evaluate("document.getElementById('obj-retouch').open = false")
+    track = page.evaluate("window.circuitEditor.prepareExport().then(o => o.track)")
+    made = track["objects"]["made"]
+    check(track["objects"]["items"][0][0] == "stupa_d_essai" and track["recipes"]["v"] == 1 and list(track["recipes"]["kinds"]) == ["stupa_d_essai"]
+          and track["recipes"]["kinds"]["stupa_d_essai"]["parts"] == kept["stupa_d_essai"]["parts"], "the file carries the recipe of the object placed")
+    hash0 = track["hash"]
+    # Changed in the workshop from the object placed: the file follows, the course's hash does not move.
+    page.wait_for_timeout(1100)
+    page.click("#obj-recipe")
+    page.wait_for_selector("#rc-veil:not([hidden])")
+    check(page.input_value("#rc-name") == "Stupa d'essai" and len(shop_state(page)["parts"]) == 5, "« Modifier dans l'atelier… » opens it on that object")
+    page.evaluate("document.querySelectorAll('#rc-parts button')[0].click()")
+    page.fill("#rc-color", "#a03c28")
+    page.dispatch_event("#rc-color", "change")
+    page.click("#rc-save")
+    page.click("#rc-close")
+    track = page.evaluate("window.circuitEditor.prepareExport().then(o => o.track)")
+    check(track["recipes"]["kinds"]["stupa_d_essai"]["parts"][0]["color"] == "#a03c28" and track["objects"]["made"] != made and track["hash"] == hash0,
+          "a recipe changed: the file has the new one, its objects are dated again, the hash of the course stays")
+    page.click("#tabbtn-send")
+    with page.expect_download() as info:
+        page.click("#download")
+    target = pathlib.Path(tmp) / info.value.suggested_filename
+    info.value.save_as(str(target))
+    node = shutil.which("node")
+    if node:
+        res = subprocess.run([node, str(HERE / "validate.mjs"), str(target)], capture_output=True, text=True)
+        check(res.returncode == 0, "the downloaded file with a recipe fits the schema and the rules: %s" % (res.stdout.strip() or res.stderr.strip())[-90:])
+
+    # Sharing: the site's file, written with the token of the Envoi tab.
+    page.click("#tabbtn-objects")
+    page.hover("#obj-lib .otile[data-kind=stupa_d_essai]")
+    page.click("#obj-lib .oimp[data-recipe=stupa_d_essai]")
+    page.wait_for_selector("#rc-veil:not([hidden])")
+    page.evaluate("document.getElementById('f-token').value = ''")
+    page.click("#rc-share")
+    check("jeton" in page.inner_text("#rc-share-status") and "tracks/objects.json" not in net.github_files, "sharing needs the GitHub token")
+    page.evaluate("(t) => { document.getElementById('f-token').value = t; }", FAKE_TOKEN)
+    page.click("#rc-share")
+    page.wait_for_function("document.getElementById('rc-share-status').textContent.includes('partagée du site')")
+    lib = json.loads(net.github_files["tracks/objects.json"][1])
+    check(lib["v"] == 1 and list(lib["kinds"]) == ["stupa_d_essai"] and lib["kinds"]["stupa_d_essai"]["parts"][0]["color"] == "#a03c28"
+          and page.locator("#rc-share").is_disabled() and page.locator("#rc-unshare").is_visible(),
+          "« Partager sur le site » writes tracks/objects.json (%d recipe)" % len(lib["kinds"]))
+    page.click("#rc-close")
+    page.close()
+
+    # Another computer: nothing kept, the shared library gives the object (and one more).
+    sample = json.loads((HERE / "fixtures" / "recipes-sample.json").read_text(encoding="utf-8"))
+    lib["kinds"]["portique"] = dict(sample["kinds"]["portique"], updated="2026-12-03T10:00:00Z")
+    net.shared_recipes = json.dumps(lib).encode()
+    page = new_page(context, errors, base, 1280, 800)
+    page.evaluate("['circuit-editor.recipes', 'circuit-editor.recipes-shared'].forEach((k) => localStorage.removeItem(k))")
+    page.close()
+    page = new_page(context, errors, base, 1280, 800, keep_offer=True)
+    if page.locator("#draft").is_visible():
+        page.click("#draft-ignore")
+    page.click("#tabbtn-objects")
+    page.wait_for_function("document.querySelectorAll('#obj-lib .otile[data-kind=portique]').length === 1")
+    first = page.evaluate("Array.from(document.querySelectorAll('#obj-lib .otile')).slice(0, 2).map(b => b.dataset.kind)")
+    check(first == ["portique", "stupa_d_essai"] and page.evaluate("localStorage.getItem('circuit-editor.recipes')") is None,
+          "elsewhere, the shared library gives its objects (%s), none kept there" % ", ".join(first))
+    # The site out of reach: the library as last read. The file gone from the site: no shared object.
+    def again():
+        page.reload()
+        page.wait_for_function("window.circuitEditor && window.circuitEditor.map")
+        if page.locator("#draft").is_visible():
+            page.click("#draft-ignore")
+        page.click("#tabbtn-objects")
+        page.wait_for_timeout(300)
+    net.recipes_down = True
+    seen = len(errors)
+    again()
+    check(page.locator("#obj-lib .otile[data-kind=portique]").count() == 1, "the site out of reach: the shared library as last read")
+    # The browser's console names the request that failed: the one error expected here.
+    errors[seen:] = [e for e in errors[seen:] if "ERR_FAILED" not in e and "Failed to load resource" not in e]
+    net.recipes_down = False
+    net.shared_recipes = None
+    again()
+    check(page.locator("#obj-lib .otile[data-kind=portique]").count() == 0 and page.evaluate("localStorage.getItem('circuit-editor.recipes-shared')") is None,
+          "a shared library that is gone takes its objects away")
+    # A file brings its own recipes: opened where none is known, its object has its model.
+    page.reload()
+    page.wait_for_function("window.circuitEditor && window.circuitEditor.map")
+    if page.locator("#draft").is_visible():
+        page.click("#draft-ignore")
+    page.set_input_files("#open-file", str(target))
+    page.wait_for_function("window.circuitEditor.state.objects.length === 1", timeout=30000)
+    page.click("#tabbtn-objects")
+    back = json.loads(page.evaluate("localStorage.getItem('circuit-editor.recipes')") or "{}")
+    check(list(back) == ["stupa_d_essai"] and back["stupa_d_essai"]["parts"][0]["color"] == "#a03c28" and page.locator("#obj-lib .otile[data-kind=stupa_d_essai]").count() == 1
+          and "blob:" in page.evaluate("document.querySelector('.omark .othumb').getAttribute('style')"),
+          "a file opened brings its recipes: kept here, its object drawn with its picture")
+    # Deleting: asked first; the object placed stays in the file, without a model.
+    page.hover("#obj-lib .otile[data-kind=stupa_d_essai]")
+    page.click("#obj-lib .oimp[data-recipe=stupa_d_essai]")
+    page.wait_for_selector("#rc-veil:not([hidden])")
+    page.click("#rc-delete")
+    check(page.locator("#rc-ask").is_visible() and "Supprimer" in page.inner_text("#rc-ask-text"), "deleting an object asks first")
+    page.click("#rc-ask-yes")
+    check(page.locator("#rc-veil").is_hidden() and page.evaluate("localStorage.getItem('circuit-editor.recipes')") is None
+          and page.locator("#obj-lib .otile[data-kind=stupa_d_essai]").count() == 0 and page.evaluate("window.circuitEditor.state.objects.length") == 1,
+          "deleted from this computer and from the library; the object placed stays")
+    # A recipe pasted as text.
+    page.keyboard.press("Control+k")
+    page.fill("#palette-input", "fabriquer")
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#rc-veil:not([hidden])")
+    check(len(shop_state(page)["parts"]) == 1, "the command « Fabriquer un objet… » opens the workshop on a new object")
+    page.evaluate("document.getElementById('rc-json-box').open = true")
+    page.fill("#rc-json", json.dumps(dict(sample["kinds"]["essai_formes"], parts=sample["kinds"]["essai_formes"]["parts"] + [{"t": "torus"}])))
+    page.click("#rc-json-apply")
+    st = shop_state(page)
+    check(len(st["parts"]) == 10 and st["name"] == "Essai des formes" and st["hit"] == "soft" and "coût 624" in page.inner_text("#rc-figures").replace(" ", " "),
+          "a recipe pasted as text is read, its bad part left out (%d parts)" % len(st["parts"]))
+    shot(page, shots, "desktop-workshop-shapes.png")
+    page.fill("#rc-json", "{ not json")
+    page.click("#rc-json-apply")
+    check(len(shop_state(page)["parts"]) == 10, "a text that is not a recipe changes nothing")
+    page.click("#rc-close")
+    page.click("#rc-ask-yes")
+    page.evaluate("['circuit-editor.recipes', 'circuit-editor.recipes-shared'].forEach((k) => localStorage.removeItem(k))")
+    net.github_files.pop("tracks/objects.json", None)
+    # The circuit this run downloaded is not left in « Mes circuits ».
+    page.on("dialog", lambda d: d.accept())
+    page.click("#tabbtn-send")
+    mine = page.locator("#circuits li", has_text="Circuit au stupa").locator(".circuit-del")
+    while mine.count():
+        n = mine.count()
+        mine.first.click()
+        page.wait_for_timeout(300)
+        if mine.count() == n:
+            break
+    page.click("#clear")
+    page.close()
+
+
 def outage_run(context, net, errors, base, shots):
     print("Services down")
     net.overpass_down = {"overpass-api.de", "maps.mail.ru", "overpass.openstreetmap.fr"}
@@ -1786,6 +2119,17 @@ def chrome_run(context, net, errors, base, shots):
     page.close()
 
 
+def workshop_texts(page):
+    """Opens the workshop, adds a part, asks to close: its texts are shown in the page's language."""
+    page.click("#obj-make")
+    page.wait_for_selector("#rc-veil:not([hidden])")
+    page.click("#rc-add button[data-shape=cyl]")
+    page.click("#rc-save")                 # no name: asked for
+    page.click("#rc-close")
+    page.wait_for_selector("#rc-ask:not([hidden])")
+    page.click("#rc-ask-yes")
+
+
 def lang_run(context, net, errors, base, shots):
     print("Languages: English and Khmer")
     net.overpass_down = set()
@@ -1814,6 +2158,9 @@ def lang_run(context, net, errors, base, shots):
     page.click("#tabbtn-objects")
     first = page.inner_text("#obj-lib .otile >> nth=0")
     check(first and "Maison" not in first, "the library's objects carry English names (%s)" % first)
+    workshop_texts(page)
+    check("part" in page.evaluate("document.getElementById('rc-figures').textContent") and page.evaluate("document.getElementById('rc-part-title').textContent") == "2. Cylinder",
+          "the workshop is in English (%s)" % page.evaluate("document.getElementById('rc-figures').textContent").replace("\u00a0", " "))
     page.keyboard.press("?")
     page.keyboard.press("Escape")
     page.click(".mb-btn[data-menu=file]")
@@ -1833,6 +2180,7 @@ def lang_run(context, net, errors, base, shots):
     for tab in ["settings", "relief", "photos", "objects", "send", "trace"]:
         page.click("#tabbtn-" + tab)
     page.click("#tabbtn-objects")
+    workshop_texts(page)
     page.keyboard.press("?")
     page.keyboard.press("Escape")
     missing = page.evaluate("window.circuitEditor.i18nMissing()")
@@ -1878,6 +2226,7 @@ def main():
             relief_wait_run(context, net, errors, base, args.screenshots)
             ab_run(context, net, errors, base, args.screenshots)
             libsearch_run(context, net, errors, base, args.screenshots)
+            recipes_run(context, net, errors, base, args.screenshots, tmp)
             outage_run(context, net, errors, base, args.screenshots)
             lang_run(context, net, errors, base, args.screenshots)
         finally:

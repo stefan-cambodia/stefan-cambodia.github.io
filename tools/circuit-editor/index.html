@@ -220,6 +220,43 @@ h3.minor { margin: 0 0 4px; color: var(--ink-soft); font-size: .82em; font-weigh
 .retouch-colors .sw { width: 22px; height: 22px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, .25); flex: 0 0 auto; }
 .retouch-colors input[type=color] { width: 40px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 4px; background: none; cursor: pointer; }
 .omark.retouched .othumb { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1971c2, 0 1px 4px rgba(0, 0, 0, .45); }
+.objmake { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
+.objmake .btn { flex: 0 0 auto; white-space: nowrap; }
+.objmake .note { margin: 0; flex: 1 1 auto; font-size: .86em; }
+.veil.shop-veil { padding: 18px 16px; }
+.dialog.shop { width: min(1280px, 100%); height: calc(100vh - 36px); max-height: none; display: flex; flex-direction: column; overflow: hidden; }
+.dialog.shop .dialog-head { padding: 10px 14px 8px; border-bottom: 1px solid var(--line); }
+.shop-body { display: flex; flex: 1 1 auto; min-height: 0; }
+.shop-view { position: relative; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; background: #edf1f3; }
+.shop-view canvas { flex: 1 1 0; width: 100%; min-height: 240px; display: block; cursor: grab; touch-action: none; }
+.shop-view canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.shop-view canvas:active { cursor: grabbing; }
+.shop-view .shop-help { margin: 0; padding: 6px 12px 8px; background: var(--paper); border-top: 1px solid var(--line); font-size: .86em; }
+.shop-view #rc-fit { position: absolute; right: 10px; top: 10px; }
+.shop-view #rc-nogl { position: absolute; left: 12px; top: 12px; right: 110px; margin: 0; }
+.shop-side { flex: 0 0 380px; max-width: 46%; overflow-y: auto; padding: 10px 14px 14px; border-left: 1px solid var(--line); }
+.shop-add { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.shop-parts { list-style: none; margin: 0 0 8px; padding: 0; max-height: 180px; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+.shop-parts li button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 8px; border: 0; border-bottom: 1px solid var(--line); background: var(--paper);
+  color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.shop-parts li:last-child button { border-bottom: 0; }
+.shop-parts li button.on { background: #fff4e6; box-shadow: inset 3px 0 0 #e8590c; }
+.shop-parts li button small { margin-left: auto; }
+.shop-parts .sw, .shop-part .sw { width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, .25); flex: 0 0 auto; }
+.shop-part { margin: 0 0 10px; padding: 8px 10px 4px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper-soft); }
+.shop-part h3 { margin: 0 0 6px; }
+.shop-row { display: grid; grid-template-columns: 62px repeat(3, minmax(0, 1fr)); gap: 6px; align-items: end; margin: 0 0 6px; font-size: .9em; }
+.shop-row > span { align-self: center; color: var(--ink-soft); }
+.shop-row label { display: block; color: var(--ink-soft); font-size: .86em; }
+.shop-row input[type=number], .shop-row select { width: 100%; min-height: 32px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; font: inherit; background: var(--paper); }
+.shop-row input[type=color] { width: 100%; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; cursor: pointer; }
+.shop-row small { grid-column: span 2; align-self: center; color: var(--ink-soft); }
+.shop-side textarea { width: 100%; font: 12px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.shop-ask { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; padding: 10px; border-radius: var(--radius);
+  background: #fff4e6; border: 1px solid #ffa94d; }
+.shop-ask span { flex: 1 1 100%; }
+@media (max-width: 860px) { .shop-body { flex-direction: column; overflow-y: auto; } .shop-side { flex: 0 0 auto; max-width: none; border-left: 0; overflow: visible; }
+  .shop-view { flex: 0 0 auto; } .shop-view canvas { flex: 0 0 44vh; } }
 .objplaced { margin: 0 0 8px; padding: 0; list-style: none; }
 .objplaced li button { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 4px; padding: 4px 6px; border: 1px solid var(--line);
   border-radius: var(--radius); background: var(--paper); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
@@ -837,6 +874,8 @@ html.lang-km body { line-height: 1.55; }
             <input id="obj-search" type="search" autocomplete="off" spellcheck="false" placeholder="maison, palmier, pagode, moto…"></div>
           <div class="field"><label for="obj-group">Famille</label><select id="obj-group"></select></div>
         </div>
+        <div class="objmake"><button type="button" id="obj-make" class="btn">Fabriquer un objet…</button>
+          <p class="note">Un monument qui manque ? Assemblez-le de formes simples : il se pose comme les autres, sans attendre une version du jeu.</p></div>
         <div class="objmode">
           <div class="seg" role="group" aria-label="Pose">
             <button type="button" class="seg-btn on" data-mode="one" aria-pressed="true">Un par clic</button>
@@ -881,6 +920,7 @@ html.lang-km body { line-height: 1.55; }
             <button type="button" id="obj-face" class="btn">Face à la route</button>
             <button type="button" id="obj-dup" class="btn">Dupliquer</button>
             <button type="button" id="obj-improve" class="btn">Améliorer…</button>
+            <button type="button" id="obj-recipe" class="btn" hidden>Modifier dans l'atelier…</button>
             <button type="button" id="obj-del" class="btn danger">Supprimer</button>
           </div>
         </div>
@@ -973,6 +1013,76 @@ html.lang-km body { line-height: 1.55; }
         <div class="buttons">
           <button type="button" id="req-save" class="btn primary">Enregistrer la demande</button>
           <button type="button" id="req-cancel" class="btn">Annuler</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="rc-veil" class="veil shop-veil" hidden>
+    <div class="dialog shop" role="dialog" aria-modal="true" aria-labelledby="rc-title">
+      <div class="dialog-head"><h2 id="rc-title">Atelier d'objets</h2>
+        <button type="button" id="rc-undo" class="btn small" title="Ctrl+Z">Annuler</button>
+        <button type="button" id="rc-redo" class="btn small" title="Ctrl+Y">Rétablir</button>
+        <button type="button" id="rc-close" class="btn icon" aria-label="Fermer">×</button></div>
+      <div class="shop-body">
+        <div class="shop-view">
+          <canvas id="rc-view" tabindex="0" aria-label="L'objet en trois dimensions"></canvas>
+          <p id="rc-nogl" class="note bad" hidden>Ce navigateur n'affiche pas la 3D (WebGL) : l'objet se règle quand même par ses nombres.</p>
+          <button type="button" id="rc-fit" class="btn small">Voir tout</button>
+          <p class="note shop-help">Glisser tourne la vue, Maj + glisser la déplace, la molette approche. Un clic choisit une pièce ; glisser la pièce choisie
+            la déplace à sa hauteur, les flèches du clavier aussi (Page ↑ et Page ↓ la montent et la descendent). La flèche rouge au sol montre l'avant de l'objet, côté route.</p>
+        </div>
+        <div class="shop-side">
+          <div class="field"><label for="rc-name">Nom de l'objet</label>
+            <input id="rc-name" type="text" maxlength="60" autocomplete="off" placeholder="Stupa du carrefour, statue du lion…"></div>
+          <p id="rc-figures" class="note"></p>
+          <div id="rc-add" class="shop-add" role="group" aria-label="Ajouter une pièce">
+            <button type="button" class="btn small" data-shape="box">+ Boîte</button>
+            <button type="button" class="btn small" data-shape="cyl">+ Cylindre</button>
+            <button type="button" class="btn small" data-shape="cone">+ Cône</button>
+            <button type="button" class="btn small" data-shape="sphere">+ Sphère</button>
+            <button type="button" class="btn small" data-shape="roof">+ Toit</button>
+          </div>
+          <ul id="rc-parts" class="shop-parts" aria-label="Pièces de l'objet"></ul>
+          <p id="rc-nopart" class="note">Choisissez une pièce dans la liste ou dans la vue. Une nouvelle pièce se pose sur la pièce choisie.</p>
+          <div id="rc-part" class="shop-part" hidden>
+            <h3 id="rc-part-title" class="minor"></h3>
+            <div class="shop-row"><span>Place</span><label>X<input id="rc-x" type="number" min="-40" max="40" step="0.05" inputmode="decimal"></label><label>Hauteur du bas<input id="rc-y" type="number" min="-5" max="60" step="0.05" inputmode="decimal"></label><label>Z (avant)<input id="rc-z" type="number" min="-40" max="40" step="0.05" inputmode="decimal"></label></div>
+            <div class="shop-row"><span>Taille</span><label>Largeur<input id="rc-w" type="number" min="0.02" max="60" step="0.05" inputmode="decimal"></label><label>Hauteur<input id="rc-h" type="number" min="0.02" max="60" step="0.05" inputmode="decimal"></label><label>Profondeur<input id="rc-d" type="number" min="0.02" max="60" step="0.05" inputmode="decimal"></label></div>
+            <div class="shop-row"><span>Tourner</span><label>Pencher (X)<input id="rc-rx" type="number" min="-180" max="180" step="5" inputmode="decimal"></label><label>Pivoter (Y)<input id="rc-ry" type="number" min="-180" max="180" step="5" inputmode="decimal"></label><label>Incliner (Z)<input id="rc-rz" type="number" min="-180" max="180" step="5" inputmode="decimal"></label></div>
+            <div class="shop-row"><span>Aspect</span><label>Couleur<input id="rc-color" type="color"></label>
+              <label style="grid-column: span 2">Matière<select id="rc-finish"><option value="matte">Mate</option><option value="paint">Peinte, brillante</option>
+                <option value="metal">Métal</option><option value="glass">Verre</option><option value="glow">Lumineuse</option></select></label></div>
+            <div id="rc-cyl" class="shop-row"><span>Haut</span><label>Section du haut<input id="rc-top" type="number" min="0" max="2" step="0.05" inputmode="decimal"></label>
+              <small>0 : un cône ; 1 : un cylindre</small></div>
+            <div id="rc-sides-box" class="shop-row"><span>Faces</span><label>Autour<input id="rc-sides" type="number" min="3" max="24" step="1" inputmode="numeric"></label>
+              <small>4 : une section carrée</small></div>
+            <div class="buttons">
+              <button type="button" id="rc-part-dup" class="btn small">Dupliquer</button>
+              <button type="button" id="rc-part-mirror" class="btn small" title="Sa jumelle de l'autre côté du milieu">En miroir</button>
+              <button type="button" id="rc-part-del" class="btn small danger">Supprimer la pièce</button>
+            </div>
+          </div>
+          <div class="field"><label for="rc-hit">Collisions</label>
+            <select id="rc-hit"><option value="solid">Un obstacle</option><option value="soft">Un obstacle mou (il freine)</option><option value="none">Aucune : on passe à travers</option></select></div>
+          <div class="buttons">
+            <button type="button" id="rc-save" class="btn primary">Enregistrer</button>
+            <button type="button" id="rc-place" class="btn">Enregistrer et poser</button>
+            <button type="button" id="rc-delete" class="btn danger" hidden>Supprimer l'objet</button>
+          </div>
+          <div id="rc-share-box" hidden>
+            <p id="rc-share-status" class="note" role="status"></p>
+            <div class="buttons">
+              <button type="button" id="rc-share" class="btn">Partager sur le site</button>
+              <button type="button" id="rc-unshare" class="btn" hidden>Retirer du partage</button>
+            </div>
+          </div>
+          <details id="rc-json-box" class="help"><summary>La recette en texte (JSON)</summary>
+            <p class="note">La recette telle que le fichier du circuit la porte. On peut la copier, ou en coller une autre et l'appliquer.</p>
+            <textarea id="rc-json" rows="9" spellcheck="false" autocomplete="off" aria-label="La recette en texte"></textarea>
+            <div class="buttons one"><button type="button" id="rc-json-apply" class="btn small">Appliquer ce texte</button></div>
+          </details>
+          <div id="rc-ask" class="shop-ask" role="alertdialog" aria-labelledby="rc-ask-text" hidden><span id="rc-ask-text"></span>
+            <button type="button" id="rc-ask-yes" class="btn small danger"></button><button type="button" id="rc-ask-no" class="btn small">Non, continuer</button></div>
         </div>
       </div>
     </div>
@@ -1997,6 +2107,8 @@ html.lang-km body { line-height: 1.55; }
     o.waypoints = Array.isArray(s.waypoints) ? s.waypoints : [];
     o.objects = Array.isArray(s.objects) ? s.objects : [];
     o.objects_made = typeof s.objects_made === 'string' ? s.objects_made : '';
+    // The recipes known to the editor: the file takes those its objects are made of.
+    o.recipes = s.recipes && typeof s.recipes === 'object' && !Array.isArray(s.recipes) ? s.recipes : {};
     return o;
   };
 
@@ -2310,6 +2422,9 @@ html.lang-km body { line-height: 1.55; }
     // The objects placed by hand, in the frame of the points (outside the hash).
     var objects = C.objectsField(S.objects, originLL[0], originLL[1], S.scale, S.objects_made);
     if (objects) t.objects = objects;
+    // The recipes those objects are made from (FORMAT.md, Objets faits de données).
+    var recipes = objects ? C.recipesField(S.recipes, S.objects) : null;
+    if (recipes) t.recipes = recipes;
     // Editor-only settings, ignored by the games (unknown field), read back by « Ouvrir ».
     t.editor = {
       smooth_m: S.smooth_m, narrow_tracks: S.narrow_tracks, bridge_widths: S.bridge_widths,
@@ -3036,6 +3151,409 @@ html.lang-km body { line-height: 1.55; }
       out.push({ lat: a.lat + oy / m.lat, lon: a.lon + ox / m.lon, heading: C.cleanHeading(hd / D2R) });
     }
     return out;
+  };
+
+  /* --------------------------------- 10 c. Objects made of data (recipes) */
+
+  // A kind of object described by a recipe (FORMAT.md, Objets faits de données):
+  // a list of simple parts (boxes, cylinders and cones, spheres, gable roofs),
+  // each with its place, its size, its colour. The game builds it at load time
+  // as it builds its own objects; the editor builds the same mesh here to show
+  // it, to know its footprint and to draw its thumbnail. A part:
+  //   { t, at: [x, y, z], size: [w, h, d], rot: [rx, ry, rz], color, m, top, sides }
+  // `at` the centre of its base, `rot` in degrees about that point (R = Ry·Rx·Rz).
+  C.RECIPES_VERSION = 1;
+  C.RECIPE = {
+    maxKinds: 64, maxParts: 200, maxCost: 3000, nameMax: 60, byMax: 40,
+    minSize: 0.02, maxSize: 60, maxXZ: 40, minY: -5, maxY: 60,
+    shapes: ['box', 'cyl', 'sphere', 'roof'], finishes: ['matte', 'paint', 'metal', 'glass', 'glow'], hits: ['solid', 'soft', 'none'],
+    cylSides: [3, 24], sphereSides: [6, 16], sides: 12,
+    lowBelow: 1.6, topAbove: 0.25, footMin: 0.3, maxCaps: 16
+  };
+  function clampNum(v, lo, hi) { return Math.min(Math.max(v, lo), hi); }
+  function isNum(v) { return typeof v === 'number' && isFinite(v); }
+  function vec3(v) { return Array.isArray(v) && v.length === 3 && v.every(isNum); }
+
+  // The rings of a sphere of `sides` gores.
+  C.recipeRings = function (sides) { return Math.max(4, Math.round(2 * sides / 3)); };
+
+  // A part as the file has it, or null when it cannot be one (strict: a number
+  // out of its bounds refuses the part, as the game does).
+  C.cleanPart = function (p) {
+    var R = C.RECIPE, out, i, rot, sides, lim;
+    if (!p || typeof p !== 'object' || Array.isArray(p) || R.shapes.indexOf(p.t) < 0) return null;
+    if (!vec3(p.at) || !vec3(p.size) || typeof p.color !== 'string') return null;
+    var at = p.at.map(round2), size = p.size.map(round2), color = p.color.toLowerCase();
+    if (Math.abs(at[0]) > R.maxXZ || Math.abs(at[2]) > R.maxXZ || at[1] < R.minY || at[1] > R.maxY) return null;
+    for (i = 0; i < 3; i++) if (size[i] < R.minSize || size[i] > R.maxSize) return null;
+    if (!C.HEX_COLOR.test(color)) return null;
+    for (i = 0; i < 3; i++) if (at[i] === 0) at[i] = 0;
+    out = { t: p.t, at: at, size: size };
+    if (p.rot !== undefined) {
+      if (!vec3(p.rot)) return null;
+      rot = p.rot.map(round1);
+      for (i = 0; i < 3; i++) { if (Math.abs(rot[i]) > 180) return null; if (rot[i] === 0) rot[i] = 0; }
+      if (rot[0] !== 0 || rot[1] !== 0 || rot[2] !== 0) out.rot = rot;
+    }
+    out.color = color;
+    if (typeof p.m === 'string' && p.m !== 'matte' && R.finishes.indexOf(p.m) >= 0) out.m = p.m;
+    if (p.t === 'cyl' && p.top !== undefined) {
+      if (!isNum(p.top) || p.top < 0 || p.top > 2) return null;
+      if (round2(p.top) !== 1) out.top = round2(p.top);
+    }
+    if ((p.t === 'cyl' || p.t === 'sphere') && p.sides !== undefined) {
+      lim = p.t === 'cyl' ? R.cylSides : R.sphereSides;
+      sides = p.sides;
+      if (!isNum(sides) || Math.round(sides) !== sides || sides < lim[0] || sides > lim[1]) return null;
+      if (sides !== R.sides) out.sides = sides;
+    }
+    return out;
+  };
+  C.partSides = function (p) { return p.sides === undefined ? C.RECIPE.sides : p.sides; };
+  // What a part costs of the recipe's budget (FORMAT.md: not its real triangles).
+  C.partCost = function (p) {
+    if (p.t === 'box') return 12;
+    if (p.t === 'roof') return 8;
+    if (p.t === 'cyl') return 4 * C.partSides(p);
+    return 2 * C.partSides(p) * C.recipeRings(C.partSides(p));
+  };
+  C.recipeCost = function (r) {
+    var c = 0, i;
+    for (i = 0; r && Array.isArray(r.parts) && i < r.parts.length; i++) c += C.partCost(r.parts[i]);
+    return c;
+  };
+
+  // A recipe as the file has it, or null when no part of it is valid. Bad parts
+  // are left out; the list stops at the last part that fits the budget.
+  C.cleanRecipe = function (r) {
+    var R = C.RECIPE, parts = [], cost = 0, i, p, c, out;
+    if (!r || typeof r !== 'object' || Array.isArray(r) || !Array.isArray(r.parts)) return null;
+    // The first maxParts of the list are read, as the game reads them (a part
+    // that is not one takes its place there), up to the first that would pass the cost.
+    for (i = 0; i < r.parts.length && i < R.maxParts; i++) {
+      p = C.cleanPart(r.parts[i]);
+      if (!p) continue;
+      c = C.partCost(p);
+      if (cost + c > R.maxCost) break;
+      cost += c;
+      parts.push(p);
+    }
+    if (!parts.length) return null;
+    out = { name: typeof r.name === 'string' && r.name.trim() ? r.name.trim().slice(0, R.nameMax) : 'Objet' };
+    if (r.hit === 'soft' || r.hit === 'none') out.hit = r.hit;
+    out.parts = parts;
+    if (typeof r.by === 'string' && r.by.trim()) out.by = r.by.trim().slice(0, R.byMax);
+    if (typeof r.updated === 'string' && isFinite(Date.parse(r.updated))) out.updated = r.updated.slice(0, 40);
+    return out;
+  };
+
+  // The turn of a part: [m00, m01, m02, m10, ...] of R = Ry · Rx · Rz (degrees,
+  // right-handed: Godot's Basis.from_euler, order YXZ).
+  C.partBasis = function (p) {
+    var r = p.rot || [0, 0, 0];
+    var cx = Math.cos(r[0] * D2R), sx = Math.sin(r[0] * D2R), cy = Math.cos(r[1] * D2R), sy = Math.sin(r[1] * D2R), cz = Math.cos(r[2] * D2R), sz = Math.sin(r[2] * D2R);
+    return [cy * cz + sy * sx * sz, -cy * sz + sy * sx * cz, sy * cx,
+      cx * sz, cx * cz, -sx,
+      -sy * cz + cy * sx * sz, sy * sz + cy * sx * cz, cy * cx];
+  };
+  function turn(m, at, x, y, z) {
+    return [at[0] + m[0] * x + m[1] * y + m[2] * z, at[1] + m[3] * x + m[4] * y + m[5] * z, at[2] + m[6] * x + m[7] * y + m[8] * z];
+  }
+  function turnDir(m, x, y, z) {
+    var a = m[0] * x + m[1] * y + m[2] * z, b = m[3] * x + m[4] * y + m[5] * z, c = m[6] * x + m[7] * y + m[8] * z, l = Math.sqrt(a * a + b * b + c * c) || 1;
+    return [a / l, b / l, c / l];
+  }
+
+  // The triangles of a part in the recipe's frame: { pos, nor }, nine numbers a
+  // triangle each (three corners), outward normals (flat faces, round sides
+  // smooth above eight sides).
+  C.partTriangles = function (p) {
+    var m = C.partBasis(p), at = p.at, w = p.size[0], h = p.size[1], d = p.size[2], pos = [], nor = [];
+    function tri(a, b, c, na, nb, nc) {
+      var q = [a, b, c], n = [na, nb || na, nc || na], i, v;
+      for (i = 0; i < 3; i++) {
+        v = turn(m, at, q[i][0], q[i][1], q[i][2]);
+        pos.push(v[0], v[1], v[2]);
+        v = turnDir(m, n[i][0], n[i][1], n[i][2]);
+        nor.push(v[0], v[1], v[2]);
+      }
+    }
+    function quad(a, b, c, e, n) { tri(a, b, c, n); tri(a, c, e, n); }
+    function flat(a, b, c) {
+      var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+      return [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+    }
+    var x = w / 2, z = d / 2, k, j, n, a0, a1, top, rr, ring, rings, sides, smooth;
+    if (p.t === 'box') {
+      quad([-x, 0, -z], [x, 0, -z], [x, 0, z], [-x, 0, z], [0, -1, 0]);
+      quad([-x, h, -z], [-x, h, z], [x, h, z], [x, h, -z], [0, 1, 0]);
+      quad([-x, 0, z], [x, 0, z], [x, h, z], [-x, h, z], [0, 0, 1]);
+      quad([x, 0, -z], [-x, 0, -z], [-x, h, -z], [x, h, -z], [0, 0, -1]);
+      quad([x, 0, z], [x, 0, -z], [x, h, -z], [x, h, z], [1, 0, 0]);
+      quad([-x, 0, -z], [-x, 0, z], [-x, h, z], [-x, h, -z], [-1, 0, 0]);
+    } else if (p.t === 'roof') {
+      quad([-x, 0, -z], [x, 0, -z], [x, 0, z], [-x, 0, z], [0, -1, 0]);
+      quad([-x, 0, z], [x, 0, z], [x, h, 0], [-x, h, 0], [0, z, h]);
+      quad([x, 0, -z], [-x, 0, -z], [-x, h, 0], [x, h, 0], [0, z, -h]);
+      tri([x, 0, z], [x, 0, -z], [x, h, 0], [1, 0, 0]);
+      tri([-x, 0, -z], [-x, 0, z], [-x, h, 0], [-1, 0, 0]);
+    } else if (p.t === 'cyl') {
+      sides = C.partSides(p);
+      top = p.top === undefined ? 1 : p.top;
+      rr = 1 / Math.cos(Math.PI / sides);
+      smooth = sides > 8;
+      ring = [];
+      for (k = 0; k < sides; k++) { a0 = (2 * k + 1) * Math.PI / sides; ring.push([Math.cos(a0) * rr * x, Math.sin(a0) * rr * z]); }
+      for (k = 0; k < sides; k++) {
+        var b0 = ring[k], b1 = ring[(k + 1) % sides];
+        var p0 = [b0[0], 0, b0[1]], p1 = [b1[0], 0, b1[1]], q0 = [b0[0] * top, h, b0[1] * top], q1 = [b1[0] * top, h, b1[1] * top];
+        // Outward: across the face for a prism, along the vertex for a round one (the slope of a cone included).
+        var fn = flat(p0, q0, p1);
+        if (fn[0] * (b0[0] + b1[0]) + fn[2] * (b0[1] + b1[1]) < 0) fn = [-fn[0], -fn[1], -fn[2]];
+        var n0 = fn, n1 = fn;
+        if (smooth) {
+          var sl = (1 - top) / h;
+          n0 = [b0[0] / (x * x), sl * rr, b0[1] / (z * z)];
+          n1 = [b1[0] / (x * x), sl * rr, b1[1] / (z * z)];
+        }
+        if (top > 0) { tri(p0, q0, q1, n0, n0, n1); tri(p0, q1, p1, n0, n1, n1); } else tri(p0, [0, h, 0], p1, n0, fn, n1);
+        tri([0, 0, 0], p0, p1, [0, -1, 0]);
+        if (top > 0) tri([0, h, 0], q1, q0, [0, 1, 0]);
+      }
+    } else {
+      sides = C.partSides(p);
+      rings = C.recipeRings(sides);
+      var y = h / 2, grid = [];
+      for (j = 0; j <= rings; j++) {
+        var phi = Math.PI * j / rings, cy = Math.cos(phi), sr = Math.sin(phi);
+        grid.push([]);
+        for (k = 0; k <= sides; k++) {
+          var th = 2 * Math.PI * k / sides, ux = sr * Math.cos(th), uz = sr * Math.sin(th);
+          grid[j].push({ p: [ux * x, y + cy * y, uz * z], n: [ux / x, cy / y, uz / z] });
+        }
+      }
+      for (j = 0; j < rings; j++) {
+        for (k = 0; k < sides; k++) {
+          var g00 = grid[j][k], g01 = grid[j][k + 1], g10 = grid[j + 1][k], g11 = grid[j + 1][k + 1];
+          if (j > 0) tri(g00.p, g10.p, g01.p, g00.n, g10.n, g01.n);
+          if (j < rings - 1) tri(g01.p, g10.p, g11.p, g01.n, g10.n, g11.n);
+        }
+      }
+    }
+    return { pos: pos, nor: nor };
+  };
+
+  // The whole recipe as one mesh: { pos, nor, col, part, tris }: per corner its
+  // place, its normal and its colour (0 to 1, as seen), per triangle the index of
+  // its part.
+  C.recipeMesh = function (r) {
+    var pos = [], nor = [], col = [], part = [], i, j, t, c, n;
+    for (i = 0; r && i < r.parts.length; i++) {
+      t = C.partTriangles(r.parts[i]);
+      c = r.parts[i].color;
+      c = [parseInt(c.slice(1, 3), 16) / 255, parseInt(c.slice(3, 5), 16) / 255, parseInt(c.slice(5, 7), 16) / 255];
+      n = t.pos.length / 9;
+      for (j = 0; j < t.pos.length; j++) { pos.push(t.pos[j]); nor.push(t.nor[j]); }
+      for (j = 0; j < n * 3; j++) col.push(c[0], c[1], c[2]);
+      for (j = 0; j < n; j++) part.push(i);
+    }
+    return { pos: pos, nor: nor, col: col, part: part, tris: part.length };
+  };
+
+  // The box round a part, and round a recipe: { min: [x, y, z], max: [x, y, z] }.
+  function boundsOf(pos) {
+    var mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity], i, k;
+    for (i = 0; i < pos.length; i += 3) for (k = 0; k < 3; k++) { if (pos[i + k] < mn[k]) mn[k] = pos[i + k]; if (pos[i + k] > mx[k]) mx[k] = pos[i + k]; }
+    return { min: mn, max: mx };
+  }
+  C.partBounds = function (p) { return boundsOf(C.partTriangles(p).pos); };
+  // The box of a part (width × height × depth on its base), turned: the box
+  // round its eight corners.
+  C.partBox = function (p) {
+    var m = C.partBasis(p), x = p.size[0] / 2, z = p.size[2] / 2, pos = [], i, v;
+    for (i = 0; i < 8; i++) {
+      v = turn(m, p.at, i & 1 ? x : -x, i & 2 ? p.size[1] : 0, i & 4 ? z : -z);
+      pos.push(v[0], v[1], v[2]);
+    }
+    return boundsOf(pos);
+  };
+  C.recipeBounds = function (r) {
+    var all = [], i, t;
+    for (i = 0; r && i < r.parts.length; i++) { t = C.partTriangles(r.parts[i]).pos; Array.prototype.push.apply(all, t); }
+    return all.length ? boundsOf(all) : { min: [0, 0, 0], max: [0, 0, 0] };
+  };
+
+  // Its obstacles as the game lays them (FORMAT.md, Collisions): capsules
+  // [ax, az, bx, bz, radius, top] in the recipe's frame, the widest footprints
+  // first, RECIPE.maxCaps at most.
+  C.recipeCapsules = function (r) {
+    var R = C.RECIPE, list = [], i, p, m, w, d, cx, cz, ax, az, half, rad, b, tilt, c;
+    if (!r || r.hit === 'none') return [];
+    for (i = 0; i < r.parts.length; i++) {
+      p = r.parts[i];
+      b = C.partBox(p);
+      tilt = p.rot && (p.rot[0] !== 0 || p.rot[2] !== 0);
+      if (tilt) { w = b.max[0] - b.min[0]; d = b.max[2] - b.min[2]; } else { w = p.size[0]; d = p.size[2]; }
+      if (!(b.min[1] < R.lowBelow) || !(b.max[1] > R.topAbove) || Math.max(w, d) < R.footMin) continue;
+      if (tilt) { cx = (b.min[0] + b.max[0]) / 2; cz = (b.min[2] + b.max[2]) / 2; ax = w >= d ? 1 : 0; az = w >= d ? 0 : 1; } else {
+        m = C.partBasis(p);
+        // The middle of its base rectangle, and the direction of its long side, turned about Y.
+        c = turn(m, p.at, 0, 0, 0);
+        cx = c[0]; cz = c[2];
+        if (w >= d) { ax = m[0]; az = m[6]; } else { ax = m[2]; az = m[8]; }
+      }
+      half = Math.abs(w - d) / 2;
+      rad = Math.min(w, d) / 2;
+      list.push({ area: w * d, i: i, cap: [cx - ax * half, cz - az * half, cx + ax * half, cz + az * half, rad, b.max[1]] });
+    }
+    list.sort(function (a, b2) { return b2.area - a.area || a.i - b2.i; });
+    return list.slice(0, R.maxCaps).map(function (e) { return e.cap.map(function (v) { return Math.round(v * 10000) / 10000; }); });
+  };
+
+  // Whether two colours (8-bit sRGB triples) are one paint, as the game's
+  // ObjectRetouch.same has it: how far (smaller: nearer), or -1.
+  C.samePaint = function (a, b) {
+    var near = Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2]));
+    if (near <= 20) return near / 2550;
+    var sa = a[0] + a[1] + a[2], sb = b[0] + b[1] + b[2];
+    if (sa < 60 || sb < 60) return -1;
+    var ratio = sa / sb;
+    if (ratio > 2 || ratio < 0.5) return -1;
+    var dd = Math.abs(a[0] / sa - b[0] / sb) + Math.abs(a[1] / sa - b[1] / sb) + Math.abs(a[2] / sa - b[2] / sb);
+    return dd > 0.05 ? -1 : 0.01 + dd + Math.abs(Math.log(ratio)) * 0.04;
+  };
+  // The main colours of a recipe, most of its surface first (three at most, none
+  // under a twentieth): what « Retoucher » offers, as the library's `pal`.
+  // A colour as the game's meshes hold it: linear, on 8 bits a channel; here as
+  // seen again ("#rrggbb"). A dark colour moves by a shade or two: the main
+  // colours of an object are told on these, as the game tells them.
+  C.recipeStored = function (hex) {
+    var out = '#', i, v, l, q;
+    for (i = 1; i < 7; i += 2) {
+      v = parseInt(hex.slice(i, i + 2), 16) / 255;
+      l = Math.fround(v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+      q = Math.min(Math.max(Math.round(l * 255), 0), 255) / 255;
+      v = Math.min(Math.max(Math.round((q <= 0.0031308 ? q * 12.92 : 1.055 * Math.pow(q, 1 / 2.4) - 0.055) * 255), 0), 255);
+      out += (v < 16 ? '0' : '') + v.toString(16);
+    }
+    return out;
+  };
+  C.recipePalette = function (r) {
+    var area = {}, total = 0, i, j, t, a, keys, seeds = [], sums = [], best, bd, dist, k, order, out = [], key;
+    function rgb(hx) { return [parseInt(hx.slice(1, 3), 16), parseInt(hx.slice(3, 5), 16), parseInt(hx.slice(5, 7), 16)]; }
+    for (i = 0; r && i < r.parts.length; i++) {
+      t = C.partTriangles(r.parts[i]).pos;
+      a = 0;
+      for (j = 0; j < t.length; j += 9) {
+        var ux = t[j + 3] - t[j], uy = t[j + 4] - t[j + 1], uz = t[j + 5] - t[j + 2], vx = t[j + 6] - t[j], vy = t[j + 7] - t[j + 1], vz = t[j + 8] - t[j + 2];
+        var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+        a += Math.sqrt(nx * nx + ny * ny + nz * nz) / 2;
+      }
+      key = C.recipeStored(r.parts[i].color);
+      area[key] = (area[key] || 0) + a;
+      total += a;
+    }
+    if (!(total > 0)) return [];
+    keys = Object.keys(area).sort(function (p, q) { return area[q] - area[p] || (p < q ? -1 : 1); });
+    for (i = 0; i < keys.length; i++) {
+      k = rgb(keys[i]); best = -1; bd = Infinity;
+      for (j = 0; j < seeds.length; j++) { dist = C.samePaint(k, rgb(seeds[j])); if (dist >= 0 && dist < bd) { bd = dist; best = j; } }
+      if (best < 0) { seeds.push(keys[i]); sums.push(area[keys[i]]); } else sums[best] += area[keys[i]];
+    }
+    order = seeds.map(function (_, n) { return n; }).sort(function (p, q) { return sums[q] - sums[p] || p - q; });
+    for (i = 0; i < order.length && out.length < 3; i++) { if (sums[order[i]] < total * 0.05) break; out.push(seeds[order[i]]); }
+    return out;
+  };
+
+  // A recipe as a row of the library of objects ({ id, n, g, f, w, d, h, cx, cz,
+  // pal }), f « r »: made of data.
+  C.RECIPE_GROUP = 'recipes';
+  C.recipeEntry = function (id, r) {
+    var b = C.recipeBounds(r), r3 = function (v) { return Math.round(v * 1000) / 1000; };
+    return { id: id, n: r.name, g: C.RECIPE_GROUP, f: 'r', recipe: true,
+      w: r3(Math.max(b.max[0] - b.min[0], 0.05)), d: r3(Math.max(b.max[2] - b.min[2], 0.05)), h: r3(Math.max(b.max[1], 0.05)),
+      cx: r3((b.min[0] + b.max[0]) / 2), cz: r3((b.min[2] + b.max[2]) / 2), pal: C.recipePalette(r) };
+  };
+
+  // A set of recipes ({ id: recipe }) cleaned: ids that are kinds, recipes that
+  // hold a part, RECIPE.maxKinds at most when `capped`.
+  C.cleanRecipes = function (kinds, capped) {
+    var out = {}, n = 0, ids, i, r;
+    if (!kinds || typeof kinds !== 'object' || Array.isArray(kinds)) return out;
+    ids = Object.keys(kinds);
+    for (i = 0; i < ids.length; i++) {
+      if (capped && n >= C.RECIPE.maxKinds) break;
+      if (!C.OBJECT_KIND.test(ids[i])) continue;
+      r = C.cleanRecipe(kinds[ids[i]]);
+      if (r) { out[ids[i]] = r; n++; }
+    }
+    return out;
+  };
+  // The `recipes` field of a file: the recipes its objects use, or null.
+  C.recipesField = function (recipes, objects) {
+    var kinds = {}, n = 0, i, k, r;
+    for (i = 0; objects && recipes && i < objects.length && n < C.RECIPE.maxKinds; i++) {
+      k = objects[i] && objects[i].kind;
+      if (typeof k !== 'string' || kinds[k] || !Object.prototype.hasOwnProperty.call(recipes, k)) continue;
+      r = C.cleanRecipe(recipes[k]);
+      if (r) { kinds[k] = r; n++; }
+    }
+    return n ? { v: C.RECIPES_VERSION, kinds: kinds } : null;
+  };
+  // Whether a `recipes` field is one the editor writes.
+  C.recipesOk = function (f) {
+    if (!f || typeof f !== 'object' || Array.isArray(f) || f.v !== C.RECIPES_VERSION || !f.kinds || typeof f.kinds !== 'object' || Array.isArray(f.kinds)) return false;
+    var ids = Object.keys(f.kinds), i;
+    if (!ids.length || ids.length > C.RECIPE.maxKinds) return false;
+    for (i = 0; i < ids.length; i++) {
+      if (!C.OBJECT_KIND.test(ids[i])) return false;
+      if (JSON.stringify(C.cleanRecipe(f.kinds[ids[i]])) !== JSON.stringify(f.kinds[ids[i]])) return false;
+    }
+    return true;
+  };
+  // The recipes of a file read back ({} without any).
+  C.recipesFromTrack = function (t) {
+    if (!t || !t.recipes || t.recipes.v !== C.RECIPES_VERSION) return {};
+    return C.cleanRecipes(t.recipes.kinds, true);
+  };
+  // Two sets of recipes as one: for an id both have, the one changed last
+  // (`updated`; one without a date is the older), `extra` at equal dates.
+  C.mergeRecipes = function (base, extra) {
+    var out = {}, k, a, b;
+    function when(r) { var v = r && typeof r.updated === 'string' ? Date.parse(r.updated) : NaN; return isFinite(v) ? v : -Infinity; }
+    for (k in base) if (Object.prototype.hasOwnProperty.call(base, k)) out[k] = base[k];
+    for (k in extra) {
+      if (!Object.prototype.hasOwnProperty.call(extra, k)) continue;
+      a = out[k]; b = extra[k];
+      if (!a || when(b) >= when(a)) out[k] = b;
+    }
+    return out;
+  };
+  // The shared library of recipes (tracks/objects.json) as text, and read back.
+  // (One part to a line: a change to an object reads as its parts' lines in the site's history.)
+  C.recipesLibraryText = function (kinds, updated) {
+    var ids = Object.keys(kinds).sort(), rows = [], i, j, r, head, key, parts;
+    for (i = 0; i < ids.length; i++) {
+      r = kinds[ids[i]]; head = []; parts = [];
+      for (key in r) if (Object.prototype.hasOwnProperty.call(r, key) && key !== 'parts') head.push(JSON.stringify(key) + ': ' + JSON.stringify(r[key]));
+      for (j = 0; j < r.parts.length; j++) parts.push('   ' + JSON.stringify(r.parts[j]));
+      rows.push('  ' + JSON.stringify(ids[i]) + ': {' + head.join(', ') + ', "parts": [\n' + parts.join(',\n') + '\n  ]}');
+    }
+    return '{\n "v": ' + C.RECIPES_VERSION + ',\n "updated": ' + JSON.stringify(updated) + ',\n "kinds": {' + (rows.length ? '\n' + rows.join(',\n') + '\n ' : '') + '}\n}\n';
+  };
+  C.recipesLibraryRead = function (text) {
+    var d;
+    try { d = JSON.parse(text); } catch (e) { return {}; }
+    if (!d || d.v !== C.RECIPES_VERSION) return {};
+    return C.cleanRecipes(d.kinds, false);
+  };
+  // An identifier for a new recipe from its name, none of `taken` (a Set or a
+  // function saying whether an id is in use).
+  C.recipeId = function (name, taken) {
+    var base = C.slugify(name || '').replace(/-/g, '_').replace(/[^a-z0-9_]/g, '').slice(0, 40) || 'objet', id = base, n = 2;
+    var used = typeof taken === 'function' ? taken : function (k) { return taken && taken.has(k); };
+    while (used(id)) id = base + '_' + (n++);
+    return id;
   };
 
   /* ------------------------------------------------------------ 11. Catalogue */
@@ -4283,7 +4801,7 @@ html.lang-km body { line-height: 1.55; }
   ];
 
   const STORE = { token: 'circuit-editor.github-token', view: 'circuit-editor.view', author: 'circuit-editor.author', draft: 'circuit-editor.draft', recent: 'circuit-editor.recent-objects', fav: 'circuit-editor.favorite-objects',
-    monuments: 'circuit-editor.monuments' };
+    monuments: 'circuit-editor.monuments', recipes: 'circuit-editor.recipes', recipesShared: 'circuit-editor.recipes-shared' };
 
   const ROAD_STYLE = {
     major: { color: '#e8590c', weight: 3.2, opacity: 0.85 },
@@ -5524,7 +6042,7 @@ html.lang-km body { line-height: 1.55; }
       jumps_mode: $('f-jumps-mode').value, gate_spots: state.gateSpots, jump_spots: state.jumpSpots,
       relief: $('f-relief').checked, relief_smooth_m: readNumber('f-rsmooth', D.relief_smooth_m), allowed_classes: allowedClasses(),
       photos: state.photos, photo_max_m: readNumber('f-photo-max', D.photo_max_m), scenery: $('f-scenery').checked,
-      objects: state.objects, objects_made: state.objectsMade, monuments_off: state.monumentsOff,
+      objects: state.objects, objects_made: state.objectsMade, recipes: recipeSet(), monuments_off: state.monumentsOff,
       waypoints: state.waypoints.map((w) => [w.lat, w.lon])
     });
   }
@@ -6164,6 +6682,10 @@ html.lang-km body { line-height: 1.55; }
     state.photos.forEach(keepPhotoImage);
     state.objects = C.objectsFromTrack(t);
     state.objectsMade = state.objects.length ? t.objects.made : '';
+    // The recipes the file carries: kept on this computer when it has none as recent.
+    const carried = C.recipesFromTrack(t), before = JSON.stringify(recipeUi.local);
+    Object.keys(carried).forEach((id) => { if (C.mergeRecipes({ [id]: carried[id] }, recipeUi.set[id] ? { [id]: recipeUi.set[id] } : {})[id] === carried[id]) recipeUi.local[id] = carried[id]; });
+    if (JSON.stringify(recipeUi.local) !== before) { Object.keys(carried).forEach(forgetThumb); saveLocalRecipes(); recipesChanged(); }
     // Spots placed by hand: as the editor kept them, else on the points the file names.
     const ed2 = t.editor && typeof t.editor === 'object' ? t.editor : {};
     const onPoints = (list) => (Array.isArray(list) ? list : []).filter((i) => Number.isInteger(i) && ll[i]).map((i) => [ll[i][0], ll[i][1]]);
@@ -7844,10 +8366,16 @@ html.lang-km body { line-height: 1.55; }
     'road_sign_props', 'kampot_town_props', 'kampot_road_props', 'kampot_river_props', 'kampot_land_props', 'kampot_hill_props',
     'kampot_props', 'khmer_farm_props', 'khmer_flora', 'khmer_jungle', 'khmer_fauna', 'paddy_props', 'temple_props', 'khmer_village', 'angkor',
     'landmark_props', 'kampot_town', 'kampot_water', 'kampot_bokor', 'kampot_land'];
-  const libOrder = LIB ? LIB.objects.slice().sort((a, b) => {
-    const ra = LIB_FIRST.indexOf(a.g), rb = LIB_FIRST.indexOf(b.g);
-    return (ra < 0 ? LIB_FIRST.length : ra) - (rb < 0 ? LIB_FIRST.length : rb) || a.t - b.t;
-  }) : [];
+  // (The rows of libById: the game's, and the recipes made here or shared, which come first.)
+  let libOrder = [];
+  function libSort() {
+    libOrder = Array.from(libById.values()).sort((a, b) => {
+      const ra = a.recipe ? -1 : LIB_FIRST.indexOf(a.g), rb = b.recipe ? -1 : LIB_FIRST.indexOf(b.g);
+      return (ra < 0 && !a.recipe ? LIB_FIRST.length : ra) - (rb < 0 && !b.recipe ? LIB_FIRST.length : rb) ||
+        (a.recipe && b.recipe ? a.n.localeCompare(b.n, LOCALE) : a.t - b.t);
+    });
+  }
+  libSort();
   const OBJ_STEP = 15;                   // degrees a press of R turns an object
   const OBJ_FACE_M = 300;                // a new object faces the course when it is this near (real metres)
   const OBJ_THUMB = 64, OBJ_MARK = 30;   // pixels of a thumbnail in the list, on the map
@@ -7882,6 +8410,7 @@ html.lang-km body { line-height: 1.55; }
   }
   // A thumbnail as a style: the object's cell of the atlas at px pixels.
   function thumbStyle(e, px) {
+    if (e.recipe) return recipeThumbStyle(e, px);
     const k = px / LIB.cell;
     return 'width:' + px + 'px;height:' + px + 'px;background-image:url(' + atlasUrl() + ');background-size:' + (LIB.cols * LIB.cell * k) + 'px auto;' +
       'background-position:' + (-(e.t % LIB.cols) * px) + 'px ' + (-Math.floor(e.t / LIB.cols) * px) + 'px';
@@ -7924,7 +8453,7 @@ html.lang-km body { line-height: 1.55; }
       b.addEventListener('click', () => arm(objUi.armed === e.id ? null : e.id));
       li.appendChild(b);
       li.appendChild(starButton(e.id, favs.includes(e.id)));
-      li.appendChild(improveButton(e.id));
+      li.appendChild(e.recipe ? recipeButton(e.id) : improveButton(e.id));
       if (e.ph) li.appendChild(make('span', 'ophoto', 'photo'));
       list.appendChild(li);
       n++;
@@ -8009,6 +8538,15 @@ html.lang-km body { line-height: 1.55; }
     b.title = typo('Améliorer cet objet…');
     b.setAttribute('aria-label', typo('Améliorer « ' + objName(kind) + ' »…'));
     b.addEventListener('click', (ev) => { ev.stopPropagation(); openRequest(kind, null); });
+    return b;
+  }
+  function recipeButton(kind) {
+    const b = make('button', 'oimp', '✎');
+    b.type = 'button';
+    b.dataset.recipe = kind;
+    b.title = typo('Modifier dans l\'atelier…');
+    b.setAttribute('aria-label', typo('Modifier « ' + objName(kind) + ' » dans l\'atelier…'));
+    b.addEventListener('click', (ev) => { ev.stopPropagation(); openShop(kind); });
     return b;
   }
   function starButton(kind, on) {
@@ -8352,7 +8890,9 @@ html.lang-km body { line-height: 1.55; }
     th.textContent = '';
     th.appendChild(thumb(o.kind, 48));
     setText($('obj-sel-name'), objName(o.kind));
-    setText($('obj-sel-size'), (e ? sizeText(e, o.size, C.stretchOf(o)) + (e.f === 's' ? ' · construction' : '') + (e.afloat ? ' · flotte sur l\'eau' : '')
+    $('obj-recipe').hidden = !(e && e.recipe);
+    $('obj-improve').hidden = !!(e && e.recipe);
+    setText($('obj-sel-size'), (e ? sizeText(e, o.size, C.stretchOf(o)) + (e.f === 's' ? ' · construction' : '') + (e.recipe ? ' · fait de données' : '') + (e.afloat ? ' · flotte sur l\'eau' : '')
       : 'Objet que la bibliothèque ne connaît pas : il reste dans le fichier.') + (drowned(o) ? ' · Dans l\'eau : le jeu le pose au fond.' : ''));
     $('obj-heading').value = String(Math.round(o.heading) % 360);
     setText($('obj-heading-out'), headingText(o.heading));
@@ -8414,6 +8954,7 @@ html.lang-km body { line-height: 1.55; }
   // The thumbnail recoloured: each pixel goes with the main colour whose hue it
   // has (a shade of it: its brightness kept), stretched as the object is.
   let atlasImg = null;
+  let recipeImg = null;
   function drawRetouchPreview(o) {
     const cv = $('obj-preview'), e = libById.get(o.kind);
     const ctx = cv.getContext('2d', { willReadFrequently: true });
@@ -8421,19 +8962,690 @@ html.lang-km body { line-height: 1.55; }
     const st = C.stretchOf(o);
     cv.style.transform = 'scale(' + ((st[0] + st[2]) / 2) + ', ' + st[1] + ')';
     if (!e || !LIB) return;
-    if (!atlasImg) {
-      atlasImg = new Image();
-      atlasImg.addEventListener('load', () => { const ob = state.objects[objUi.selected]; if (ob) drawRetouchPreview(ob); });
-      atlasImg.src = atlasUrl();
-      return;
+    const again = () => { const ob = state.objects[objUi.selected]; if (ob) drawRetouchPreview(ob); };
+    if (e.recipe) {
+      // An object made of data: its own picture, drawn here.
+      const url = recipeThumb(e.id);
+      if (!url) return;
+      if (!recipeImg || recipeImg.dataset.url !== url) {
+        recipeImg = new Image();
+        recipeImg.dataset.url = url;
+        recipeImg.addEventListener('load', again);
+        recipeImg.src = url;
+        return;
+      }
+      if (!recipeImg.complete || !recipeImg.naturalWidth) return;
+      ctx.drawImage(recipeImg, 0, 0, cv.width, cv.height);
+    } else {
+      if (!atlasImg) {
+        atlasImg = new Image();
+        atlasImg.addEventListener('load', again);
+        atlasImg.src = atlasUrl();
+        return;
+      }
+      if (!atlasImg.complete || !atlasImg.naturalWidth) return;
+      ctx.drawImage(atlasImg, (e.t % LIB.cols) * LIB.cell, Math.floor(e.t / LIB.cols) * LIB.cell, LIB.cell, LIB.cell, 0, 0, cv.width, cv.height);
     }
-    if (!atlasImg.complete || !atlasImg.naturalWidth) return;
-    ctx.drawImage(atlasImg, (e.t % LIB.cols) * LIB.cell, Math.floor(e.t / LIB.cols) * LIB.cell, LIB.cell, LIB.cell, 0, 0, cv.width, cv.height);
     const pairs = retouchColors(o), pal = Array.isArray(e.pal) ? e.pal : [];
     if (!pairs.length || !pal.length) return;
     const img = ctx.getImageData(0, 0, cv.width, cv.height);
     C.recolorPixels(img.data, pal, pairs);
     ctx.putImageData(img, 0, 0);
+  }
+
+  /* --------------------------- 12 g. Objects made of data: the workshop */
+
+  // A kind of object made in the editor itself: a recipe of simple parts
+  // (FORMAT.md, Objets faits de données; core, section 10 c). The recipes known
+  // here are the shared library's (tracks/objects.json of the site, read at
+  // opening) and the ones kept on this computer; each is a row of the library of
+  // objects, placed, turned and retouched like the game's own. A file carries
+  // the recipes its objects use: the game needs nothing else to build them.
+  const RECIPES_FILE = 'objects.json';
+  const recipeUi = { shared: {}, local: {}, set: {}, thumbs: new Map(), sharedRead: false };
+  const gameRows = new Map();            // the game's own rows a recipe of the same id stands for
+  function recipeSet() { return recipeUi.set; }
+  function isRecipe(kind) { return Object.prototype.hasOwnProperty.call(recipeUi.set, kind); }
+
+  function loadLocalRecipes() {
+    let d = null;
+    try { d = JSON.parse(loadPref(STORE.recipes) || 'null'); } catch (e) { d = null; }
+    recipeUi.local = C.cleanRecipes(d, false);
+    // The shared library as last read: what the editor has when the site cannot be reached.
+    recipeUi.shared = C.recipesLibraryRead(loadPref(STORE.recipesShared) || '');
+  }
+  function saveLocalRecipes() {
+    const ids = Object.keys(recipeUi.local);
+    return savePref(STORE.recipes, ids.length ? JSON.stringify(recipeUi.local) : null);
+  }
+  // The rows of the library as the recipes are now.
+  function recipesChanged() {
+    recipeUi.set = C.mergeRecipes(recipeUi.shared, recipeUi.local);
+    if (!LIB) return;
+    // The rows of the last time out, the game's own back where a recipe stood for one.
+    Array.from(libById.values()).filter((e) => e.recipe).forEach((e) => { if (gameRows.has(e.id)) libById.set(e.id, gameRows.get(e.id)); else libById.delete(e.id); });
+    gameRows.clear();
+    Object.keys(recipeUi.set).forEach((id) => {
+      if (libById.has(id)) gameRows.set(id, libById.get(id));
+      libById.set(id, C.recipeEntry(id, recipeUi.set[id]));
+    });
+    libSort();
+    libHay.clear();
+    fillGroups();
+    renderLibrary();
+    objectsShown();
+  }
+  // Whether a recipe is in the shared library as it is here.
+  function recipeShared(id) {
+    const a = recipeUi.shared[id], b = recipeUi.set[id];
+    return !!a && !!b && JSON.stringify(a.parts) === JSON.stringify(b.parts) && a.name === b.name && (a.hit || '') === (b.hit || '');
+  }
+  async function readSharedRecipes() {
+    try {
+      const r = await fetchText(PAGES_BASE + RECIPES_FILE + '?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }, 15000);
+      // No such file on the site: the shared library is empty. Any other refusal: as last read.
+      if (!r.ok && r.status !== 404) return;
+      const before = JSON.stringify(recipeUi.shared);
+      recipeUi.shared = r.ok ? C.recipesLibraryRead(r.text) : {};
+      recipeUi.sharedRead = true;
+      savePref(STORE.recipesShared, Object.keys(recipeUi.shared).length ? r.text : null);
+      if (JSON.stringify(recipeUi.shared) !== before) { Object.keys(recipeUi.shared).forEach(forgetThumb); recipesChanged(); }
+    } catch (e) { /* offline: the recipes kept here are enough */ }
+  }
+
+  /* A small 3D view: WebGL, one program, a camera turning round a point. */
+
+  function mat4mul(a, b) {
+    const o = new Float32Array(16);
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+    return o;
+  }
+  function camFrame(cam) {
+    const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch), cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+    const back = [cp * sy, sp, cp * cy];                    // from the target to the eye
+    const eye = [cam.target[0] + back[0] * cam.dist, cam.target[1] + back[1] * cam.dist, cam.target[2] + back[2] * cam.dist];
+    const right = [cy, 0, -sy], up = [-sp * sy, cp, -sp * cy];
+    return { eye: eye, right: right, up: up, fwd: [-back[0], -back[1], -back[2]] };
+  }
+  const VIEW_FOV = 34 * Math.PI / 180;
+  function camMatrix(cam, aspect) {
+    const f = camFrame(cam), e = f.eye, r = f.right, u = f.up, b = [-f.fwd[0], -f.fwd[1], -f.fwd[2]];
+    const view = new Float32Array([r[0], u[0], b[0], 0, r[1], u[1], b[1], 0, r[2], u[2], b[2], 0,
+      -(r[0] * e[0] + r[1] * e[1] + r[2] * e[2]), -(u[0] * e[0] + u[1] * e[1] + u[2] * e[2]), -(b[0] * e[0] + b[1] * e[1] + b[2] * e[2]), 1]);
+    const t = 1 / Math.tan(VIEW_FOV / 2), near = Math.max(cam.dist / 200, 0.02), far = cam.dist * 20 + 200;
+    const proj = new Float32Array([t / aspect, 0, 0, 0, 0, t, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0]);
+    return mat4mul(proj, view);
+  }
+  // A camera that sees the whole of a box from three quarters.
+  function camFit(b, yaw, pitch) {
+    const c = [(b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, (b.min[2] + b.max[2]) / 2];
+    const r = Math.max(Math.hypot(b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]) / 2, 0.3);
+    return { yaw: yaw, pitch: pitch, dist: r / Math.sin(VIEW_FOV / 2) * 1.08, target: c };
+  }
+  const FINISH = { matte: 0, paint: 1, metal: 2, glass: 3, glow: 4 };
+
+  function View3d(canvas) {
+    let gl = null;
+    try { gl = canvas.getContext('webgl', { antialias: true, preserveDrawingBuffer: true, alpha: true, premultipliedAlpha: false }); } catch (e) { gl = null; }
+    if (!gl) return null;
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec3 p; attribute vec3 n; attribute vec3 c; attribute float f; uniform mat4 mvp; varying vec3 vc; varying vec3 vn; varying float vf;' +
+      'void main() { vc = c; vn = n; vf = f; gl_Position = mvp * vec4(p, 1.0); }'));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, 'precision mediump float; varying vec3 vc; varying vec3 vn; varying float vf; uniform vec3 eye; uniform float plain; uniform float pass;' +
+      'void main() { if (plain > 0.5) { gl_FragColor = vec4(vc, 1.0); return; }' +
+      ' bool glass = vf > 2.5 && vf < 3.5; if ((pass < 0.5) == glass) discard;' +
+      ' vec3 nn = normalize(vn); if (dot(nn, eye) < 0.0) nn = -nn;' +
+      ' vec3 l = normalize(vec3(0.42, 0.82, 0.38)); float d = max(dot(nn, l), 0.0); float fl = max(dot(nn, normalize(vec3(-0.6, 0.25, -0.55))), 0.0);' +
+      ' float sp = pow(max(dot(nn, normalize(l + eye)), 0.0), 28.0);' +
+      ' vec3 col = vc * (0.46 + 0.5 * d + 0.12 * fl);' +
+      ' if (vf > 0.5 && vf < 1.5) col += vec3(0.32 * sp);' +
+      ' if (vf > 1.5 && vf < 2.5) col = vc * (0.34 + 0.5 * d * d + 0.1 * fl) + vec3(0.55 * sp);' +
+      ' if (vf > 3.5) col = vc * 1.08 + vec3(0.06);' +
+      ' gl_FragColor = vec4(col, glass ? 0.45 : 1.0); }'));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+    const loc = { p: gl.getAttribLocation(prog, 'p'), n: gl.getAttribLocation(prog, 'n'), c: gl.getAttribLocation(prog, 'c'), f: gl.getAttribLocation(prog, 'f'),
+      mvp: gl.getUniformLocation(prog, 'mvp'), eye: gl.getUniformLocation(prog, 'eye'), plain: gl.getUniformLocation(prog, 'plain'), pass: gl.getUniformLocation(prog, 'pass') };
+    const buf = { p: gl.createBuffer(), n: gl.createBuffer(), c: gl.createBuffer(), f: gl.createBuffer(), lp: gl.createBuffer(), lc: gl.createBuffer() };
+    let tris = 0, lines = 0, glassy = false;
+    const fill = (b, data) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); };
+    const bind = (b, at, size) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, size, gl.FLOAT, false, 0, 0); };
+    return {
+      // mesh: C.recipeMesh(); finish: per part, a FINISH number.
+      setMesh(mesh, finish) {
+        const f = [];
+        glassy = false;
+        for (let i = 0; i < mesh.tris; i++) { const v = finish[mesh.part[i]] || 0; if (v === FINISH.glass) glassy = true; f.push(v, v, v); }
+        fill(buf.p, mesh.pos); fill(buf.n, mesh.nor); fill(buf.c, mesh.col); fill(buf.f, f);
+        tris = mesh.tris;
+      },
+      // Coloured segments: [x, y, z, x, y, z, ...] and a colour for each end.
+      setLines(pos, col) { fill(buf.lp, pos); fill(buf.lc, col); lines = pos.length / 3; },
+      draw(cam, clear) {
+        const w = canvas.width, h = canvas.height;
+        gl.viewport(0, 0, w, h);
+        gl.clearColor(clear[0], clear[1], clear[2], clear[3]);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.DEPTH_TEST);
+        gl.disable(gl.CULL_FACE);
+        gl.useProgram(prog);
+        gl.uniformMatrix4fv(loc.mvp, false, camMatrix(cam, w / h));
+        const fr = camFrame(cam);
+        gl.uniform3f(loc.eye, -fr.fwd[0], -fr.fwd[1], -fr.fwd[2]);
+        if (lines) {
+          gl.uniform1f(loc.plain, 1);
+          bind(buf.lp, loc.p, 3); bind(buf.lc, loc.c, 3);
+          gl.disableVertexAttribArray(loc.n); gl.disableVertexAttribArray(loc.f);
+          gl.vertexAttrib3f(loc.n, 0, 1, 0); gl.vertexAttrib1f(loc.f, 0);
+          gl.drawArrays(gl.LINES, 0, lines);
+        }
+        if (!tris) return;
+        gl.uniform1f(loc.plain, 0);
+        bind(buf.p, loc.p, 3); bind(buf.n, loc.n, 3); bind(buf.c, loc.c, 3); bind(buf.f, loc.f, 1);
+        gl.disable(gl.BLEND);
+        gl.uniform1f(loc.pass, 0);
+        gl.drawArrays(gl.TRIANGLES, 0, tris * 3);
+        if (glassy) {
+          gl.enable(gl.BLEND);
+          gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+          gl.depthMask(false);
+          gl.uniform1f(loc.pass, 1);
+          gl.drawArrays(gl.TRIANGLES, 0, tris * 3);
+          gl.depthMask(true);
+          gl.disable(gl.BLEND);
+        }
+      }
+    };
+  }
+  function finishesOf(r) { return r.parts.map((p) => FINISH[p.m || 'matte'] || 0); }
+
+  // The thumbnail of a recipe: seen from three quarters, on nothing. '' when the
+  // browser has no WebGL.
+  let thumbView = null, thumbCanvas = null;
+  function recipeThumb(id) {
+    if (recipeUi.thumbs.has(id)) return recipeUi.thumbs.get(id);
+    const r = recipeUi.set[id];
+    let url = '';
+    if (r) {
+      if (!thumbCanvas) { thumbCanvas = document.createElement('canvas'); thumbCanvas.width = thumbCanvas.height = 128; thumbView = View3d(thumbCanvas); }
+      if (thumbView) {
+        thumbView.setMesh(C.recipeMesh(r), finishesOf(r));
+        thumbView.setLines([], []);
+        thumbView.draw(camFit(C.recipeBounds(r), 0.62, 0.42), [0, 0, 0, 0]);
+        // As a blob: its address is short enough to repeat in every style.
+        try {
+          const data = thumbCanvas.toDataURL('image/png'), bin = atob(data.slice(data.indexOf(',') + 1)), bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
+        } catch (e) { url = ''; }
+      }
+    }
+    recipeUi.thumbs.set(id, url);
+    return url;
+  }
+  function forgetThumb(id) {
+    const url = recipeUi.thumbs.get(id);
+    if (url) URL.revokeObjectURL(url);
+    recipeUi.thumbs.delete(id);
+  }
+  function recipeThumbStyle(e, px) {
+    const url = recipeThumb(e.id);
+    return 'width:' + px + 'px;height:' + px + 'px;' + (url ? 'background-image:url(' + url + ');background-size:contain;background-position:center;background-repeat:no-repeat'
+      : 'background:' + (e.pal && e.pal[0] ? e.pal[0] : '#adb5bd'));
+  }
+
+  /* The workshop: one recipe, its parts, seen in 3D. */
+
+  const SHAPE_NAME = { box: 'Boîte', cyl: 'Cylindre', cone: 'Cône', sphere: 'Sphère', roof: 'Toit' };
+  const NEW_PART = {
+    box: { t: 'box', size: [1, 1, 1] }, cyl: { t: 'cyl', size: [1, 1, 1] }, cone: { t: 'cyl', size: [1, 1.5, 1], top: 0 },
+    sphere: { t: 'sphere', size: [1, 1, 1] }, roof: { t: 'roof', size: [2, 0.8, 1.5] }
+  };
+  const shop = { id: '', isNew: true, recipe: null, sel: -1, undo: [], redo: [], view: null, cam: null, mesh: null, saved: '', drag: null, stamp: '', frame: 0 };
+  function shopOpen() { return !$('rc-veil').hidden; }
+  function partName(p) { return p.t === 'cyl' && p.top === 0 ? SHAPE_NAME.cone : SHAPE_NAME[p.t]; }
+  function shopText() { return JSON.stringify(shop.recipe); }
+
+  // Opens the workshop on a recipe of the library (its id), or on a new one.
+  function openShop(id) {
+    if (!LIB) return;
+    const r = id && recipeUi.set[id] ? JSON.parse(JSON.stringify(recipeUi.set[id])) : null;
+    shop.id = r ? id : '';
+    shop.isNew = !r;
+    shop.recipe = r || { name: '', parts: [{ t: 'box', at: [0, 0, 0], size: [2, 1, 2], color: '#c8c0b0' }] };
+    delete shop.recipe.by;
+    delete shop.recipe.updated;
+    shop.sel = shop.recipe.parts.length ? 0 : -1;
+    shop.undo = []; shop.redo = [];
+    shop.saved = shopText();
+    shop.cam = null;
+    $('rc-veil').hidden = false;
+    if (!shop.view) shop.view = View3d($('rc-view'));
+    $('rc-nogl').hidden = !!shop.view;
+    $('rc-name').value = shop.recipe.name;
+    $('rc-json-box').open = false;
+    shopChanged(true);
+    $('rc-name').focus();
+  }
+  function closeShop(force) {
+    if (!force && shopText() !== shop.saved) { askShop('Fermer sans enregistrer ? Les changements de cet objet seront perdus.', 'Oui, fermer', () => closeShop(true)); return; }
+    $('rc-ask').hidden = true;
+    $('rc-veil').hidden = true;
+  }
+  // A question asked in the workshop itself, answered by its two buttons.
+  let shopAsked = null;
+  function askShop(text, yes, run) {
+    shopAsked = run;
+    setText($('rc-ask-text'), text);
+    setText($('rc-ask-yes'), yes);
+    $('rc-ask').hidden = false;
+    $('rc-ask-yes').focus();
+  }
+  // Before a change: what Ctrl+Z gives back. `stamp` names a run of small changes
+  // (a slider, a drag) that undo as one.
+  function shopUndoPoint(stamp) {
+    if (stamp && stamp === shop.stamp) return;
+    shop.stamp = stamp || '';
+    shop.undo.push({ text: shopText(), sel: shop.sel });
+    if (shop.undo.length > 100) shop.undo.shift();
+    shop.redo = [];
+  }
+  function shopUndo(back) {
+    const from = back ? shop.undo : shop.redo, to = back ? shop.redo : shop.undo, s = from.pop();
+    if (!s) return;
+    to.push({ text: shopText(), sel: shop.sel });
+    shop.recipe = JSON.parse(s.text);
+    shop.sel = Math.min(s.sel, shop.recipe.parts.length - 1);
+    shop.stamp = '';
+    $('rc-name').value = shop.recipe.name;
+    shopChanged();
+  }
+
+  // After any change of the recipe: its mesh, the view, the list, the form.
+  function shopChanged(fit) {
+    const r = shop.recipe;
+    shop.mesh = C.recipeMesh(r);
+    if (shop.view) shop.view.setMesh(shop.mesh, finishesOf(r));
+    const b = r.parts.length ? C.recipeBounds(r) : { min: [-1, 0, -1], max: [1, 1, 1] };
+    if (fit || !shop.cam) shop.cam = shop.cam ? camFit(b, shop.cam.yaw, shop.cam.pitch) : camFit(b, 0.62, 0.36);
+    renderShopParts();
+    renderShopPart();
+    const cost = C.recipeCost(r), R = C.RECIPE;
+    setText($('rc-figures'), r.parts.length ? NUM(b.max[0] - b.min[0], 1) + ' × ' + NUM(b.max[2] - b.min[2], 1) + ' m, ' + NUM(Math.max(b.max[1], 0), 1) + ' m de haut · ' +
+      NUM(r.parts.length) + (r.parts.length > 1 ? ' pièces' : ' pièce') + ' · coût ' + NUM(cost) + ' sur ' + NUM(R.maxCost) : 'Aucune pièce.');
+    $('rc-figures').classList.toggle('bad', cost > R.maxCost * 0.9);
+    $('rc-hit').value = r.hit || 'solid';
+    document.querySelectorAll('#rc-add button').forEach((bt) => { bt.disabled = r.parts.length >= R.maxParts || cost + C.partCost(Object.assign({ at: [0, 0, 0], color: '#000000' }, NEW_PART[bt.dataset.shape])) > R.maxCost; });
+    $('rc-save').disabled = $('rc-place').disabled = !r.parts.length;
+    $('rc-undo').disabled = !shop.undo.length;
+    $('rc-redo').disabled = !shop.redo.length;
+    $('rc-delete').hidden = $('rc-share-box').hidden = shop.isNew;
+    if (!shop.isNew) {
+      const shared = recipeShared(shop.id), dirty = shopText() !== shop.saved;
+      setText($('rc-share-status'), dirty ? 'Enregistrez d\'abord : c\'est l\'objet enregistré qui est partagé.' : shared ? 'Dans la bibliothèque partagée du site, tel qu\'il est ici.'
+        : recipeUi.shared[shop.id] ? 'La bibliothèque partagée en a une version plus ancienne.' : 'Sur cet ordinateur seulement.');
+      $('rc-share').disabled = dirty || shared;
+      $('rc-unshare').hidden = !recipeUi.shared[shop.id];
+    }
+    if ($('rc-json-box').open) $('rc-json').value = JSON.stringify(r, null, 1);
+    drawShop();
+  }
+  function renderShopParts() {
+    const list = $('rc-parts');
+    list.textContent = '';
+    shop.recipe.parts.forEach((p, i) => {
+      const li = make('li'), b = make('button', i === shop.sel ? 'on' : ''), sw = make('span', 'sw');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(i === shop.sel));
+      sw.style.background = p.color;
+      b.appendChild(sw);
+      b.appendChild(make('span', '', (i + 1) + '. ' + partName(p)));
+      b.appendChild(make('small', 'muted', NUM(p.size[0], 2) + ' × ' + NUM(p.size[1], 2) + ' × ' + NUM(p.size[2], 2)));
+      b.addEventListener('click', () => { shop.sel = i; shop.stamp = ''; shopChanged(); });
+      li.appendChild(b);
+      list.appendChild(li);
+    });
+  }
+  const PART_FIELDS = [['rc-x', 'at', 0], ['rc-y', 'at', 1], ['rc-z', 'at', 2], ['rc-w', 'size', 0], ['rc-h', 'size', 1], ['rc-d', 'size', 2], ['rc-rx', 'rot', 0], ['rc-ry', 'rot', 1], ['rc-rz', 'rot', 2]];
+  function renderShopPart() {
+    const p = shop.recipe.parts[shop.sel];
+    $('rc-part').hidden = !p;
+    $('rc-nopart').hidden = !!p;
+    if (!p) return;
+    setText($('rc-part-title'), (shop.sel + 1) + '. ' + partName(p));
+    PART_FIELDS.forEach((f) => { if (document.activeElement !== $(f[0])) $(f[0]).value = String((p[f[1]] || [0, 0, 0])[f[2]]); });
+    $('rc-color').value = p.color;
+    $('rc-finish').value = p.m || 'matte';
+    $('rc-cyl').hidden = p.t !== 'cyl';
+    $('rc-sides-box').hidden = p.t !== 'cyl' && p.t !== 'sphere';
+    if (p.t === 'cyl' && document.activeElement !== $('rc-top')) $('rc-top').value = String(p.top === undefined ? 1 : p.top);
+    if (p.t === 'cyl' || p.t === 'sphere') {
+      const lim = p.t === 'cyl' ? C.RECIPE.cylSides : C.RECIPE.sphereSides;
+      $('rc-sides').min = String(lim[0]); $('rc-sides').max = String(lim[1]);
+      if (document.activeElement !== $('rc-sides')) $('rc-sides').value = String(C.partSides(p));
+    }
+  }
+  // A part changed in the form: kept when it is still a part (a size under 2 cm is not).
+  function setShopPart(make_, stamp) {
+    const p = shop.recipe.parts[shop.sel];
+    if (!p) return;
+    const q = C.cleanPart(make_(JSON.parse(JSON.stringify(p))));
+    if (!q) return;
+    const rest = C.recipeCost(shop.recipe) - C.partCost(p);
+    if (rest + C.partCost(q) > C.RECIPE.maxCost) { toast('Cette pièce ferait dépasser le coût de ' + NUM(C.RECIPE.maxCost) + ' : moins de faces, ou moins de pièces.', 'bad'); return; }
+    shopUndoPoint(stamp);
+    shop.recipe.parts[shop.sel] = q;
+    shopChanged();
+  }
+  function addShopPart(shape) {
+    const R = C.RECIPE, cur = shop.recipe.parts[shop.sel], base = NEW_PART[shape];
+    // On the part chosen, in its colour; on the ground without one.
+    const at = cur ? [cur.at[0], Math.min(Math.round((cur.at[1] + cur.size[1]) * 100) / 100, R.maxY), cur.at[2]] : [0, 0, 0];
+    const p = C.cleanPart(Object.assign({ at: at, color: cur ? cur.color : '#c8c0b0' }, base));
+    if (!p || shop.recipe.parts.length >= R.maxParts || C.recipeCost(shop.recipe) + C.partCost(p) > R.maxCost) return;
+    shopUndoPoint();
+    shop.recipe.parts.push(p);
+    shop.sel = shop.recipe.parts.length - 1;
+    shopChanged(true);
+  }
+
+  // The view: the mesh, the ground's grid with the front marked, the chosen part's box.
+  function shopLines() {
+    const pos = [], col = [], r = shop.recipe;
+    const seg = (a, b, c) => { pos.push(a[0], a[1], a[2], b[0], b[1], b[2]); col.push(c[0], c[1], c[2], c[0], c[1], c[2]); };
+    const b = r.parts.length ? C.recipeBounds(r) : { min: [-1, 0, -1], max: [1, 1, 1] };
+    const half = Math.max(2, Math.ceil(Math.max(Math.abs(b.min[0]), Math.abs(b.max[0]), Math.abs(b.min[2]), Math.abs(b.max[2])) + 1));
+    for (let i = -half; i <= half; i++) {
+      const c = i === 0 ? [0.62, 0.66, 0.7] : [0.8, 0.83, 0.86];
+      seg([i, 0, -half], [i, 0, half], c);
+      seg([-half, 0, i], [half, 0, i], c);
+    }
+    // The front: an arrow on the ground towards +Z, where the road will be.
+    const z0 = half + 0.3, z1 = half + 1.5, red = [0.91, 0.35, 0.05];
+    seg([0, 0, z0], [0, 0, z1], red); seg([0, 0, z1], [-0.35, 0, z1 - 0.45], red); seg([0, 0, z1], [0.35, 0, z1 - 0.45], red);
+    const p = r.parts[shop.sel];
+    if (p) {
+      const m = C.partBasis(p), x = p.size[0] / 2, z = p.size[2] / 2, k = [];
+      for (let i = 0; i < 8; i++) {
+        const lx = i & 1 ? x : -x, ly = i & 2 ? p.size[1] : 0, lz = i & 4 ? z : -z;
+        k.push([p.at[0] + m[0] * lx + m[1] * ly + m[2] * lz, p.at[1] + m[3] * lx + m[4] * ly + m[5] * lz, p.at[2] + m[6] * lx + m[7] * ly + m[8] * lz]);
+      }
+      [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]].forEach((e) => seg(k[e[0]], k[e[1]], [1, 0.45, 0]));
+    }
+    return { pos: pos, col: col };
+  }
+  function drawShop() {
+    if (!shop.view || !shopOpen()) return;
+    cancelAnimationFrame(shop.frame);
+    shop.frame = requestAnimationFrame(() => {
+      const cv = $('rc-view'), w = Math.max(Math.round(cv.clientWidth * (window.devicePixelRatio || 1)), 2), h = Math.max(Math.round(cv.clientHeight * (window.devicePixelRatio || 1)), 2);
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      const l = shopLines();
+      shop.view.setLines(l.pos, l.col);
+      shop.view.draw(shop.cam, [0.93, 0.95, 0.96, 1]);
+    });
+  }
+  // The ray under a point of the view (canvas pixels, CSS): its start and direction.
+  function shopRay(px, py) {
+    const cv = $('rc-view'), w = cv.clientWidth, h = cv.clientHeight, f = camFrame(shop.cam), t = Math.tan(VIEW_FOV / 2);
+    const nx = (px / w * 2 - 1) * t * (w / h), ny = (1 - py / h * 2) * t;
+    const d = [f.fwd[0] + f.right[0] * nx + f.up[0] * ny, f.fwd[1] + f.right[1] * nx + f.up[1] * ny, f.fwd[2] + f.right[2] * nx + f.up[2] * ny];
+    const l = Math.hypot(d[0], d[1], d[2]);
+    return { o: f.eye, d: [d[0] / l, d[1] / l, d[2] / l] };
+  }
+  // The part under a point of the view, or -1.
+  function shopPick(px, py) {
+    const ray = shopRay(px, py), m = shop.mesh, o = ray.o, d = ray.d;
+    let best = Infinity, hit = -1;
+    for (let i = 0; i < m.tris; i++) {
+      const k = i * 9, ax = m.pos[k], ay = m.pos[k + 1], az = m.pos[k + 2];
+      const e1 = [m.pos[k + 3] - ax, m.pos[k + 4] - ay, m.pos[k + 5] - az], e2 = [m.pos[k + 6] - ax, m.pos[k + 7] - ay, m.pos[k + 8] - az];
+      const pv = [d[1] * e2[2] - d[2] * e2[1], d[2] * e2[0] - d[0] * e2[2], d[0] * e2[1] - d[1] * e2[0]];
+      const det = e1[0] * pv[0] + e1[1] * pv[1] + e1[2] * pv[2];
+      if (Math.abs(det) < 1e-9) continue;
+      const tv = [o[0] - ax, o[1] - ay, o[2] - az], u = (tv[0] * pv[0] + tv[1] * pv[1] + tv[2] * pv[2]) / det;
+      if (u < 0 || u > 1) continue;
+      const qv = [tv[1] * e1[2] - tv[2] * e1[1], tv[2] * e1[0] - tv[0] * e1[2], tv[0] * e1[1] - tv[1] * e1[0]];
+      const v = (d[0] * qv[0] + d[1] * qv[1] + d[2] * qv[2]) / det;
+      if (v < 0 || u + v > 1) continue;
+      const t = (e2[0] * qv[0] + e2[1] * qv[1] + e2[2] * qv[2]) / det;
+      if (t > 1e-4 && t < best) { best = t; hit = m.part[i]; }
+    }
+    return hit;
+  }
+  // Where a ray meets the level plane at height y, or null.
+  function rayOnLevel(ray, y) {
+    if (Math.abs(ray.d[1]) < 1e-5) return null;
+    const t = (y - ray.o[1]) / ray.d[1];
+    return t > 0 ? [ray.o[0] + ray.d[0] * t, ray.o[2] + ray.d[2] * t] : null;
+  }
+
+  function saveShop() {
+    const name = $('rc-name').value.trim();
+    if (!name) { toast('Donnez un nom à l\'objet.', 'bad'); $('rc-name').focus(); return ''; }
+    const author = $('f-author').value.trim();
+    const r = C.cleanRecipe(Object.assign({}, shop.recipe, { name: name, by: author || undefined, updated: nowIso() }));
+    if (!r) { toast('Il faut au moins une pièce.', 'bad'); return ''; }
+    if (shop.isNew) shop.id = C.recipeId(name, (k) => libById.has(k) || isRecipe(k));
+    recipeUi.local[shop.id] = r;
+    forgetThumb(shop.id);
+    const kept = saveLocalRecipes();
+    shop.isNew = false;
+    shop.recipe = JSON.parse(JSON.stringify(r));
+    delete shop.recipe.by; delete shop.recipe.updated;
+    shop.saved = shopText();
+    recipesChanged();
+    // The circuit's objects made of it are no longer what the file said.
+    if (state.objects.some((o) => o.kind === shop.id)) objectsChanged();
+    shopChanged();
+    toast(kept ? '« ' + name + ' » est dans la bibliothèque, famille « Faits de données ».' : '« ' + name + ' » n\'a pas pu être gardé : le navigateur refuse (mémoire pleine ou navigation privée).', kept ? '' : 'bad');
+    return shop.id;
+  }
+  function deleteRecipe(id, sure) {
+    const r = recipeUi.set[id];
+    if (!r) return;
+    if (!sure) { askShop('Supprimer « ' + r.name + ' » de cet ordinateur ? Les objets de cette sorte déjà posés resteront dans le fichier, sans modèle.', 'Oui, supprimer', () => deleteRecipe(id, true)); return; }
+    delete recipeUi.local[id];
+    forgetThumb(id);
+    saveLocalRecipes();
+    recipesChanged();
+    closeShop(true);
+    toast(recipeUi.shared[id] ? 'Retiré de cet ordinateur. Il reste dans la bibliothèque partagée du site.' : 'Objet supprimé.');
+  }
+  // The shared library on the site: one file, read and written with the token
+  // that sends the circuits. `take`: the recipe to put there, or null to remove it.
+  async function shareRecipe(id, take) {
+    const token = $('f-token').value.trim(), status = $('rc-share-status');
+    if (!token) { setText(status, 'Il faut le jeton GitHub de l\'onglet Envoi pour écrire dans la bibliothèque partagée.'); return; }
+    $('rc-share').disabled = $('rc-unshare').disabled = true;
+    setText(status, take ? 'Envoi…' : 'Retrait…');
+    try {
+      let kinds = {};
+      await githubPut(TRACKS_DIR + '/' + RECIPES_FILE, token, true, (existing) => {
+        kinds = existing ? C.recipesLibraryRead(existing.text) : {};
+        if (take) kinds[id] = take; else delete kinds[id];
+        return C.recipesLibraryText(kinds, nowIso());
+      }, () => 'Objects: ' + (take ? 'add or update ' : 'remove ') + id);
+      recipeUi.shared = kinds;
+      savePref(STORE.recipesShared, Object.keys(kinds).length ? C.recipesLibraryText(kinds, nowIso()) : null);
+      recipesChanged();
+      shopChanged();
+      toast(take ? '« ' + take.name + ' » est dans la bibliothèque partagée : tout éditeur le proposera d\'ici une minute ou deux.' : 'Retiré de la bibliothèque partagée.');
+    } catch (err) {
+      setText(status, err.message);
+    } finally {
+      $('rc-unshare').disabled = false;
+    }
+  }
+
+  function initRecipes() {
+    if (!LIB) { $('obj-make').disabled = true; return; }
+    LIB.groups[C.RECIPE_GROUP] = 'Faits de données';
+    loadLocalRecipes();
+    recipesChanged();
+    readSharedRecipes();
+    $('obj-make').addEventListener('click', () => openShop(''));
+    $('obj-recipe').addEventListener('click', () => { const o = state.objects[objUi.selected]; if (o && isRecipe(o.kind)) openShop(o.kind); });
+    $('rc-close').addEventListener('click', () => closeShop());
+    $('rc-ask-yes').addEventListener('click', () => { const run = shopAsked; shopAsked = null; $('rc-ask').hidden = true; if (run) run(); });
+    $('rc-ask-no').addEventListener('click', () => { shopAsked = null; $('rc-ask').hidden = true; });
+    // The keys, wherever the focus is while the workshop is open (a list drawn
+    // again leaves it on the page): none reaches the map's shortcuts.
+    document.addEventListener('keydown', (ev) => {
+      if (!shopOpen()) return;
+      if (ev.key === 'Escape') { ev.stopPropagation(); if (!$('rc-ask').hidden) $('rc-ask-no').click(); else closeShop(); return; }
+      const mod = ev.ctrlKey || ev.metaKey, k = ev.key.toLowerCase();
+      if (mod && k === 'z' && !typing(ev.target)) { ev.preventDefault(); ev.stopPropagation(); shopUndo(!ev.shiftKey); return; }
+      if (mod && k === 'y' && !typing(ev.target)) { ev.preventDefault(); ev.stopPropagation(); shopUndo(false); return; }
+      if (mod && k === 's') { ev.preventDefault(); ev.stopPropagation(); saveShop(); return; }
+      // Every other key stays in the workshop: the map's shortcuts are not for here.
+      ev.stopPropagation();
+      if (typing(ev.target) || mod) return;
+      const p = shop.recipe.parts[shop.sel];
+      if (!p) return;
+      const step = ev.shiftKey ? 0.5 : 0.1, f = camFrame(shop.cam);
+      // The arrows move the part on the ground as the view shows it; Page up and down raise and lower it.
+      const ahead = Math.abs(f.fwd[0]) > Math.abs(f.fwd[2]) ? [Math.sign(f.fwd[0]), 0] : [0, Math.sign(f.fwd[2])], side = [-ahead[1], ahead[0]];
+      const move = { ArrowUp: [ahead[0], 0, ahead[1]], ArrowDown: [-ahead[0], 0, -ahead[1]], ArrowRight: [side[0], 0, side[1]], ArrowLeft: [-side[0], 0, -side[1]], PageUp: [0, 1, 0], PageDown: [0, -1, 0] }[ev.key];
+      if (move) {
+        ev.preventDefault();
+        setShopPart((q) => { q.at = [q.at[0] + move[0] * step, q.at[1] + move[1] * step, q.at[2] + move[2] * step]; return q; }, 'move' + shop.sel);
+      } else if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); $('rc-part-del').click(); }
+    }, true);
+    $('rc-name').addEventListener('input', () => { shop.recipe.name = $('rc-name').value.trim().slice(0, C.RECIPE.nameMax); shopChanged(); });
+    $('rc-hit').addEventListener('change', () => {
+      shopUndoPoint();
+      if ($('rc-hit').value === 'solid') delete shop.recipe.hit; else shop.recipe.hit = $('rc-hit').value;
+      shopChanged();
+    });
+    document.querySelectorAll('#rc-add button').forEach((b) => b.addEventListener('click', () => addShopPart(b.dataset.shape)));
+    PART_FIELDS.forEach((f) => {
+      $(f[0]).addEventListener('input', () => {
+        const v = parseFloat($(f[0]).value);
+        if (!isFinite(v)) return;
+        setShopPart((q) => { const a = (q[f[1]] || [0, 0, 0]).slice(); a[f[2]] = v; q[f[1]] = a; return q; }, f[0] + shop.sel);
+      });
+      $(f[0]).addEventListener('change', () => { shop.stamp = ''; const p = shop.recipe.parts[shop.sel]; if (p) $(f[0]).value = String((p[f[1]] || [0, 0, 0])[f[2]]); });
+    });
+    $('rc-color').addEventListener('input', () => setShopPart((q) => { q.color = $('rc-color').value.toLowerCase(); return q; }, 'color' + shop.sel));
+    $('rc-color').addEventListener('change', () => { shop.stamp = ''; });
+    $('rc-finish').addEventListener('change', () => setShopPart((q) => { q.m = $('rc-finish').value; return q; }));
+    $('rc-top').addEventListener('input', () => { const v = parseFloat($('rc-top').value); if (isFinite(v)) setShopPart((q) => { q.top = v; return q; }, 'top' + shop.sel); });
+    $('rc-sides').addEventListener('input', () => { const v = parseInt($('rc-sides').value, 10); if (isFinite(v)) setShopPart((q) => { q.sides = v; return q; }, 'sides' + shop.sel); });
+    $('rc-top').addEventListener('change', () => { shop.stamp = ''; const p = shop.recipe.parts[shop.sel]; if (p) $('rc-top').value = String(p.top === undefined ? 1 : p.top); });
+    $('rc-sides').addEventListener('change', () => { shop.stamp = ''; const p = shop.recipe.parts[shop.sel]; if (p) $('rc-sides').value = String(C.partSides(p)); });
+    $('rc-part-dup').addEventListener('click', () => {
+      const p = shop.recipe.parts[shop.sel];
+      if (!p || shop.recipe.parts.length >= C.RECIPE.maxParts || C.recipeCost(shop.recipe) + C.partCost(p) > C.RECIPE.maxCost) return;
+      const q = C.cleanPart(Object.assign(JSON.parse(JSON.stringify(p)), { at: [Math.min(p.at[0] + p.size[0] + 0.2, C.RECIPE.maxXZ), p.at[1], p.at[2]] }));
+      if (!q) return;
+      shopUndoPoint();
+      shop.recipe.parts.push(q);
+      shop.sel = shop.recipe.parts.length - 1;
+      shopChanged(true);
+    });
+    // Its twin on the other side of the middle (the plane x = 0).
+    $('rc-part-mirror').addEventListener('click', () => {
+      const p = shop.recipe.parts[shop.sel];
+      if (!p || shop.recipe.parts.length >= C.RECIPE.maxParts || C.recipeCost(shop.recipe) + C.partCost(p) > C.RECIPE.maxCost) return;
+      const q = JSON.parse(JSON.stringify(p));
+      q.at[0] = -q.at[0];
+      if (q.rot) q.rot = [q.rot[0], -q.rot[1], -q.rot[2]];
+      const c = C.cleanPart(q);
+      if (!c) return;
+      shopUndoPoint();
+      shop.recipe.parts.push(c);
+      shop.sel = shop.recipe.parts.length - 1;
+      shopChanged(true);
+    });
+    $('rc-part-del').addEventListener('click', () => {
+      if (shop.sel < 0) return;
+      shopUndoPoint();
+      shop.recipe.parts.splice(shop.sel, 1);
+      shop.sel = Math.min(shop.sel, shop.recipe.parts.length - 1);
+      shopChanged();
+    });
+    $('rc-undo').addEventListener('click', () => shopUndo(true));
+    $('rc-redo').addEventListener('click', () => shopUndo(false));
+    $('rc-fit').addEventListener('click', () => shopChanged(true));
+    $('rc-save').addEventListener('click', () => saveShop());
+    $('rc-place').addEventListener('click', () => {
+      const id = saveShop();
+      if (!id) return;
+      closeShop(true);
+      showTab('objects');
+      arm(id);
+    });
+    $('rc-delete').addEventListener('click', () => deleteRecipe(shop.id));
+    $('rc-share').addEventListener('click', () => { if (recipeUi.set[shop.id]) shareRecipe(shop.id, recipeUi.set[shop.id]); });
+    $('rc-unshare').addEventListener('click', () => shareRecipe(shop.id, null));
+    $('rc-json-box').addEventListener('toggle', () => { if ($('rc-json-box').open) $('rc-json').value = JSON.stringify(shop.recipe, null, 1); });
+    $('rc-json-apply').addEventListener('click', () => {
+      let d = null;
+      try { d = JSON.parse($('rc-json').value); } catch (e) { d = null; }
+      // A recipe alone, or a set of them ({ kinds: { id: recipe } }): its first.
+      if (d && d.kinds && typeof d.kinds === 'object') d = d.kinds[Object.keys(d.kinds)[0]];
+      const asked = d && Array.isArray(d.parts) ? d.parts.length : 0, r = C.cleanRecipe(d);
+      if (!r) { toast('Ce texte n\'est pas une recette : il faut un objet JSON avec une liste « parts » d\'au moins une pièce valable.', 'bad'); return; }
+      shopUndoPoint();
+      delete r.by; delete r.updated;
+      if (!d.name) r.name = shop.recipe.name;
+      shop.recipe = r;
+      shop.sel = 0;
+      $('rc-name').value = r.name;
+      shop.cam = null;
+      shopChanged(true);
+      toast(NUM(r.parts.length) + (r.parts.length > 1 ? ' pièces lues' : ' pièce lue') + (asked > r.parts.length ? ', ' + NUM(asked - r.parts.length) + ' écartées (forme inconnue, nombre hors bornes, ou coût dépassé)' : '') + '.');
+    });
+    // The view: a drag turns it, a drag with Maj or the right button slides it,
+    // the wheel comes nearer; a click picks a part, a drag on the part chosen
+    // moves it on its level.
+    const cv = $('rc-view');
+    cv.addEventListener('contextmenu', (ev) => ev.preventDefault());
+    cv.addEventListener('pointerdown', (ev) => {
+      const r = cv.getBoundingClientRect(), px = ev.clientX - r.left, py = ev.clientY - r.top;
+      const hit = shopPick(px, py), p = shop.recipe.parts[shop.sel];
+      const grab = ev.button === 0 && !ev.shiftKey && hit >= 0 && hit === shop.sel && p ? rayOnLevel(shopRay(px, py), p.at[1]) : null;
+      shop.drag = { x: ev.clientX, y: ev.clientY, moved: false, pan: ev.button !== 0 || ev.shiftKey, hit: hit, grab: grab, from: p ? p.at.slice() : null };
+      cv.setPointerCapture(ev.pointerId);
+    });
+    cv.addEventListener('pointermove', (ev) => {
+      const g = shop.drag;
+      if (!g) return;
+      const dx = ev.clientX - g.x, dy = ev.clientY - g.y;
+      if (!g.moved && Math.hypot(dx, dy) < 4) return;
+      g.moved = true;
+      if (g.grab) {
+        const r = cv.getBoundingClientRect(), at = rayOnLevel(shopRay(ev.clientX - r.left, ev.clientY - r.top), g.from[1]);
+        if (at) setShopPart((q) => { q.at = [g.from[0] + at[0] - g.grab[0], g.from[1], g.from[2] + at[1] - g.grab[1]]; return q; }, 'drag' + shop.sel);
+        return;
+      }
+      const cam = shop.cam;
+      if (g.pan) {
+        const f = camFrame(cam), k = cam.dist * Math.tan(VIEW_FOV / 2) * 2 / cv.clientHeight;
+        cam.target = [cam.target[0] - (f.right[0] * dx - f.up[0] * dy) * k, cam.target[1] - (f.right[1] * dx - f.up[1] * dy) * k, cam.target[2] - (f.right[2] * dx - f.up[2] * dy) * k];
+      } else {
+        cam.yaw -= dx * 0.008;
+        cam.pitch = Math.min(Math.max(cam.pitch + dy * 0.008, -0.2), 1.5);
+      }
+      g.x = ev.clientX; g.y = ev.clientY;
+      drawShop();
+    });
+    const drop = (ev) => {
+      const g = shop.drag;
+      shop.drag = null;
+      shop.stamp = '';
+      if (g && !g.moved && ev.type === 'pointerup' && g.hit !== shop.sel) { shop.sel = g.hit; shopChanged(); }
+    };
+    cv.addEventListener('pointerup', drop);
+    cv.addEventListener('pointercancel', drop);
+    cv.addEventListener('wheel', (ev) => {
+      ev.preventDefault();
+      shop.cam.dist = Math.min(Math.max(shop.cam.dist * Math.exp(ev.deltaY * 0.0012), 0.4), 400);
+      drawShop();
+    }, { passive: false });
+    window.addEventListener('resize', drawShop);
   }
 
   // What the export says about them.
@@ -8442,17 +9654,24 @@ html.lang-km body { line-height: 1.55; }
     return n ? ', ' + NUM(n) + (n > 1 ? ' objets posés' : ' objet posé') : '';
   }
 
+  // The families of the selector, with how many objects each has now.
+  function fillGroups() {
+    const sel = $('obj-group'), count = {}, was = sel.value;
+    sel.textContent = '';
+    libOrder.forEach((e) => { count[e.g] = (count[e.g] || 0) + 1; });
+    sel.appendChild(new Option(typo('Toutes (' + libOrder.length + ')'), ''));
+    // The objects made of data, then those modelled from the owner's photos: categories of their own.
+    if (count[C.RECIPE_GROUP]) sel.appendChild(new Option(typo(LIB.groups[C.RECIPE_GROUP] + ' (' + count[C.RECIPE_GROUP] + ')'), C.RECIPE_GROUP));
+    const fromPhoto = libOrder.filter((e) => e.ph).length;
+    if (fromPhoto) sel.appendChild(new Option(typo('D\'après photo (' + fromPhoto + ')'), PHOTO_GROUP));
+    Object.keys(LIB.groups).filter((g) => count[g] && g !== C.RECIPE_GROUP).sort((a, b) => LIB.groups[a].localeCompare(LIB.groups[b], 'fr'))
+      .forEach((g) => sel.appendChild(new Option(typo(LIB.groups[g] + ' (' + count[g] + ')'), g)));
+    sel.value = Array.from(sel.options).some((o) => o.value === was) ? was : '';
+  }
+
   function initObjects() {
-    if (LIB) {
-      const sel = $('obj-group'), count = {};
-      LIB.objects.forEach((e) => { count[e.g] = (count[e.g] || 0) + 1; });
-      sel.appendChild(new Option(typo('Toutes (' + LIB.objects.length + ')'), ''));
-      // The objects modelled from the owner's photos: a category of their own, besides their family.
-      const fromPhoto = LIB.objects.filter((e) => e.ph).length;
-      if (fromPhoto) sel.appendChild(new Option(typo('D\'après photo (' + fromPhoto + ')'), PHOTO_GROUP));
-      Object.keys(LIB.groups).filter((g) => count[g]).sort((a, b) => LIB.groups[a].localeCompare(LIB.groups[b], 'fr'))
-        .forEach((g) => sel.appendChild(new Option(typo(LIB.groups[g] + ' (' + count[g] + ')'), g)));
-    } else $('obj-group').disabled = $('obj-search').disabled = true;
+    if (LIB) fillGroups();
+    else $('obj-group').disabled = $('obj-search').disabled = true;
     document.querySelectorAll('.objmode .seg-btn').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
     $('obj-gap').addEventListener('input', drawGhost);
     // On the map's own element: Leaflet hands the pointer's moves to the canvas of
@@ -8612,6 +9831,7 @@ html.lang-km body { line-height: 1.55; }
     { menu: 'edit', sep: true },
     { menu: 'edit', label: 'Poser des portes bonus', run: () => startSpots('gate'), words: 'porte bonus main' },
     { menu: 'edit', label: 'Poser des tremplins', run: () => startSpots('jump'), words: 'tremplin saut rampe main' },
+    { menu: 'edit', label: 'Fabriquer un objet…', run: () => { showTab('objects'); openShop(''); }, ok: () => !!LIB, words: 'atelier recette monument modèle 3d formes boîte cylindre' },
     { menu: 'edit', label: 'Outil : ajouter des points', keys: 'A', run: press('tool-add'), on: () => $('tool-add').classList.contains('on'), words: 'poser clic' },
     { menu: 'edit', label: 'Outil : modifier le tracé', keys: 'M', run: press('tool-edit'), on: () => $('tool-edit').classList.contains('on'), words: 'insérer' },
     { menu: 'edit', sep: true },
@@ -9174,6 +10394,7 @@ html.lang-km body { line-height: 1.55; }
     initPhotos();
     initGeomedia();
     initObjects();
+    initRecipes();
     initRequests();
     initDraft();
     initChrome();
@@ -9181,7 +10402,7 @@ html.lang-km body { line-height: 1.55; }
     updateLoadButton();
     refresh();
     // For the end-to-end test and for the console.
-    window.circuitEditor = { lang: LANG, tr: tr, i18nMissing: () => Array.from(trMissing), map: map, graph: graph, state: state, current: current, probe: probe, prepareExport: prepareExport, refresh: refresh, objUi: objUi,
+    window.circuitEditor = { lang: LANG, tr: tr, i18nMissing: () => Array.from(trMissing), map: map, graph: graph, state: state, current: current, probe: probe, prepareExport: prepareExport, refresh: refresh, objUi: objUi, recipes: recipeUi, shop: shop,
       geomedia: GEO, useGeomedia: (dir) => geoUse(dir, false), requests: reqUi, loadRequests: loadRequests,
       forgetScenery: () => { scenery.archives = {}; scenery.tiles.clear(); } };
   }

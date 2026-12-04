@@ -1,0 +1,28 @@
+{"v": 1, "kinds": {
+ "stupa_blanc": {"name": "Stupa blanc", "parts": [
+  {"t": "box", "at": [0, 0, 0], "size": [4, 0.6, 4], "color": "#d8d4c8"},
+  {"t": "cyl", "at": [0, 0.6, 0], "size": [3, 2, 3], "top": 0.6, "sides": 16, "color": "#f2efe6"},
+  {"t": "sphere", "at": [0, 2.4, 0], "size": [1.8, 1.4, 1.8], "color": "#f2efe6"},
+  {"t": "cyl", "at": [0, 3.6, 0], "size": [0.5, 2.2, 0.5], "top": 0, "color": "#d9a520", "m": "metal"},
+  {"t": "roof", "at": [0, 0.6, 3], "size": [2, 0.8, 1.2], "rot": [0, 90, 0], "color": "#a03c28"}
+ ]},
+ "essai_formes": {"name": "Essai des formes", "hit": "soft", "parts": [
+  {"t": "box", "at": [-6, 0, 0], "size": [4, 1, 2], "rot": [0, 90, 0], "color": "#c86450"},
+  {"t": "box", "at": [-2, 0.5, 1], "size": [1, 3, 0.4], "rot": [0, 0, 30], "color": "#28a028", "m": "paint"},
+  {"t": "cyl", "at": [2, 0, 0], "size": [2, 3, 1], "sides": 4, "color": "#3264c8"},
+  {"t": "cyl", "at": [5, 0, -2], "size": [1.2, 2.5, 1.2], "top": 0.4, "sides": 7, "rot": [20, 35, -10], "color": "#b0b0b8", "m": "metal"},
+  {"t": "cyl", "at": [5, 0, 3], "size": [1.5, 2, 1.5], "top": 0, "sides": 24, "color": "#e0c040", "m": "glow"},
+  {"t": "sphere", "at": [8, 0.2, 0], "size": [2, 1.5, 3], "sides": 8, "rot": [0, 45, 0], "color": "#80c0e0", "m": "glass"},
+  {"t": "sphere", "at": [0, 3, -4], "size": [1, 1, 1], "sides": 16, "color": "#ffffff"},
+  {"t": "roof", "at": [-6, 1, 0], "size": [4.4, 1.2, 2.6], "rot": [0, 90, 0], "color": "#a03c28"},
+  {"t": "roof", "at": [0, 0, 5], "size": [3, 1, 2], "rot": [0, 0, 180], "color": "#604030"},
+  {"t": "box", "at": [0, 0, -8], "size": [6, 0.2, 3], "color": "#909090"}
+ ]},
+ "portique": {"name": "Portique", "parts": [
+  {"t": "cyl", "at": [-3, 0, 0], "size": [0.4, 4, 0.4], "sides": 8, "color": "#f0e8d8"},
+  {"t": "cyl", "at": [3, 0, 0], "size": [0.4, 4, 0.4], "sides": 8, "color": "#f0e8d8"},
+  {"t": "box", "at": [0, 4, 0], "size": [7, 0.4, 0.6], "color": "#f0e8d8"},
+  {"t": "roof", "at": [0, 4.4, 0], "size": [7.6, 1.2, 1.6], "color": "#b03020"},
+  {"t": "cyl", "at": [0, 0, 1.5], "size": [0.2, 0.9, 0.2], "color": "#ffffff"}
+ ]}
+}}
