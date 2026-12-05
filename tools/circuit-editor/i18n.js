@@ -4,6 +4,15 @@
 // A text missing here stays in French. The object library's names are here too.
 window.CIRCUIT_I18N = {
   en: {
+    // A monument the editor places stands clear of the game's carriageway (step 31, 5 Dec. 2026).
+    "Monument écarté de la chaussée du jeu : {1}. À sa place exacte, la route du jeu passerait dessus.": "Monument moved off the game's carriageway: {1}. At its exact place, the game's road would run over it.",
+    "Monuments écartés de la chaussée du jeu : {1}. À leur place exacte, la route du jeu passerait dessus.": "Monuments moved off the game's carriageway: {1}. At their exact places, the game's road would run over them.",
+    "Monument connu posé : {1}. Un clic droit dessus le retire de ce circuit. {2}": "Known monument placed: {1}. A right click on it takes it off this circuit. {2}",
+    "Monuments connus posés : {1}. Un clic droit dessus le retire de ce circuit. {2}": "Known monuments placed: {1}. A right click on one takes it off this circuit. {2}",
+    "Sur la chaussée du jeu.": "On the game's carriageway.",
+    "Sur la chaussée du jeu, et pas de place libre à moins de {1} m : déplacez-le à la main.": "On the game's carriageway, and no free place within {1} m: move it by hand.",
+    "Posé à {1} m de sa place, au bord de la chaussée : à sa place exacte, la route du jeu passerait dessus.": "Placed {1} m from its place, beside the carriageway: at its exact place, the game's road would run over it.",
+    "Écarter de la route": "Move off the road",
     // Objects arriving from Chantrea 3D Factory (the drop box), a monument's place found again in OpenStreetMap (steps 31 and 32, 5 Dec. 2026).
     "Arrivés de la Factory": "Arrived from the Factory",
     "Ouvrir la boîte de dépôt…": "Open the drop box…",
@@ -1641,6 +1650,15 @@ window.CIRCUIT_I18N = {
     "✓ Prêt : {1}": "✓ Ready: {1}"
   },
   km: {
+    // A monument the editor places stands clear of the game's carriageway (step 31, 5 Dec. 2026).
+    "Monument écarté de la chaussée du jeu : {1}. À sa place exacte, la route du jeu passerait dessus.": "បានរំកិលវិមានចេញពីផ្លូវក្នុងហ្គេម៖ {1}។ នៅទីតាំងពិតរបស់វា ផ្លូវក្នុងហ្គេមនឹងកាត់ពីលើវា។",
+    "Monuments écartés de la chaussée du jeu : {1}. À leur place exacte, la route du jeu passerait dessus.": "បានរំកិលវិមានចេញពីផ្លូវក្នុងហ្គេម៖ {1}។ នៅទីតាំងពិតរបស់ពួកវា ផ្លូវក្នុងហ្គេមនឹងកាត់ពីលើពួកវា។",
+    "Monument connu posé : {1}. Un clic droit dessus le retire de ce circuit. {2}": "បានដាក់វិមានដែលស្គាល់៖ {1}។ ចុចកណ្ដុរស្ដាំលើវា ដើម្បីដកវាចេញពីសៀគ្វីនេះ។ {2}",
+    "Monuments connus posés : {1}. Un clic droit dessus le retire de ce circuit. {2}": "បានដាក់វិមានដែលស្គាល់៖ {1}។ ចុចកណ្ដុរស្ដាំលើវិមានមួយ ដើម្បីដកវាចេញពីសៀគ្វីនេះ។ {2}",
+    "Sur la chaussée du jeu.": "នៅលើផ្លូវក្នុងហ្គេម។",
+    "Sur la chaussée du jeu, et pas de place libre à moins de {1} m : déplacez-le à la main.": "នៅលើផ្លូវក្នុងហ្គេម ហើយគ្មានកន្លែងទំនេរក្នុងចម្ងាយ {1} ម៉ែត្រ៖ សូមរំកិលវាដោយដៃ។",
+    "Posé à {1} m de sa place, au bord de la chaussée : à sa place exacte, la route du jeu passerait dessus.": "ដាក់នៅចម្ងាយ {1} ម៉ែត្រពីទីតាំងរបស់វា ក្បែរផ្លូវ៖ នៅទីតាំងពិតរបស់វា ផ្លូវក្នុងហ្គេមនឹងកាត់ពីលើវា។",
+    "Écarter de la route": "រំកិលចេញពីផ្លូវ",
     // Objects arriving from Chantrea 3D Factory (the drop box), a monument's place found again in OpenStreetMap (steps 31 and 32, 5 Dec. 2026).
     "Arrivés de la Factory": "មកដល់ពី Factory",
     "Ouvrir la boîte de dépôt…": "បើកប្រអប់ទទួលវត្ថុ…",

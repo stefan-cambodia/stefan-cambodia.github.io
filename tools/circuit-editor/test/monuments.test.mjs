@@ -160,3 +160,109 @@ test('the library marks the objects modelled from a photo', () => {
   ph.forEach((e) => assert.ok(typeof e.ph.photo === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.ph.date), e.id));
   assert.ok(ph.some((e) => e.id === 'kampot_equestrian_statue' && e.ph.media === '0b97821e42cc5ac4'));
 });
+
+// A monument against the carriageway: the game's world is smaller than the real
+// one and its roads wider, so a monument a few real metres from the road lands
+// on the road of the game. A course of the game, hand-made: game metres, x east,
+// z south, the road 11 m wide.
+const ORIGIN = { lat: 10.6, lon: 104.18 };
+const course = (xz, width = 11, kind = 'stage') => ({ kind, scale: 2.5, origin: ORIGIN, points: xz.map(([x, z]) => [x, 0, z, width, 0, 0]) });
+const STRAIGHT = course(Array.from({ length: 41 }, (_, i) => [i * 10, 0]));           // 400 m to the east
+const enu = C.makeEnu(ORIGIN.lat, ORIGIN.lon);
+// An object at (x, z) game metres of that course; a 6 m square footprint.
+const SQUARE = { w: 6, d: 6, cx: 0, cz: 0 };
+const standing = (x, z, more = {}) => { const ll = enu.inverse(x * 2.5, -z * 2.5); return { kind: 'globe', lat: ll[0], lon: ll[1], heading: 0, size: 1, ...more }; };
+const gameXZ = (p) => { const e = enu.forward(p.lat, p.lon); return [e[0] / 2.5, -e[1] / 2.5]; };
+const close = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg ?? ''} ${a} is not within ${tol} of ${b}`);
+
+test('the room the carriageway leaves an object', () => {
+  close(C.roadRoom(STRAIGHT, standing(200, 20), SQUARE), 20 - 3 - 5.5, 0.01, 'beside the road');
+  close(C.roadRoom(STRAIGHT, standing(200, 4), SQUARE), 4 - 3 - 5.5, 0.01, 'on the road');
+  close(C.roadRoom(STRAIGHT, standing(200, -4), SQUARE), 4 - 3 - 5.5, 0.01, 'on the road, the other side');
+  close(C.roadRoom(course([[0, 0], [400, 0]], 6), standing(200, 8), SQUARE), 8 - 3 - 3, 0.01, 'a narrow road leaves more');
+  // Twice as big, turned a quarter of a turn, stretched: its footprint follows.
+  close(C.roadRoom(STRAIGHT, standing(200, 20, { size: 2 }), SQUARE), 20 - 6 - 5.5, 0.01, 'twice the size');
+  close(C.roadRoom(STRAIGHT, standing(200, 20), { w: 2, d: 10, cx: 0, cz: 0 }), 20 - 5 - 5.5, 0.01, 'its depth across the road');
+  close(C.roadRoom(STRAIGHT, standing(200, 20, { heading: 90 }), { w: 2, d: 10, cx: 0, cz: 0 }), 20 - 1 - 5.5, 0.01, 'turned along the road');
+  assert.equal(C.roadRoom(null, standing(0, 0), SQUARE), Infinity);
+});
+
+test('a monument with room beside the road stays where it stands', () => {
+  const o = standing(200, 20);
+  const r = plain(C.clearOfRoad(STRAIGHT, o, SQUARE, null));
+  assert.deepEqual([r.lat, r.lon, r.heading, r.moved, r.clear], [o.lat, o.lon, 0, 0, true]);
+  // Just enough: MONUMENT_VERGE_M between its footprint and the edge of the road.
+  assert.equal(C.clearOfRoad(STRAIGHT, standing(200, 5.5 + 3 + C.MONUMENT_VERGE_M + 0.02), SQUARE, null).moved, 0);
+});
+
+test('a monument on the carriageway is stood beside it, straight off the road, the shortest way', () => {
+  // 4 game metres south of the centre line (10 real metres): the road is 11 m wide, its footprint 6 m.
+  const o = standing(200, 4), r = C.clearOfRoad(STRAIGHT, o, SQUARE, null), [x, z] = gameXZ(r);
+  assert.equal(r.clear, true);
+  close(x, 200, 0.02, 'it does not slide along the road');
+  close(z, 5.5 + 3 + C.MONUMENT_VERGE_M, 0.02, 'half the road, half of itself, the verge');
+  close(r.moved, (5.5 + 3 + C.MONUMENT_VERGE_M - 4) * 2.5, 0.05, 'moved, in real metres');
+  close(r.room, C.MONUMENT_VERGE_M, 0.02, 'the room left');
+  assert.ok(C.roadRoom(STRAIGHT, { ...o, lat: r.lat, lon: r.lon }, SQUARE) >= C.MONUMENT_VERGE_M - 0.01);
+  // The other side of the road: it stays on its own side.
+  close(gameXZ(C.clearOfRoad(STRAIGHT, standing(200, -4), SQUARE, null))[1], -(5.5 + 3 + C.MONUMENT_VERGE_M), 0.02);
+  // On the centre line itself: to the left of the way the road goes (north of a road going east), always the same.
+  const mid = C.clearOfRoad(STRAIGHT, standing(200, 0), SQUARE, null);
+  close(gameXZ(mid)[1], -(5.5 + 3 + C.MONUMENT_VERGE_M), 0.02);
+  assert.deepEqual(plain(C.clearOfRoad(STRAIGHT, standing(200, 0), SQUARE, null)), plain(mid));
+  // The same place found again from the file's own numbers (a circuit opened again finds its monument where it left it).
+  assert.ok(C.distance(r.lat, r.lon, C.clearOfRoad(STRAIGHT, { ...o, lat: Math.round(o.lat * 1e7) / 1e7, lon: Math.round(o.lon * 1e7) / 1e7 }, SQUARE, null).lat, r.lon) < 0.3);
+});
+
+test('a monument of a traffic island keeps clear of both roads', () => {
+  // The course comes down from the north-west, turns at (200, 0) and leaves to the east: the monument in the corner.
+  const bend = course([[100, -100], [150, -50], [200, 0], [250, 0], [300, 0], [400, 0]]);
+  const o = standing(204, -6), r = C.clearOfRoad(bend, o, SQUARE, null);
+  assert.ok(C.roadRoom(bend, o, SQUARE) < 0, 'on the road where it stands');
+  assert.equal(r.clear, true);
+  assert.ok(C.roadRoom(bend, { ...o, lat: r.lat, lon: r.lon }, SQUARE) >= C.MONUMENT_VERGE_M - 0.01, 'clear of both');
+  assert.ok(r.moved <= C.MONUMENT_SHIFT_M);
+  // A loop: its last point joins the first, and that stretch counts.
+  const loop = course([[0, 0], [200, 0], [200, 200], [0, 200]], 11, 'loop');
+  assert.ok(C.roadRoom(loop, standing(0, 100), SQUARE) < 0, 'on the stretch that closes the loop');
+  assert.ok(C.clearOfRoad(loop, standing(0, 100), SQUARE, null).moved > 10);
+});
+
+test('no room within reach: the monument stays at its place, and that is said', () => {
+  // Roads 12 m apart, back and forth: 1 m between two carriageways, everywhere within reach.
+  const rows = [];
+  for (let k = -8; k <= 8; k++) rows.push(k % 2 ? [[300, k * 12], [0, k * 12]] : [[0, k * 12], [300, k * 12]]);
+  const maze = course(rows.flat());
+  const o = standing(150, 3), r = plain(C.clearOfRoad(maze, o, SQUARE, null));
+  assert.deepEqual([r.lat, r.lon, r.moved, r.clear], [o.lat, o.lon, 0, false]);
+  assert.ok(r.room < 0);
+});
+
+test('a monument turned towards the road takes its heading where it ends up', () => {
+  const seen = [];
+  const r = C.clearOfRoad(STRAIGHT, standing(200, 4, { heading: 77 }), SQUARE, (lat, lon) => { seen.push([lat, lon]); return 0; });
+  assert.equal(r.heading, 0);
+  assert.deepEqual(seen[seen.length - 1], [r.lat, r.lon], 'asked for the place it returns');
+  // No answer (too far from the course to face it): its own heading.
+  assert.equal(C.clearOfRoad(STRAIGHT, standing(200, 4, { heading: 77 }), SQUARE, () => null).heading, 77);
+});
+
+test('an object of the monument\'s kind near it is the monument, each object for one monument', () => {
+  const twin = { id: 'kampot-equestrian-statue-2', kind: STATUE.kind, lat: at(20, 0).lat, lon: at(20, 0).lon, heading: null, size: 1 };
+  const known = C.knownMonuments([STATUE, twin], []);
+  // Stood 40 m off by the editor, or moved by the author: still the statue, nothing is added.
+  const moved = { kind: STATUE.kind, ...at(-40, 5), heading: 29, size: 1 };
+  assert.deepEqual(plain(C.monumentObjects([moved], [known[0]])), [0]);
+  assert.equal(C.monumentsToPlace([moved], road(13), [known[0]], [], null).add.length, 0);
+  assert.equal(C.monumentOf(moved, known).id, STATUE.id, 'the nearest of its kind');
+  // Beyond MONUMENT_SAME_M it is another object: the monument is placed.
+  const away = { kind: STATUE.kind, ...at(-(C.MONUMENT_SAME_M + 5), 0), heading: 0, size: 1 };
+  assert.equal(C.monumentsToPlace([away], road(13), [known[0]], [], null).add.length, 1);
+  // Two monuments of the same kind 20 m apart, one object: it stands for the nearer, the other is placed.
+  const one = { kind: STATUE.kind, ...at(18, 0), heading: 0, size: 1 };
+  assert.deepEqual(plain(C.monumentObjects([one], known)), [-1, 0]);
+  const r = C.monumentsToPlace([one], road(13), known, [], () => 0);
+  assert.deepEqual(plain(r.add.map((o) => [o.lat, o.lon])), [[STATUE.lat, STATUE.lon]]);
+  // Another kind, a stand-in: never a modelled monument's object.
+  assert.deepEqual(plain(C.monumentObjects([{ kind: 'palm_a', lat: S.lat, lon: S.lon }, { kind: C.MONUMENT_PENDING, lat: S.lat, lon: S.lon }], known)), [-1, -1]);
+});
