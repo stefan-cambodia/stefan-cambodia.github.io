@@ -129,6 +129,9 @@ class Network:
         self.shared_recipes = None        # tracks/objects.json of the site (bytes), or None: not there
         self.recipes_reads = 0
         self.recipes_down = False         # the site cannot be reached
+        self.snap_body = None             # what Overpass answers to « what stands here? » (a monument's place), bytes
+        self.snap_calls = []              # those questions' text
+        self.snap_down = False            # no server answers them
 
     def handle(self, route, request):
         url = urllib.parse.urlparse(request.url)
@@ -193,6 +196,12 @@ class Network:
 
     def overpass(self, route, request, host):
         query = urllib.parse.parse_qs(request.post_data or "").get("data", [""])[0]
+        if "out tags geom;" in query:
+            # What stands round a monument (the Factory's question, word for word).
+            self.snap_calls.append(query)
+            if self.snap_down or self.snap_body is None:
+                return route.fulfill(status=504, content_type="text/html", body="<h1>504 Gateway Time-out</h1>", headers=CORS)
+            return route.fulfill(status=200, content_type="application/json", body=self.snap_body, headers=CORS)
         self.overpass_calls.append((host, query))
         if host in self.overpass_down or (self.overpass_max_km2 and overpass_area_km2(query) > self.overpass_max_km2):
             return route.fulfill(status=504, content_type="text/html", body="<h1>504 Gateway Time-out</h1>", headers=CORS)
@@ -2008,6 +2017,235 @@ def recipes_run(context, net, errors, base, shots, tmp):
     page.close()
 
 
+def factory_packet(kind, name, revision=1, landmark=None, position=None, parts=None):
+    """A packet as Chantrea 3D Factory writes it (its exporters/circuit_editor.py): the same keys, the same text."""
+    parts = parts or [{"t": "box", "at": [0.0, 0.5, 0.0], "size": [1.8, 1.0, 0.6], "color": "#c92a2a"},
+                      {"t": "cyl", "at": [0.6, 0.0, 0.0], "size": [0.6, 0.1, 0.6], "color": "#212529", "top": 1.0, "sides": 12}]
+    pkg = {"v": 1, "type": "chantrea-object", "kind": kind, "name": name, "made": "2026-12-05T08:00:00+07:00", "by": "chantrea-3d-factory",
+           "credit": "Chantrea Systems", "recipe": {"name": name, "hit": "body", "parts": parts, "by": "Chantrea Systems"},
+           "landmark": landmark, "position": position,
+           "model": {"factory_ref": "lot-%s" % kind, "method": "photogrammetry", "measured": True, "scale": 1.0, "size_m": [1.8, 1.0, 0.6],
+                     "parts": len(parts), "cost": 40, "f_score": 0.9, "game_check": {"ok": True, "parts": len(parts), "parts_kept": len(parts), "game_revision": "3088fa3"}},
+           "picture": kind + ".png", "preview": kind + "-apercu.png", "status": "new", "taken": None, "revision": revision}
+    return json.dumps(pkg, indent=1, ensure_ascii=False)
+
+
+DEPOT_JS = """async (files) => {
+    const root = await navigator.storage.getDirectory();
+    try { await root.removeEntry('depot', { recursive: true }); } catch (e) {}
+    const box = await root.getDirectoryHandle('depot', { create: true });
+    const put = async (d, name, data) => { const w = await (await d.getFileHandle(name, { create: true })).createWritable(); await w.write(data); await w.close(); };
+    for (const [name, text, b64] of files) await put(name.startsWith('.git/') ? await box.getDirectoryHandle('.git', { create: true }) : box, name.replace('.git/', ''),
+        b64 ? Uint8Array.from(atob(b64), c => c.charCodeAt(0)) : text);
+    return window.circuitEditor.useDepot(box); }"""
+DEPOT_READ_JS = """async (name) => { const box = await (await navigator.storage.getDirectory()).getDirectoryHandle('depot');
+    return (await (await box.getFileHandle(name)).getFile()).text(); }"""
+
+
+def depot_rows(page, where="#depot-list"):
+    return page.evaluate("""(sel) => Array.from(document.querySelectorAll(sel + ' > li')).map(li => ({ kind: li.dataset.kind || '',
+        text: li.textContent.replace(/\\u00a0|\\u202f/g, ' '), img: !!li.querySelector('img'), acts: Array.from(li.querySelectorAll('button')).map(b => b.dataset.act) }))""", where)
+
+
+def factory_run(context, net, errors, base, shots):
+    """Objects arriving from Chantrea 3D Factory (the drop box), and a monument's place found again in OpenStreetMap."""
+    print("Objects from Chantrea 3D Factory: the drop box, and OpenStreetMap for a monument's place")
+    case = json.loads((HERE / "fixtures" / "geo" / "rond_point_dans_l_incertitude.json").read_text(encoding="utf-8"))
+    far = json.loads((HERE / "fixtures" / "geo" / "monument_hors_incertitude.json").read_text(encoding="utf-8"))
+    page = new_page(context, errors, base, 1280, 800)
+    page.evaluate("['circuit-editor.recipes', 'circuit-editor.landmarks', 'circuit-editor.monument-osm', 'circuit-editor.monuments'].forEach((k) => localStorage.removeItem(k))")
+    page.close()
+    page = new_page(context, errors, base, 1280, 800)
+    page.evaluate("""() => { window.__toasts = []; new MutationObserver(() => window.__toasts.push(document.getElementById('toast').textContent))
+      .observe(document.getElementById('toast'), { childList: true, subtree: true, characterData: true }); }""")
+    page.click("#tabbtn-objects")
+    check(page.locator("#depot-open").is_visible() and page.locator("#depot-read").is_hidden() and "boîte de dépôt" in page.inner_text("#depot-status"),
+          "no drop box opened yet: the Objets tab says what it is and offers to open it")
+
+    # The box as the Factory leaves it: a git repository, a packet being written, a file that is not a packet.
+    png = base64.b64encode(PNG_1X1).decode("ascii")
+    scooter = factory_packet("scooter", "Honda Wave 110")
+    gps = case["expected"]["gps"]
+    rond = factory_packet("rond_point_e2e", "Monument du rond-point", landmark={"id": "rond-point-e2e", "kind": "rond_point_e2e", "lat": gps["lat"], "lon": gps["lon"],
+                          "heading": None, "size": 1.0, "photo": "", "osm": None, "added": "2026-12-05"},
+                          position={"source_kind": "gps", "source": "exif", "uncertainty_m": gps["uncertainty_m"], "attribution": None})
+    lat0, lon0 = WAYPOINTS[0]
+    stele = factory_packet("stele_e2e", "Stèle du bord de route", landmark={"id": "stele-e2e", "kind": "stele_e2e", "lat": lat0 + 0.0003, "lon": lon0, "heading": 90.0,
+                           "size": 1.0, "photo": "", "osm": "node/77", "added": "2026-12-05"},
+                           position={"source_kind": "osm", "source": "node/77", "uncertainty_m": 2.0, "attribution": "© les contributeurs d'OpenStreetMap"})
+    files = [["scooter.json", scooter, ""], ["scooter.png", "", png], ["scooter-apercu.png", "", png],
+             ["rond_point_e2e.json", rond, ""], ["rond_point_e2e.png", "", png], ["stele_e2e.json", stele, ""],
+             ["vieux.json", factory_packet("vieux", "Vieux modèle"), ""],
+             ["pas_un_paquet.json", '{"hello": 1}', ""], ["autre.json", factory_packet("quelqu_un_d_autre", "Mal nommé"), ""],
+             ["scooter.json.part", "{", ""], ["README.md", "# boîte", ""], [".gitignore", "*.part\n", ""], [".git/config", "[core]", ""], [".git/abc.json", "{}", ""]]
+    opened = page.evaluate(DEPOT_JS, files)
+    rows = depot_rows(page)
+    check(opened and [r["kind"] for r in rows] == ["rond_point_e2e", "scooter", "stele_e2e", "vieux"] and "nouveaux : 4" in page.inner_text("#depot-status").replace(" ", " "),
+          "the box opened: the four new packets listed (%s)" % page.inner_text("#depot-status").replace(" ", " "))
+    sc = next(r for r in rows if r["kind"] == "scooter")
+    check(sc["img"] and "Honda Wave 110" in sc["text"] and "2 pièces" in sc["text"] and "Chantrea Systems" in sc["text"] and "Sans place" in sc["text"]
+          and sc["acts"] == ["take", "refuse"], "a packet shows its picture, name, parts, credit, and that it has no place: %s" % sc["text"][:150])
+    rp = next(r for r in rows if r["kind"] == "rond_point_e2e")
+    check("GPS des photos, à 9,0 m près" in rp["text"] and "recalée sur OpenStreetMap" in rp["text"], "a monument's packet says where its place comes from and how sure it is")
+    bad = depot_rows(page, "#depot-done")
+    check(len(bad) == 2 and any("pas un paquet" in b["text"] for b in bad) and any("nom de sa sorte" in b["text"] for b in bad),
+          "a file that is no packet, or not named after its kind, is set aside with the reason; .git, .part and README are never read (%d set aside)" % len(bad))
+    shot(page, shots, "depot-arrived.png")
+
+    # Taken: the recipe in this computer's library, the packet says so, the Factory's text otherwise untouched.
+    page.locator("#depot-list li[data-kind=scooter] button[data-act=take]").click()
+    page.wait_for_function("window.circuitEditor.recipes.local.scooter && window.circuitEditor.depot.list.find(e => e.file === 'scooter.json').packet.status === 'taken'")
+    after = page.evaluate(DEPOT_READ_JS, "scooter.json")
+    a, b = scooter.split("\n"), after.split("\n")
+    d_after = json.loads(after)
+    same = dict(d_after, status="new", taken=None) == json.loads(scooter)
+    kept_lines = [x for x in a if x not in b]
+    check(d_after["status"] == "taken" and d_after["taken"]["date"].startswith("20") and "bibliothèque" in d_after["taken"]["note"] and same
+          and kept_lines == [' "status": "new",', ' "taken": null,'] and len(b) == len(a) + 3 and not after.endswith("\n"),
+          "« Prendre »: the packet comes back « taken » with the date; only those two entries of the Factory's text change (%s)" % d_after["taken"]["note"])
+    lib = page.evaluate("[window.circuitEditor.recipes.local.scooter.name, window.circuitEditor.recipes.local.scooter.parts.length, window.circuitEditor.recipes.local.scooter.by]")
+    done = depot_rows(page, "#depot-done")
+    check(lib == ["Honda Wave 110", 2, "Chantrea Systems"] and any(r["kind"] == "scooter" and "Pris le" in r["text"] and "place" in r["acts"] for r in done)
+          and [r["kind"] for r in depot_rows(page)] == ["rond_point_e2e", "stele_e2e", "vieux"],
+          "its recipe is in the library with the Factory's credit; the packet moves to « Déjà pris ou refusés », with « Poser »: %s" % lib)
+    page.select_option("#obj-group", "recipes")
+    check(page.locator("#obj-lib .otile[data-kind=scooter]").count() == 1, "the object is in the family « Faits de données », ready to be placed")
+    page.select_option("#obj-group", "")
+
+    # A recipe already here under that name: asked before it is replaced.
+    page.evaluate("() => { const r = window.circuitEditor.recipes; r.local.vieux = { name: 'Le mien', hit: 'none', parts: [{ t: 'box', at: [0, 0.5, 0], size: [1, 1, 1], color: '#ffffff' }], by: 'moi', updated: '2026-12-01T00:00:00Z' }; }")
+    page.locator("#depot-list li[data-kind=vieux] button[data-act=take]").click()
+    page.wait_for_selector("#depot-list li[data-kind=vieux] button[data-act=take-yes]")
+    check("déjà sur cet ordinateur" in page.inner_text("#depot-list li[data-kind=vieux]") and page.evaluate("window.circuitEditor.recipes.local.vieux.name") == "Le mien",
+          "a recipe of that name is already on this computer: the editor asks before replacing it")
+    page.locator("#depot-list li[data-kind=vieux] button[data-act=no]").click()
+    check(page.evaluate("window.circuitEditor.recipes.local.vieux.name") == "Le mien" and json.loads(page.evaluate(DEPOT_READ_JS, "vieux.json"))["status"] == "new",
+          "« Non »: nothing changes, the packet stays new")
+    # Refused, with the reason the Factory will read.
+    page.locator("#depot-list li[data-kind=vieux] button[data-act=refuse]").click()
+    page.fill("#depot-list li[data-kind=vieux] input.why", "Trop grossier : les roues manquent.")
+    page.locator("#depot-list li[data-kind=vieux] button[data-act=refuse-yes]").click()
+    page.wait_for_function("window.circuitEditor.depot.list.find(e => e.file === 'vieux.json').packet.status === 'refused'")
+    refused = json.loads(page.evaluate(DEPOT_READ_JS, "vieux.json"))
+    check(refused["status"] == "refused" and refused["taken"]["note"] == "Trop grossier : les roues manquent." and page.evaluate("window.circuitEditor.recipes.local.vieux.name") == "Le mien",
+          "« Refuser… »: the packet comes back « refused » with the reason; the library is untouched")
+
+    # A monument whose place is a phone's GPS: taken, then OpenStreetMap is asked with the Factory's own question,
+    # and the roundabout within the uncertainty takes it.
+    net.snap_body = json.dumps(case["input"]["overpass_response"]).encode("utf-8")
+    net.snap_calls = []
+    page.locator("#depot-list li[data-kind=rond_point_e2e] button[data-act=take]").click()
+    page.wait_for_function("window.circuitEditor.depot.list.find(e => e.file === 'rond_point_e2e.json').packet.status === 'taken'", timeout=30000)
+    mark = page.evaluate("window.circuitEditor.landmarks().find(m => m.id === 'rond-point-e2e')")
+    auto = next(c for c in case["expected"]["candidates"] if c["element"] == case["expected"]["auto"])
+    check(net.snap_calls and net.snap_calls[0] == case["expected"]["query"]["text"], "OpenStreetMap is asked the Factory's question, word for word (%d m round the GPS)" % case["expected"]["query"]["radius_in_query"])
+    check(mark and mark["osm"] == auto["element"] and abs(mark["lat"] - auto["lat"]) < 1e-7 and abs(mark["lon"] - auto["lon"]) < 1e-7 and mark["source_kind"] == "osm"
+          and mark["gps"] == {"lat": gps["lat"], "lon": gps["lon"], "uncertainty_m": gps["uncertainty_m"]},
+          "the nearest element is within the uncertainty: the monument is moved onto it, as in the Factory (%s, %.1f m)" % (auto["element"], auto["distance_m"]))
+    note = json.loads(page.evaluate(DEPOT_READ_JS, "rond_point_e2e.json"))["taken"]["note"]
+    name = page.evaluate("window.circuitEditor.recipes.local.rond_point_e2e.name")
+    check(auto["element"] in note and (not auto["name"] or name == auto["name"]), "the packet says where the monument was snapped (%s); its name in OpenStreetMap becomes the object's (« %s »)" % (note[-60:], name))
+    page.click("#tabbtn-photos")
+    row = page.locator("#monuments li[data-id=rond-point-e2e]")
+    text = row.inner_text().replace(" ", " ")
+    check(row.count() == 1 and "modélisé par la Factory" in text and "OpenStreetMap, " + auto["element"] in text and "loin du tracé" in text,
+          "the monument is among the known ones, listed with its place's source even far from any course")
+    row.locator("button[data-act=line]").click()
+    line = row.locator("textarea").input_value()
+    check("id: 'rond-point-e2e'" in line and "kind: 'rond_point_e2e'" in line and "osm: '%s'" % auto["element"] in line and "heading: null" in line,
+          "« Ligne pour landmarks.js »: the line to add to the site, heading left open: %s" % " ".join(line.split()))
+    shot(page, shots, "monument-snapped.png")
+    # Back to the GPS, then a search that finds nothing near enough: the place is kept, the candidates are shown.
+    row.locator("button[data-act=snap]").click()
+    page.wait_for_selector("#monuments li[data-id=rond-point-e2e] button[data-act=back]")
+    cands = page.evaluate("Array.from(document.querySelectorAll('#monuments li[data-id=rond-point-e2e] .snap-list li')).map(li => li.textContent.replace(/\\u00a0/g, ' '))")
+    check(len(cands) == len(case["expected"]["candidates"]) and "retenu" in cands[0], "asked again: the candidates in the Factory's order, the one kept marked (%s)" % " | ".join(cands))
+    page.locator("#monuments li[data-id=rond-point-e2e] button[data-act=back]").click()
+    page.wait_for_function("(() => { const m = window.circuitEditor.landmarks().find(q => q.id === 'rond-point-e2e'); return m && !m.osm; })()")
+    mark = page.evaluate("window.circuitEditor.landmarks().find(m => m.id === 'rond-point-e2e')")
+    check(mark["lat"] == gps["lat"] and mark["lon"] == gps["lon"] and mark["source_kind"] == "gps" and page.evaluate("window.circuitEditor.recipes.local.rond_point_e2e.name") == "Monument du rond-point",
+          "« Revenir à la place d'avant »: the GPS place and the Factory's name are back")
+    net.snap_body = json.dumps(far["input"]["overpass_response"]).encode("utf-8")
+    page.evaluate("() => { const l = JSON.parse(localStorage.getItem('circuit-editor.landmarks')); l[0].gps.uncertainty_m = 5; l[0].uncertainty_m = 5; localStorage.setItem('circuit-editor.landmarks', JSON.stringify(l)); }")
+    page.reload()
+    page.wait_for_function("window.circuitEditor && window.circuitEditor.map")
+    if page.locator("#draft").is_visible():
+        page.click("#draft-ignore")
+    page.click("#tabbtn-photos")
+    page.locator("#monuments li[data-id=rond-point-e2e] button[data-act=snap]").click()
+    page.wait_for_selector("#monuments li[data-id=rond-point-e2e] .snap-list li")
+    mark = page.evaluate("window.circuitEditor.landmarks().find(m => m.id === 'rond-point-e2e')")
+    said = page.inner_text("#monuments li[data-id=rond-point-e2e] .snap").replace(" ", " ")
+    want = far["expected"]["candidates"][0]
+    check(not mark["osm"] and mark["lat"] == gps["lat"] and "elle est gardée" in said and want["element"] in said and ("à %s m" % ("%.1f" % want["distance_m"]).replace(".", ",")) in said,
+          "nothing within the uncertainty: the GPS place is kept and the candidate is shown with its distance (%s at %.1f m)" % (want["element"], want["distance_m"]))
+    page.locator("#monuments li[data-id=rond-point-e2e] .snap-list button[data-el='%s']" % want["element"]).click()
+    page.wait_for_function("(() => { const m = window.circuitEditor.landmarks().find(q => q.id === 'rond-point-e2e'); return m && m.osm === '%s'; })()" % want["element"])
+    check(True, "the author takes the candidate anyway: the monument moves onto it")
+    net.snap_body = json.dumps({"elements": []}).encode("utf-8")
+    page.locator("#monuments li[data-id=rond-point-e2e] button[data-act=snap]").click()
+    page.wait_for_function("document.querySelector('#monuments li[data-id=rond-point-e2e] .snap').textContent.includes('rien qui puisse')")
+    check(page.evaluate("window.circuitEditor.landmarks()[0].osm") == want["element"], "nothing round it in OpenStreetMap: said so, the place stays as it was")
+    net.snap_down = True
+    page.locator("#monuments li[data-id=rond-point-e2e] button[data-act=snap]").click()
+    page.wait_for_selector("#monuments li[data-id=rond-point-e2e] .snap .note.bad")
+    check("Overpass" in page.inner_text("#monuments li[data-id=rond-point-e2e] .snap .note.bad"), "the servers down: said plainly, nothing moves")
+    net.snap_down = False
+
+    # A monument with its place, taken: it stands by itself on a course passing within 150 m, and the file carries its recipe.
+    opened = page.evaluate("""async () => window.circuitEditor.useDepot(await (await navigator.storage.getDirectory()).getDirectoryHandle('depot'))""")
+    frame_and_load(page)
+    for lat, lon in WAYPOINTS:
+        click_latlon(page, lat, lon)
+    page.wait_for_function("window.circuitEditor.current.result && window.circuitEditor.current.result.ok", timeout=30000)
+    asked = len(net.snap_calls)
+    page.click("#tabbtn-objects")
+    page.locator("#depot-list li[data-kind=stele_e2e] button[data-act=take]").click()
+    page.wait_for_function("window.circuitEditor.depot.list.find(e => e.file === 'stele_e2e.json').packet.status === 'taken'")
+    check(opened and len(net.snap_calls) == asked and page.evaluate("window.circuitEditor.landmarks().find(m => m.id === 'stele-e2e').osm") == "node/77",
+          "a packet already placed by OpenStreetMap is taken as it is: nothing is asked again")
+    page.wait_for_function("window.circuitEditor.state.objects.some(o => o.kind === 'stele_e2e')")
+    placed = page.evaluate("window.circuitEditor.state.objects.filter(o => o.kind === 'stele_e2e').map(o => [o.lat, o.lon, o.heading])")
+    check(len(placed) == 1 and abs(placed[0][0] - (lat0 + 0.0003)) < 1e-6 and placed[0][2] == 90,
+          "a course passes within 150 m: the Factory's monument stands on it by itself, at its place and heading (%s)" % placed)
+    page.click("#tabbtn-settings")
+    page.fill("#f-name", "Circuit à la stèle")
+    page.fill("#f-author", "e2e")
+    out = page.evaluate("window.circuitEditor.prepareExport().then(o => [o.track.objects.items.filter(i => i[0] === 'stele_e2e').length, Object.keys((o.track.recipes || {}).kinds || {}), ((o.track.recipes || {}).kinds || {}).stele_e2e ? o.track.recipes.kinds.stele_e2e.by : ''])")
+    check(out[0] == 1 and "stele_e2e" in out[1] and out[2] == "Chantrea Systems", "the circuit's file holds the monument and its recipe, credited to Chantrea Systems: %s" % out)
+    page.click("#tabbtn-photos")
+    check(page.locator("#monuments li[data-id=stele-e2e]").count() == 1 and "loin du tracé" not in page.inner_text("#monuments li[data-id=stele-e2e]"),
+          "it is listed among the monuments near the course")
+    shot(page, shots, "monument-factory-placed.png")
+    page.locator("#monuments li[data-id=stele-e2e] button[data-act=forget]").click()
+    page.wait_for_function("!window.circuitEditor.landmarks().some(m => m.id === 'stele-e2e')")
+    check(page.evaluate("!!window.circuitEditor.recipes.local.stele_e2e"), "« Oublier »: the monument is forgotten from this computer, its recipe stays")
+
+    # The disk unplugged: the box is said to be absent, the rest of the editor goes on; plugged in again, « Relire » finds it.
+    page.click("#tabbtn-objects")
+    page.evaluate("async () => { await (await navigator.storage.getDirectory()).removeEntry('depot', { recursive: true }); }")
+    page.click("#depot-read")
+    page.wait_for_function("window.circuitEditor.depot.state === 'away'")
+    check("absente" in page.inner_text("#depot-status") and page.locator("#depot-list li").count() == 0 and page.locator("#obj-make").is_enabled(),
+          "the box gone (the disk unplugged): said so, nothing listed, the editor works on")
+    page.click("#clear")
+    # A monument kept here whose recipe was deleted since: it is no longer placed, said so, and can be forgotten.
+    page.evaluate("() => { const r = JSON.parse(localStorage.getItem('circuit-editor.recipes')); delete r.rond_point_e2e; localStorage.setItem('circuit-editor.recipes', JSON.stringify(r)); }")
+    page.reload()
+    page.wait_for_function("window.circuitEditor && window.circuitEditor.map")
+    if page.locator("#draft").is_visible():
+        page.click("#draft-ignore")
+    page.click("#tabbtn-photos")
+    row = page.locator("#monuments li[data-id=rond-point-e2e]")
+    gone = row.inner_text().replace("\u00a0", " ") if row.count() else ""
+    check("n'est plus dans la bibliothèque" in gone and row.locator("button[data-act=snap]").count() == 0, "a kept monument whose recipe was deleted: said so, no longer placed (%s)" % " ".join(gone.split()))
+    row.locator("button[data-act=forget]").click()
+    page.wait_for_function("window.circuitEditor.landmarks().length === 0")
+    check(page.locator("#monuments li[data-id=rond-point-e2e]").count() == 0, "and « Oublier » takes it off this computer")
+    page.evaluate("['circuit-editor.recipes', 'circuit-editor.landmarks', 'circuit-editor.monument-osm'].forEach((k) => localStorage.removeItem(k))")
+    page.close()
+
+
 def outage_run(context, net, errors, base, shots):
     print("Services down")
     net.overpass_down = {"overpass-api.de", "maps.mail.ru", "overpass.openstreetmap.fr"}
@@ -2130,6 +2368,38 @@ def workshop_texts(page):
     page.click("#rc-ask-yes")
 
 
+def factory_texts(page, net):
+    """The drop box with a packet of each state, a refusal being asked about and a monument's search open: their
+    texts are shown in the page's language."""
+    far = json.loads((HERE / "fixtures" / "geo" / "monument_hors_incertitude.json").read_text(encoding="utf-8"))
+    net.snap_body = json.dumps(far["input"]["overpass_response"]).encode("utf-8")
+    mark = lambda i, osm: {"id": i, "kind": i.replace("-", "_"), "lat": 11.0, "lon": 104.5, "heading": None, "size": 1.0, "photo": "", "osm": osm, "added": "2026-12-05"}
+    pos = lambda kind, u: {"source_kind": kind, "source": "essai", "uncertainty_m": u, "attribution": None}
+    state = lambda text, status: json.dumps(dict(json.loads(text), status=status, taken={"date": "2026-12-05T09:00:00Z", "note": "Dit à la Factory."}), indent=1, ensure_ascii=False)
+    files = [["texte_gps.json", factory_packet("texte_gps", "Monument d'essai", landmark=mark("texte-gps", None), position=pos("gps", 5.0)), ""],
+             ["texte_osm.json", factory_packet("texte_osm", "Monument déjà recalé", landmark=mark("texte-osm", "node/300"), position=pos("osm", 2.0)), ""],
+             ["texte_main.json", factory_packet("texte_main", "Monument posé à la main", landmark=mark("texte-main", None), position=pos("manual", 1.0)), ""],
+             ["texte_seul.json", factory_packet("texte_seul", "Objet seul", parts=[{"t": "box", "at": [0.0, 0.0, 0.0], "size": [1.0, 1.0, 1.0], "color": "#c92a2a"}] * 230), ""],
+             ["texte_pris.json", state(factory_packet("texte_pris", "Objet pris"), "taken"), ""],
+             ["texte_refus.json", state(factory_packet("texte_refus", "Objet refusé"), "refused"), ""],
+             ["pas_un_paquet.json", '{"hello": 1}', ""]]
+    page.click("#tabbtn-objects")
+    page.evaluate(DEPOT_JS, files)
+    page.locator("#depot-list li[data-kind=texte_gps] button[data-act=take]").click()
+    page.wait_for_function("window.circuitEditor.depot.list.find(e => e.file === 'texte_gps.json').packet.status === 'taken'", timeout=30000)
+    page.locator("#depot-list li[data-kind=texte_seul] button[data-act=refuse]").click()
+    page.wait_for_selector("#depot-list li[data-kind=texte_seul] input.why")
+    page.click("#tabbtn-photos")
+    page.locator("#monuments li[data-id=texte-gps] button[data-act=snap]").click()
+    page.wait_for_selector("#monuments li[data-id=texte-gps] .snap-list li")
+    page.locator("#monuments li[data-id=texte-gps] button[data-act=line]").click()
+    page.locator("#monuments li[data-id=texte-gps] .snap-list button").first.click()
+    page.wait_for_function("window.circuitEditor.landmarks().some(m => m.id === 'texte-gps' && m.osm)")
+    page.locator("#monuments li[data-id=texte-gps] button[data-act=back]").click()
+    page.wait_for_function("window.circuitEditor.landmarks().some(m => m.id === 'texte-gps' && !m.osm)")
+    page.click("#tabbtn-objects")
+
+
 def lang_run(context, net, errors, base, shots):
     print("Languages: English and Khmer")
     net.overpass_down = set()
@@ -2159,6 +2429,9 @@ def lang_run(context, net, errors, base, shots):
     first = page.inner_text("#obj-lib .otile >> nth=0")
     check(first and "Maison" not in first, "the library's objects carry English names (%s)" % first)
     workshop_texts(page)
+    factory_texts(page, net)
+    check("Drop box" in page.inner_text("#depot-status") and page.locator("#depot-list li[data-kind=texte_osm] button[data-act=take]").inner_text() == "Take",
+          "the drop box is in English (%s)" % page.inner_text("#depot-status").replace("\u00a0", " "))
     check("part" in page.evaluate("document.getElementById('rc-figures').textContent") and page.evaluate("document.getElementById('rc-part-title').textContent") == "2. Cylinder",
           "the workshop is in English (%s)" % page.evaluate("document.getElementById('rc-figures').textContent").replace("\u00a0", " "))
     page.keyboard.press("?")
@@ -2181,6 +2454,7 @@ def lang_run(context, net, errors, base, shots):
         page.click("#tabbtn-" + tab)
     page.click("#tabbtn-objects")
     workshop_texts(page)
+    factory_texts(page, net)
     page.keyboard.press("?")
     page.keyboard.press("Escape")
     missing = page.evaluate("window.circuitEditor.i18nMissing()")
@@ -2192,6 +2466,8 @@ def lang_run(context, net, errors, base, shots):
     page.select_option("#bar-lang", "fr")
     page.wait_for_function("window.circuitEditor && window.circuitEditor.lang === 'fr'", timeout=30000)
     check(page.inner_text(".mb-btn[data-menu=file]") == "Fichier", "and back to French")
+    page.evaluate("""async () => { ['circuit-editor.recipes', 'circuit-editor.landmarks', 'circuit-editor.monument-osm'].forEach((k) => localStorage.removeItem(k));
+        try { await (await navigator.storage.getDirectory()).removeEntry('depot', { recursive: true }); } catch (e) {} }""")
     page.click("#clear")
     page.close()
 
@@ -2227,6 +2503,7 @@ def main():
             ab_run(context, net, errors, base, args.screenshots)
             libsearch_run(context, net, errors, base, args.screenshots)
             recipes_run(context, net, errors, base, args.screenshots, tmp)
+            factory_run(context, net, errors, base, args.screenshots)
             outage_run(context, net, errors, base, args.screenshots)
             lang_run(context, net, errors, base, args.screenshots)
         finally:

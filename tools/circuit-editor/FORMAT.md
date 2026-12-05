@@ -410,10 +410,14 @@ l'éditeur met lui-même. Il connaît :
 
 - les monuments **modélisés**, dans `landmarks.js` à côté de l'éditeur
   (`window.CIRCUIT_LANDMARKS = {v: 1, items: [...]}`), un par ligne : `id` (fixe pour
-  toujours), `kind` (l'objet de la bibliothèque qui est son modèle), `lat`, `lon`
+  toujours), `kind` (l'objet de la bibliothèque qui est son modèle, ou une recette de
+  la bibliothèque partagée `tracks/objects.json` : le circuit la porte alors dans
+  `recipes`, comme pour tout objet fait de données), `lat`, `lon`
   (où il se dresse), `heading` (où regarde sa face avant, en degrés depuis le nord ;
   `null` : vers la route), `size`, `photo` (la photo d'où il vient), `osm` (son
-  élément OpenStreetMap, quand il y en a un) ;
+  élément OpenStreetMap, quand il y en a un) ; s'y ajoutent, sur l'ordinateur de
+  l'auteur seulement, ceux qu'il a pris d'un paquet de Chantrea 3D Factory et qui ne
+  sont pas encore dans ce fichier (README, « Arrivés de la Factory ») ;
 - les monuments **à modéliser** : chaque photo dont l'auteur a dit `"view":
   "monument"`. L'éditeur pose à sa place l'objet `monument_pending` (« Monument
   (modèle à venir) » : un socle et une statue bâchée), que l'auteur déplace là où

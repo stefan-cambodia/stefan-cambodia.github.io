@@ -598,6 +598,48 @@ distance de l'autre. Sur six objets du jeu exportés en GLB (`tools/export_prop_
 ajourée) à 0,89 (maison des esprits), 0,76 pour le stupa, 0,75 pour la statue de Kampot
 contre 0,94 pour sa recette faite à la main.
 
+### Arrivés de la Factory (la boîte de dépôt)
+
+[Chantrea 3D Factory](https://github.com/stefan-cambodia/3dfactory) modélise de vrais
+objets d'après photos et dépose chacun en **paquet** dans une boîte de dépôt : un dossier à
+elle sur le disque externe (`editeur-circuits-depot`, aussi gardé dans un dépôt git privé),
+à part de la médiathèque. Un paquet, c'est `<sorte>.json` (version 1, type
+`chantrea-object` : la recette, le monument et sa place quand il en a une, d'où vient cette
+place et sa précision, les mesures du modèle), `<sorte>.png` et `<sorte>-apercu.png`.
+
+Dans l'onglet Objets, l'encadré **« Arrivés de la Factory »** :
+
+- **Ouvrir la boîte de dépôt…** : Chrome demande une fois l'accès au dossier, l'éditeur s'en
+  souvient (« Rouvrir la boîte de dépôt » quand Chrome redemande l'autorisation, « Relire »
+  après un envoi de la Factory, « Fermer » pour l'oublier). Le disque débranché, l'encadré
+  dit que la boîte est absente et le reste de l'éditeur marche comme avant.
+- Chaque paquet **nouveau** est listé avec son image (un clic : l'aperçu du modèle complet),
+  son nom, sa taille, ses pièces et son coût, son crédit (« Chantrea Systems »), et, pour un
+  monument, sa place, d'où elle vient (OpenStreetMap, GPS des photos, à la main) et sa
+  précision.
+- **Prendre** met la recette dans la bibliothèque de l'ordinateur (famille « Faits de
+  données » ; l'éditeur demande avant de remplacer une recette du même nom, ou de prendre le
+  nom d'un objet du jeu) et, pour un monument, l'ajoute aux monuments connus de l'éditeur
+  (voir « Les monuments ») : il se pose alors tout seul sur un circuit qui passe à moins de
+  150 m. Une place venue du GPS est aussitôt recalée sur OpenStreetMap.
+- **Refuser…** demande la raison, que la Factory lira.
+- Dans les deux cas le paquet est **réécrit dans la boîte** : `"status": "taken"` ou
+  `"refused"`, et `"taken": {"date", "note"}`. Seules ces deux entrées changent, le reste du
+  texte de la Factory reste au caractère près ; un paquet renvoyé entre-temps n'est pas
+  touché. Les paquets déjà pris ou refusés restent listés, repliés (« Poser », « Prendre à
+  nouveau »).
+- L'éditeur **ne fait aucun commit git** dans la boîte : sa réponse y est une modification
+  du fichier, que la Factory enregistre à part à son envoi suivant (« Réponse de l'éditeur :
+  <sorte> (taken|refused) »), pour qu'un renvoi de la même sorte ne l'efface pas de
+  l'historique.
+
+L'éditeur ne lit dans la boîte que les fichiers `<sorte>.json` et les deux images que le
+paquet nomme : ni `.git`, ni un fichier en cours d'écriture (`.part`), ni le `README.md`.
+Un fichier qui n'est pas un paquet, d'une version inconnue ou qui ne porte pas le nom de sa
+sorte est mis de côté avec la raison. Une recette de plus de 200 pièces ou de coût
+supérieur à 3 000 est arrêtée à la dernière pièce qui tient, et l'encadré le dit. Pour que
+l'objet vaille pour tous : « Partager sur le site » dans l'atelier, comme toute recette.
+
 ## La médiathèque (partagée avec phlov)
 
 Les photos et vidéos géolocalisées de l'auteur forment **une seule médiathèque** pour cet
@@ -659,6 +701,47 @@ rouvre et le renvoie.
 
 Le premier : la statue équestre du bord de rivière à Kampot (photo du 1er décembre 2026,
 nœud OpenStreetMap 6612806308).
+
+**Un monument venu de Chantrea 3D Factory** (« Arrivés de la Factory », onglet Objets) a
+pour modèle une **recette**, pas un objet du jeu : il se joue sans attendre une version du
+jeu. Pris, il est gardé sur cet ordinateur (clé `circuit-editor.landmarks`) avec son nom et
+l'origine de sa place, compté parmi les monuments connus et posé tout seul comme les
+autres ; l'encadré « Monuments » le liste même loin du tracé. « Ligne pour landmarks.js »
+donne la ligne à ajouter au fichier du site, une fois sa recette partagée (« Partager sur le
+site ») : dès lors il vaut pour tous. « Oublier » l'enlève de cet ordinateur (sa recette
+reste dans la bibliothèque). À identifiant égal, la ligne de `landmarks.js` l'emporte.
+
+### Recaler un monument sur OpenStreetMap
+
+Le GPS d'un téléphone place un monument à quelques mètres près, parfois de l'autre côté de
+la route. **« Recaler sur OpenStreetMap »** (dans la liste des monuments, et dans la bulle
+d'un monument sur la carte) cherche l'élément qui se dresse là, par les règles de Chantrea
+3D Factory (`processing/geolocation.py`, `processing/osm_snap.py`), au chiffre près :
+
+- **La place de départ et sa précision.** Pour un paquet de la Factory : son GPS et
+  l'incertitude qu'elle donne. Pour un monument à modéliser dont les photos sont prises
+  autour de lui (deux places distinctes au moins) : la moyenne des places distinctes, à
+  6 décimales, et pour incertitude la plus éloignée d'entre elles, 5 m au moins. Une photo
+  seule est prise de la route : la place est alors celle où l'auteur a posé le monument,
+  sûre à la distance entre les deux. Sinon : la place du monument, à 5 m près.
+- **La question à Overpass** : dans un rayon de l'incertitude + 25 m, les éléments
+  `junction=roundabout`, `junction=circular`, `highway=mini_roundabout`,
+  `historic=monument`, `historic=memorial`, `memorial=statue`, `historic=statue`,
+  `tourism=artwork`, `amenity=fountain`, `man_made=obelisk`, `man_made=monument`,
+  `amenity=place_of_worship`. Le texte de la requête est celui de la Factory, mot pour mot.
+- **L'ordre** : la distance (distance plane, arrondie à 0,1 m ; le centre d'un rond-point
+  est la moyenne de ses points), puis le rang de l'étiquette dans la liste ci-dessus, puis
+  nœud avant chemin avant relation, puis le plus petit identifiant.
+- **Le choix** : le plus proche est pris tout seul **seulement s'il est dans
+  l'incertitude** ; sinon la place est gardée et les candidats (12 au plus) sont montrés,
+  dans la liste et sur la carte, avec leur distance. L'auteur peut toujours en prendre un
+  autre, « Revenir à la place d'avant », ou déplacer le monument à la main.
+
+Recalé, le monument garde son élément (`osm`) et prend son nom d'OpenStreetMap (`name:fr`,
+sinon `name:en`, sinon `name` ; le nom khmer est gardé à part) ; son cap ne change pas.
+Un monument à modéliser est déplacé avec l'objet qui le tient sur le circuit ; un monument
+de `landmarks.js` sans `osm` ne bouge pas ici : l'éditeur propose sa ligne corrigée. Ce
+qu'OpenStreetMap a donné est gardé sur cet ordinateur (clé `circuit-editor.monument-osm`).
 
 ## Mes circuits
 
@@ -744,7 +827,7 @@ chacun avec ses conditions.
 | **Tuiles OSM** `tile.openstreetmap.org` | Fond « Plan ». | [Politique d'usage des tuiles](https://operations.osmfoundation.org/policies/tiles/) : usage interactif modéré, mention visible, en-tête `Referer` d'un site ou `User-Agent` d'une application. **L'éditeur installé** (page lue depuis le disque, sans `Referer`) recevait à la place de chaque image « 403 Access blocked » : il les prend donc à son relais `tuiles-osm.py`, lancé par `editeur-circuits` sur `127.0.0.1:47815`, qui les demande sous le nom de l'éditeur, deux à la fois au plus, et les garde sept jours dans `~/.cache/editeur-circuits/tiles` (400 Mo au plus). Si le relais ne répond pas, une image est redemandée une fois, puis prise chez OpenStreetMap. La page en ligne, elle, les prend chez OpenStreetMap. |
 | **Esri World Imagery** | Fond « Satellite ». | Conditions d'Esri ; mention affichée sur la carte. Sert à regarder, pas à tracer : les routes viennent d'OSM. |
 | **OpenTopoMap** | Fond « Relief ». | Tuiles sous CC-BY-SA, mention affichée. |
-| **Overpass API** | « Charger les routes de la zone ». | Service bénévole : une requête par clic, zone bornée à 1 500 km², jamais de requête automatique, et ce qui a déjà été reçu est gardé sur l'ordinateur plutôt que redemandé. Voir les serveurs plus bas. |
+| **Overpass API** | « Charger les routes de la zone », et « Recaler sur OpenStreetMap » pour un monument (une requête par clic, dans un rayon de quelques dizaines de mètres). | Service bénévole : une requête par clic, zone bornée à 1 500 km², jamais de requête automatique, et ce qui a déjà été reçu est gardé sur l'ordinateur plutôt que redemandé. Voir les serveurs plus bas. |
 | **Nominatim** `nominatim.openstreetmap.org` | La recherche de lieu. | [Politique d'usage](https://operations.osmfoundation.org/policies/nominatim/) : une requête par seconde au plus, pas d'autocomplétion. L'éditeur ne cherche que sur **Entrée**, et jamais plus d'une fois par seconde. |
 | **Open-Meteo** `api.open-meteo.com/v1/elevation` | Le relief (Copernicus DEM GLO-90). | Voir l'encadré. 100 coordonnées par requête au plus, et **600 altitudes par minute** pour une même connexion : chaque coordonnée compte pour un appel (en-têtes `x-ratelimit-*`, mesuré le 27 novembre 2026). L'éditeur envoie les requêtes l'une après l'autre, ne redemande jamais une altitude déjà reçue (gardées sur l'ordinateur d'une visite à l'autre), et quand l'API répond 429 il attend le délai qu'elle indique (`retry-after`). |
 | **cdnjs** | Leaflet 1.9.4. | Fichiers épinglés par leur empreinte SRI (ci-dessous). |
@@ -894,7 +977,7 @@ que depuis le lancement.
 ## Tests
 
 ```sh
-node --test tools/circuit-editor/test/                 # 177 tests, sans dépendance (essayé avec Node 26)
+node --test tools/circuit-editor/test/                 # 195 tests, sans dépendance (essayé avec Node 26)
 python3 tools/circuit-editor/test/e2e_playwright.py    # un navigateur, réseau simulé
 node tools/circuit-editor/test/make-fixtures.mjs       # réécrit les fichiers d'exemple
 ```
@@ -913,12 +996,14 @@ extraient ce bloc et l'évaluent dans un contexte `node:vm` vide.
 | `scenery.test.mjs` | Le décor : les identifiants de tuile PMTiles contre le code de la spécification, une archive avec et sans répertoire feuille, les tuiles vectorielles (propriétés de chaque type, anneaux fermés, tuile coupée refusée), le plus petit rectangle d'un bâtiment, le décor d'une boucle (bâtiments gardés ou écartés, un bâtiment coupé par deux tuiles recollé, couverture par ordre d'affichage, usage bâti, étang et son île), la vérification d'un décor abîmé. |
 | `objects.test.mjs` | Les objets posés : leur place dans le repère des points (arrondis, cap, taille), les objets refusés, ce que la vérification du champ refuse, la réouverture au même endroit, l'emprise et la flèche selon le cap (contre la rotation de Godot), le tracé en cours, la bibliothèque (identifiants valides et uniques, familles nommées, vignettes dans l'ordre, pas de mobilier de course), un circuit avec objets : même hash que sans, schéma, écriture et relecture, champ abîmé signalé sans rendre le fichier illisible. |
 | `recipes.test.mjs` | Les objets faits de données : une pièce nettoyée comme le fichier l'écrit et refusée hors bornes, le coût, une recette arrêtée à la dernière pièce qui tient, chaque forme dans sa boîte (un cylindre à 4 faces est sa boîte, un cône finit en pointe, la sphère est l'ellipsoïde inscrit), les normales vers l'extérieur, les rotations (autour du centre de la base, Ry · Rx · Rz, main droite), le maillage et ses couleurs, la ligne de bibliothèque, les obstacles (pièces basses, les plus larges d'abord, seize au plus, la capsule le long du grand côté), le champ `recipes` du fichier (seulement les recettes des objets posés, le schéma), la bibliothèque partagée (la plus récente gagne, une pièce par ligne) et celle du site même (`tracks/objects.json` telle que l'éditeur l'écrit). **Contre le jeu** : pour les recettes d'exemple (`fixtures/recipes-sample.json`), le coût, les triangles, les dimensions de chaque pièce, les obstacles et les couleurs principales sont ceux que 3D Buggy construit (`fixtures/recipes-sample.game.json`, écrit par son `tools/recipe_check.gd` ; à refaire quand une forme change). |
+| `snap.test.mjs` | La place d'un monument : les cinq cas partagés de Chantrea 3D Factory (`fixtures/geo/`, copies de ses `tests/cases/geo/`) donnent au chiffre près sa position GPS, le texte de sa requête Overpass, ses candidats dans son ordre et son choix automatique ; la moyenne compensée des positions, la distance plane, le centre d'un chemin, les noms. |
+| `packets.test.mjs` | Les paquets de la Factory : un paquet lu avec ou sans monument, ce qui est refusé et pourquoi, une place illisible, une recette trop longue arrêtée à 200 pièces ; l'état réécrit dans le texte même de la Factory (seules `status` et `taken` changent, les nombres gardent leur écriture, retour à l'original) ; un monument gardé sur l'ordinateur et sa ligne pour `landmarks.js`. |
 | `jumps.test.mjs` | Les portes et tremplins posés à la main : chacun au point du tracé le plus proche, dans l'ordre de la course, la ligne `jumps=` du hash seulement quand le champ est là (le fichier d'exemple garde son hash), « Aucun » qui est une liste vide, les marques trop loin, trop près du départ ou d'un autre tremplin écartées et dites, les portes à la main qui remplacent les automatiques, un ancien tracé en cours sans portes qui reste sans portes, la vérification qui refuse des tremplins dans le désordre ou hors du tracé. |
 | `draft.test.mjs` | Le tracé en cours : il revient tel qu'il a été écrit, avec les zones de ses routes, ses portes et tremplins posés à la main ; ce qui n'en est pas un est refusé, ce qui est inutilisable est écarté. Les cadres : leur clé, et si l'un contient l'autre. |
 | `petit-circuit.test.mjs` | **Recette** : les points de passage du Petit Circuit des jeux, recalés et routés sur la carte d'aujourd'hui, donnent 7 089 m de jeu pour un tour à l'échelle 2,5, soit −0,15 % par rapport aux 7,1 km du circuit existant (tolérance : 3 %). Aucun point n'a dû être déplacé ; le plus éloigné de sa route en est à 50 m. |
 | `property.test.mjs` | 160 parcours tirés au hasard sur les routes d'Angkor, avec des réglages et un relief au hasard (tirage à graine fixe) : tout fichier que le code accepte d'exporter respecte le schéma et les règles. |
 | `fixtures.test.mjs` | Les fichiers d'exemple sont bien ceux que le code produit, le validateur de schéma refuse ce qu'il doit, la page n'appelle que Leaflet avec les bonnes empreintes et la bibliothèque des objets à côté d'elle, aucun jeton dans le dossier. |
-| `e2e_playwright.py` | Dans un navigateur : charger les routes (avec un serveur Overpass en panne, puis une zone que tous refusent, chargée en quatre quarts), tracer une spéciale entre deux lieux donnés par leurs coordonnées puis l'annuler, poser quatre points, annuler, insérer, supprimer, déplacer, télécharger et valider le fichier, pointer le profil d'altitude et voir l'endroit sur la carte, changer le lissage du relief, l'envoyer à une API GitHub simulée (avec un conflit sur le catalogue), le rouvrir avec les routes gardées puis sans ; recharger une zone déjà gardée ; garder deux circuits dans « Mes circuits », passer de l'un à l'autre, en retirer un ; importer cinq fichiers (une photo près du parcours, une loin gardée en rouge, une sans position, une image PNG, un doublon), annuler l'import, resserrer l'écart admis, déposer une photo sur la carte, retrouver les photos après « Reprendre » et « Ouvrir… », importer un album en `.zip`, changer le rôle d'une photo et l'annuler, marquer une photo « Monument » (le monument en attente posé, retiré par un clic droit puis remis, remplacé par son modèle une fois modélisé, oublié quand la photo n'en est plus un), poser deux tremplins et une porte à la main sur le tracé (un clic à côté ne pose rien, un clic sur une marque la retire, Ctrl+Z la remet), montrer les objets « D'après photo », demander d'améliorer la statue avec une photo du circuit (gardée sur l'ordinateur, rangée dans la médiathèque quand elle s'ouvre, puis retirée), chercher un objet dans la bibliothèque, en poser deux sur la carte, les tourner, les agrandir, en retoucher un (plus haut, sa première couleur en bleu, annuler puis rétablir), les déplacer, les supprimer, annuler, et les retrouver dans le fichier puis après « Ouvrir… », réduire une photo de 1 600 × 1 200 à 320 × 240, décoder deux photos HEIC avec le vrai décodeur chargé depuis jsDelivr (une seule fois), lire le décor depuis deux archives Overture simulées (requêtes « Range »), le retirer, l'export quand Overture est en panne ; commencer par un album sans aucun tracé (routes chargées autour des photos, tracé proposé par leurs lieux, un seul « Annuler ») ; les menus de la barre, la recherche de commandes (Ctrl+K), la feuille des raccourcis, le nom dans la barre, l'anglais et le khmer (aucun texte resté en français, le passage d'une langue à l'autre sans perdre le tracé), les étapes cochées, masquer le panneau (P), garder avec Ctrl+S ; laisser un tracé, le reprendre à la visite suivante sans redemander ni ses routes ni ses altitudes, puis une fois les routes oubliées, l'ignorer, l'effacer ; le redessiner à une autre visite sans redemander ses altitudes ; l'attente quand Open-Meteo a donné ses 600 altitudes de la minute. |
+| `e2e_playwright.py` | Dans un navigateur : charger les routes (avec un serveur Overpass en panne, puis une zone que tous refusent, chargée en quatre quarts), tracer une spéciale entre deux lieux donnés par leurs coordonnées puis l'annuler, poser quatre points, annuler, insérer, supprimer, déplacer, télécharger et valider le fichier, pointer le profil d'altitude et voir l'endroit sur la carte, changer le lissage du relief, l'envoyer à une API GitHub simulée (avec un conflit sur le catalogue), le rouvrir avec les routes gardées puis sans ; recharger une zone déjà gardée ; garder deux circuits dans « Mes circuits », passer de l'un à l'autre, en retirer un ; importer cinq fichiers (une photo près du parcours, une loin gardée en rouge, une sans position, une image PNG, un doublon), annuler l'import, resserrer l'écart admis, déposer une photo sur la carte, retrouver les photos après « Reprendre » et « Ouvrir… », importer un album en `.zip`, changer le rôle d'une photo et l'annuler, marquer une photo « Monument » (le monument en attente posé, retiré par un clic droit puis remis, remplacé par son modèle une fois modélisé, oublié quand la photo n'en est plus un), poser deux tremplins et une porte à la main sur le tracé (un clic à côté ne pose rien, un clic sur une marque la retire, Ctrl+Z la remet), montrer les objets « D'après photo », demander d'améliorer la statue avec une photo du circuit (gardée sur l'ordinateur, rangée dans la médiathèque quand elle s'ouvre, puis retirée), chercher un objet dans la bibliothèque, en poser deux sur la carte, les tourner, les agrandir, en retoucher un (plus haut, sa première couleur en bleu, annuler puis rétablir), les déplacer, les supprimer, annuler, et les retrouver dans le fichier puis après « Ouvrir… », réduire une photo de 1 600 × 1 200 à 320 × 240, décoder deux photos HEIC avec le vrai décodeur chargé depuis jsDelivr (une seule fois), lire le décor depuis deux archives Overture simulées (requêtes « Range »), le retirer, l'export quand Overture est en panne ; commencer par un album sans aucun tracé (routes chargées autour des photos, tracé proposé par leurs lieux, un seul « Annuler ») ; les menus de la barre, la recherche de commandes (Ctrl+K), la feuille des raccourcis, le nom dans la barre, l'anglais et le khmer (aucun texte resté en français, le passage d'une langue à l'autre sans perdre le tracé), les étapes cochées, masquer le panneau (P), garder avec Ctrl+S ; laisser un tracé, le reprendre à la visite suivante sans redemander ni ses routes ni ses altitudes, puis une fois les routes oubliées, l'ignorer, l'effacer ; le redessiner à une autre visite sans redemander ses altitudes ; l'attente quand Open-Meteo a donné ses 600 altitudes de la minute ; la boîte de dépôt de la Factory (un dossier du système de fichiers privé du navigateur : les paquets listés, ce qui n'en est pas un mis de côté, `.git` et `.part` jamais lus, un paquet pris puis réécrit en ne changeant que deux entrées, une recette déjà là, un refus avec sa raison, la boîte absente) et le recalage d'un monument sur OpenStreetMap (la requête de la Factory mot pour mot, recalé d'office, rien d'assez proche, un candidat pris à la main, le retour à la place d'avant, rien autour, serveurs en panne ; le monument posé tout seul sur un circuit, avec sa recette dans le fichier). |
 
 Dans `test/fixtures/` :
 
