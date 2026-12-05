@@ -1428,16 +1428,19 @@ def photos_run(context, net, errors, base, shots, tmp):
     page.evaluate("""(at) => { window.CIRCUIT_LANDMARKS.items.push({ id: 'e2e-monument', kind: 'pagoda', lat: at.lat + 0.0001, lon: at.lon, heading: 90, size: 1 });
         window.circuitEditor.refresh(); }""", at)
     page.wait_for_function(pending + ".length === 0")
-    got = page.evaluate("window.circuitEditor.state.objects.filter(o => o.kind === 'pagoda' && Math.abs(o.lat - %r) < 1e-6).map(o => o.heading)" % (at["lat"] + 0.0001))
+    # The model stands 11 m from where the photo was taken, on the road: the pagoda is stood beside the carriageway.
+    got = page.evaluate("""(at) => window.circuitEditor.state.objects.filter(o => o.kind === 'pagoda').map(o => [o.heading, window.CircuitCore.distance(o.lat, o.lon, at.lat + 0.0001, at.lon)])
+        .filter(q => q[1] <= window.CircuitCore.MONUMENT_SAME_M)""", at)
     page.locator(".photo-pin.mon").first.click()
     page.wait_for_selector(".leaflet-popup .mon-pop .model")
     model = page.inner_text(".leaflet-popup .mon-pop .model").replace("\u00a0", " ")
     check(model.startswith("Modèle : "), "the photo's popup shows the model of the monument it shows (« %s »)" % model)
     page.evaluate("() => { window.circuitEditor.map.closePopup(); }")
-    check(got == [90] and any("Monument connu posé" in x for x in page.evaluate("window.__toasts.slice(-1)")),
-          "modelled since: the stand-in is swapped for the model, at the model's place and heading")
-    page.evaluate("""(at) => { const e = window.circuitEditor; window.CIRCUIT_LANDMARKS.items.pop();
-        e.state.objects = e.state.objects.filter(o => !(o.kind === 'pagoda' && Math.abs(o.lat - at.lat - 0.0001) < 1e-6)); }""", at)
+    check(len(got) == 1 and got[0][0] == 90 and got[0][1] <= 45.5 and any("Monument connu posé" in x for x in page.evaluate("window.__toasts.slice(-1)")),
+          "modelled since: the stand-in is swapped for the model, at the model's heading, beside the road when the road of the game would run over its place (%s m from it)"
+          % (round(got[0][1], 1) if got else "?"))
+    page.evaluate("""(at) => { const e = window.circuitEditor, C = window.CircuitCore; window.CIRCUIT_LANDMARKS.items.pop();
+        e.state.objects = e.state.objects.filter(o => !(o.kind === 'pagoda' && C.distance(o.lat, o.lon, at.lat + 0.0001, at.lon) <= C.MONUMENT_SAME_M)); }""", at)
     page.locator("#photos li.photo").nth(2).locator("select").select_option("")
     page.wait_for_function("window.circuitEditor.state.objects.length === %d" % n_objects)
     check(page.evaluate("localStorage.getItem('circuit-editor.monuments')") is None, "the photo no longer a monument: forgotten")
@@ -2070,7 +2073,8 @@ def factory_run(context, net, errors, base, shots):
                           "heading": None, "size": 1.0, "photo": "", "osm": None, "added": "2026-12-05"},
                           position={"source_kind": "gps", "source": "exif", "uncertainty_m": gps["uncertainty_m"], "attribution": None})
     lat0, lon0 = WAYPOINTS[0]
-    stele = factory_packet("stele_e2e", "Stèle du bord de route", landmark={"id": "stele-e2e", "kind": "stele_e2e", "lat": lat0 + 0.0003, "lon": lon0, "heading": 90.0,
+    # Beside the road: 30 m from the course, clear of its carriageway (the road runs north from the first waypoint).
+    stele = factory_packet("stele_e2e", "Stèle du bord de route", landmark={"id": "stele-e2e", "kind": "stele_e2e", "lat": lat0 + 0.0003, "lon": lon0 + 0.0003, "heading": 90.0,
                            "size": 1.0, "photo": "", "osm": "node/77", "added": "2026-12-05"},
                            position={"source_kind": "osm", "source": "node/77", "uncertainty_m": 2.0, "attribution": "© les contributeurs d'OpenStreetMap"})
     files = [["scooter.json", scooter, ""], ["scooter.png", "", png], ["scooter-apercu.png", "", png],
@@ -2206,7 +2210,7 @@ def factory_run(context, net, errors, base, shots):
           "a packet already placed by OpenStreetMap is taken as it is: nothing is asked again")
     page.wait_for_function("window.circuitEditor.state.objects.some(o => o.kind === 'stele_e2e')")
     placed = page.evaluate("window.circuitEditor.state.objects.filter(o => o.kind === 'stele_e2e').map(o => [o.lat, o.lon, o.heading])")
-    check(len(placed) == 1 and abs(placed[0][0] - (lat0 + 0.0003)) < 1e-6 and placed[0][2] == 90,
+    check(len(placed) == 1 and abs(placed[0][0] - (lat0 + 0.0003)) < 1e-6 and abs(placed[0][1] - (lon0 + 0.0003)) < 1e-6 and placed[0][2] == 90,
           "a course passes within 150 m: the Factory's monument stands on it by itself, at its place and heading (%s)" % placed)
     page.click("#tabbtn-settings")
     page.fill("#f-name", "Circuit à la stèle")
@@ -2220,6 +2224,78 @@ def factory_run(context, net, errors, base, shots):
     page.locator("#monuments li[data-id=stele-e2e] button[data-act=forget]").click()
     page.wait_for_function("!window.circuitEditor.landmarks().some(m => m.id === 'stele-e2e')")
     check(page.evaluate("!!window.circuitEditor.recipes.local.stele_e2e"), "« Oublier »: the monument is forgotten from this computer, its recipe stays")
+
+    # A monument of a traffic island: a few real metres from the road, and the game's world is 2.5 times smaller with
+    # roads 11 m wide: at its exact place the road of the game would run over it. The editor stands it beside the carriageway.
+    lat1, lon1 = WAYPOINTS[1]
+    globe = factory_packet("globe_e2e", "Globe du carrefour", landmark={"id": "globe-e2e", "kind": "globe_e2e", "lat": lat1 + 0.00003, "lon": lon1, "heading": None,
+                           "size": 1.0, "photo": "", "osm": "node/78", "added": "2026-12-05"},
+                           position={"source_kind": "osm", "source": "node/78", "uncertainty_m": 2.0, "attribution": "© les contributeurs d'OpenStreetMap"},
+                           parts=[{"t": "cyl", "at": [0.0, 0.0, 0.0], "size": [6.0, 0.5, 6.0], "color": "#c9c4b6", "top": 1.0, "sides": 16},
+                                  {"t": "sphere", "at": [0.0, 0.5, 0.0], "size": [3.0, 3.0, 3.0], "color": "#2f6fb5", "sides": 12}])
+    page.evaluate("""async ([name, text]) => { const box = await (await navigator.storage.getDirectory()).getDirectoryHandle('depot');
+        const w = await (await box.getFileHandle(name, { create: true })).createWritable(); await w.write(text); await w.close();
+        window.__said = []; new MutationObserver(() => window.__said.push(document.getElementById('toast').textContent))
+          .observe(document.getElementById('toast'), { childList: true, subtree: true, characterData: true }); }""", ["globe_e2e.json", globe])
+    page.click("#tabbtn-objects")
+    page.click("#depot-read")
+    page.locator("#depot-list li[data-kind=globe_e2e] button[data-act=take]").click()
+    page.wait_for_function("window.circuitEditor.state.objects.some(o => o.kind === 'globe_e2e')", timeout=30000)
+    page.wait_for_function("window.circuitEditor.monuments.road['globe-e2e'] && window.circuitEditor.monuments.road['globe-e2e'].moved > 1")
+    road = page.evaluate("window.circuitEditor.monuments.road['globe-e2e']")
+    ROOM_JS = """() => { const C = window.CircuitCore, E = window.circuitEditor, t = E.current.result.track, o = E.state.objects.find(q => q.kind === 'globe_e2e');
+        const b = C.recipeBounds(E.recipes.local.globe_e2e);
+        return [C.roadRoom(t, o, { w: b.max[0] - b.min[0], d: b.max[2] - b.min[2], cx: 0, cz: 0 }), C.distance(o.lat, o.lon, %r, %r), o.lat, o.lon]; }""" % (lat1 + 0.00003, lon1)
+    room = page.evaluate(ROOM_JS)
+    said = " | ".join(page.evaluate("window.__said")).replace("\u00a0", " ").replace("\u202f", " ")
+    check(road["mine"] and road["room"] >= 1.49 and room[0] >= 1.49 and 5 < room[1] <= 45 and abs(road["moved"] - room[1]) < 0.1,
+          "a monument whose place is on the road of the game is stood beside the carriageway by itself (%.1f m from its place, %.2f m of verge)" % (room[1], room[0]))
+    check("écarté de la chaussée du jeu : Globe du carrefour" in said, "and the editor says so: %s" % said[-170:])
+    page.click("#tabbtn-photos")
+    row = page.locator("#monuments li[data-id=globe-e2e]")
+    note = row.locator("small.aside").inner_text().replace("\u00a0", " ").replace("\u202f", " ")
+    check("Posé à" in note and "m de sa place" in note and row.locator("button[data-act=offroad]").count() == 0, "the list of monuments says how far from its place it stands: %s" % note)
+    page.evaluate("([lat, lon]) => { window.circuitEditor.map.setView([lat, lon], 19, { animate: false }); }", [lat1, lon1])
+    page.wait_for_timeout(400)
+    shot(page, shots, "monument-off-road.png")
+    out = page.evaluate("window.circuitEditor.prepareExport().then(o => { const i = o.track.objects.items.find(q => q[0] === 'globe_e2e'); return [i[1], i[2], o.track.points.map(p => [p[0], p[2], p[3]])]; })")
+    def axis_gap(x, z, pts):
+        best = 1e9
+        for k in range(len(pts)):
+            (ax, az, w), (bx, bz, _) = pts[k], pts[(k + 1) % len(pts)]
+            dx, dz = bx - ax, bz - az
+            u = max(0.0, min(1.0, ((x - ax) * dx + (z - az) * dz) / ((dx * dx + dz * dz) or 1.0)))
+            best = min(best, math.hypot(x - ax - dx * u, z - az - dz * u) - w / 2)
+        return best
+    gap = axis_gap(out[0], out[1], out[2])
+    check(gap >= 3.0 + 1.49, "the circuit's file has it there: its centre %.2f m from the edge of the road (its plinth is 6 m wide)" % gap)
+    # The course changes: the monument follows, still beside the road; nothing more is said.
+    page.evaluate("window.__said.length = 0")
+    WIDTH_JS = "(v) => { const el = document.getElementById('f-width'); el.value = v; ['input', 'change'].forEach((n) => el.dispatchEvent(new Event(n, { bubbles: true }))); }"
+    page.evaluate(WIDTH_JS, "14")
+    page.wait_for_function("window.circuitEditor.monuments.road['globe-e2e'] && window.circuitEditor.monuments.road['globe-e2e'].moved > %f" % (room[1] + 2))
+    wide = page.evaluate(ROOM_JS)
+    check(wide[0] >= 1.49 and wide[1] > room[1] + 2 and not any("écarté" in t for t in page.evaluate("window.__said")),
+          "the road made 14 m wide: the monument steps back with its edge (%.1f m from its place), without another message" % wide[1])
+    page.evaluate(WIDTH_JS, "11")
+    page.wait_for_function("Math.abs(window.circuitEditor.monuments.road['globe-e2e'].moved - %f) < 0.2" % room[1])
+    # Moved by the author onto the road: it stays where the author put it, said so, with a way out.
+    page.evaluate("""([lat, lon]) => { const E = window.circuitEditor, i = E.state.objects.findIndex(q => q.kind === 'globe_e2e');
+        E.state.objects[i] = Object.assign({}, E.state.objects[i], { lat: lat, lon: lon }); E.refresh(); }""", [lat1 - 0.00004, lon1 + 0.00003])
+    page.click("#tabbtn-photos")
+    held = page.evaluate(ROOM_JS)
+    row = page.locator("#monuments li[data-id=globe-e2e]")
+    check(held[0] < 0 and abs(held[2] - (lat1 - 0.00004)) < 1e-6 and "Sur la chaussée du jeu" in row.inner_text() and row.locator("button[data-act=offroad]").count() == 1,
+          "moved onto the road by the author: it stays there, the list says « Sur la chaussée du jeu » and offers « Écarter de la route »")
+    row.locator("button[data-act=offroad]").click()
+    page.wait_for_function("window.circuitEditor.monuments.road['globe-e2e'].room >= 1.49")
+    back = page.evaluate(ROOM_JS)
+    check(back[0] >= 1.49 and abs(back[1] - room[1]) < 0.2 and page.locator("#monuments li[data-id=globe-e2e] small.aside").count() == 1, "« Écarter de la route »: back beside the carriageway")
+    page.keyboard.press("Control+z")
+    page.wait_for_function("window.circuitEditor.monuments.road['globe-e2e'].room < 0")
+    check(abs(page.evaluate(ROOM_JS)[2] - (lat1 - 0.00004)) < 1e-6, "Ctrl+Z puts it back where the author had it")
+    page.locator("#monuments li[data-id=globe-e2e] button[data-act=forget]").click()
+    page.wait_for_function("!window.circuitEditor.landmarks().some(m => m.id === 'globe-e2e')")
 
     # The disk unplugged: the box is said to be absent, the rest of the editor goes on; plugged in again, « Relire » finds it.
     page.click("#tabbtn-objects")
@@ -2398,6 +2474,16 @@ def factory_texts(page, net):
     page.locator("#monuments li[data-id=texte-gps] button[data-act=back]").click()
     page.wait_for_function("window.circuitEditor.landmarks().some(m => m.id === 'texte-gps' && !m.osm)")
     page.click("#tabbtn-objects")
+    # What is said of a monument stood beside the carriageway (shown only with a course passing by it).
+    road_texts = ["Monument écarté de la chaussée du jeu : Monument d'essai. À sa place exacte, la route du jeu passerait dessus.",
+                  "Monuments écartés de la chaussée du jeu : Monument d'essai, Monument d'essai. À leur place exacte, la route du jeu passerait dessus.",
+                  "Monument connu posé : Monument d'essai. Un clic droit dessus le retire de ce circuit. Monument écarté de la chaussée du jeu : Monument d'essai. À sa place exacte, la route du jeu passerait dessus.",
+                  "Monuments connus posés : Monument d'essai, Monument d'essai. Un clic droit dessus le retire de ce circuit. Monuments écartés de la chaussée du jeu : Monument d'essai, Monument d'essai. À leur place exacte, la route du jeu passerait dessus.",
+                  "Sur la chaussée du jeu.", "Sur la chaussée du jeu, et pas de place libre à moins de 45 m : déplacez-le à la main.",
+                  "Posé à 15,2 m de sa place, au bord de la chaussée : à sa place exacte, la route du jeu passerait dessus.", "Écarter de la route"]
+    told = page.evaluate("(list) => list.map((t) => window.circuitEditor.tr(t))", road_texts)
+    left = [a for a, b in zip(road_texts, told) if a == b or "chaussée" in b or "passerait" in b]
+    check(not left, "a monument stood beside the carriageway: its texts are in the page's language (%s)" % (left or told[0][:70]))
 
 
 def lang_run(context, net, errors, base, shots):

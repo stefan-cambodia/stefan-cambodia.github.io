@@ -3003,8 +3003,10 @@ html.lang-km body { line-height: 1.55; }
   // within MONUMENT_REACH_M of one gets it among its objects, by itself.
   C.MONUMENT_PENDING = 'monument_pending';
   C.MONUMENT_REACH_M = 150;  // real metres from the course (the scenery reads the place this far)
-  C.MONUMENT_SAME_M = 15;    // an object of the monument's kind this near it is the monument
+  C.MONUMENT_SAME_M = 60;    // an object of the monument's kind this near it is the monument (stood off the road by the editor, or moved a little by the author)
   C.MONUMENT_MATCH_M = 40;   // a stand-in this near a monument stands for it
+  C.MONUMENT_VERGE_M = 1.5;  // game metres the editor keeps between the carriageway and a monument it places
+  C.MONUMENT_SHIFT_M = 45;   // real metres: as far as it moves one to find that room
   C.MONUMENT_ID = /^[a-z0-9][a-z0-9:_-]{0,79}$/;
   C.MONUMENTS_OFF_MAX = 200;
   // A list of monument ids, cleaned: strings of the right form, each once.
@@ -3064,16 +3066,39 @@ html.lang-km body { line-height: 1.55; }
     return best;
   };
 
-  // The monument an object stands for, or null: an object of its kind within
-  // MONUMENT_SAME_M of it, or a stand-in within MONUMENT_MATCH_M.
+  // The monument an object stands for, or null: the nearest one of its kind
+  // within MONUMENT_SAME_M, or for a stand-in the nearest within MONUMENT_MATCH_M.
   C.monumentOf = function (o, known) {
-    var i, m, d;
+    var i, m, d, best = null, bd = Infinity;
     if (!o) return null;
     for (i = 0; i < known.length; i++) {
       m = known[i]; d = C.distance(m.lat, m.lon, o.lat, o.lon);
-      if ((o.kind === m.kind && d <= C.MONUMENT_SAME_M) || (o.kind === C.MONUMENT_PENDING && d <= C.MONUMENT_MATCH_M)) return m;
+      if ((o.kind === C.MONUMENT_PENDING ? d <= C.MONUMENT_MATCH_M : o.kind === m.kind && d <= C.MONUMENT_SAME_M) && d < bd) { bd = d; best = m; }
     }
-    return null;
+    return best;
+  };
+
+  // The object standing for each monument of `known`: its index in `objects`,
+  // or -1. For a modelled monument, the nearest object of its kind within
+  // MONUMENT_SAME_M; an object stands for one monument only (the nearest pairs
+  // first). A monument still to be modelled has -1: monumentsToPlace finds its
+  // stand-in.
+  C.monumentObjects = function (objects, known) {
+    var pairs = [], out = [], used = {}, i, j, d, m, o;
+    for (i = 0; i < known.length; i++) {
+      out.push(-1);
+      m = known[i];
+      if (m.kind === C.MONUMENT_PENDING) continue;
+      for (j = 0; j < objects.length; j++) {
+        o = objects[j];
+        if (!o || o.kind !== m.kind) continue;
+        d = C.distance(o.lat, o.lon, m.lat, m.lon);
+        if (d <= C.MONUMENT_SAME_M) pairs.push([d, i, j]);
+      }
+    }
+    pairs.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1] || a[2] - b[2]; });
+    pairs.forEach(function (q) { if (out[q[1]] < 0 && !used[q[2]]) { out[q[1]] = q[2]; used[q[2]] = true; } });
+    return out;
   };
 
   // What the known monuments change in the objects of a course. objects: editor
@@ -3085,15 +3110,16 @@ html.lang-km body { line-height: 1.55; }
   // moved) is left as it is; a stand-in for a monument modelled since is
   // swapped for the model, at the model's place; near: those within reach.
   C.monumentsToPlace = function (objects, line, known, off, face) {
-    var out = { add: [], swap: [], near: [] }, taken = {};
+    var out = { add: [], swap: [], near: [] }, taken = {}, there;
     if (!line || !line.lat || line.lat.length < 2 || !Array.isArray(known)) return out;
     off = Array.isArray(off) ? off : [];
-    known.forEach(function (m) {
+    there = C.monumentObjects(objects, known);
+    known.forEach(function (m, mi) {
       var j, o, h, stand = -1;
       if (C.nearestOnLine(m.lat, m.lon, line.lat, line.lon, !!line.closed).dist > C.MONUMENT_REACH_M) return;
       out.near.push(m);
       if (off.indexOf(m.id) >= 0) return;
-      if (objects.some(function (q) { return q.kind === m.kind && C.distance(q.lat, q.lon, m.lat, m.lon) <= C.MONUMENT_SAME_M; })) return;
+      if (there[mi] >= 0) return;
       for (j = 0; j < objects.length && stand < 0; j++) {
         o = objects[j];
         if (o.kind === C.MONUMENT_PENDING && !taken[j] && C.distance(o.lat, o.lon, m.lat, m.lon) <= C.MONUMENT_MATCH_M) stand = j;
@@ -3111,6 +3137,114 @@ html.lang-km body { line-height: 1.55; }
       if (o) out.add.push(o);
     });
     return out;
+  };
+
+  // A monument against the carriageway. The game's world is smaller than the
+  // real one (the scale) and its roads are wider than the real ones: a monument
+  // of a traffic island, a few real metres from the road, lands on the road of
+  // the game. The editor stands the monuments it places beside the carriageway.
+  //
+  // The centre line of a built course (game metres, x east, z south) with the
+  // road's width at each point.
+  function courseLine(t) {
+    var p = t.points, n = p.length, x = new Array(n), z = new Array(n), w = new Array(n), i;
+    for (i = 0; i < n; i++) { x[i] = p[i][0]; z[i] = p[i][2]; w[i] = p[i][3]; }
+    return { x: x, z: z, w: w, closed: t.kind === 'loop', enu: C.makeEnu(t.origin.lat, t.origin.lon), scale: t.scale };
+  }
+  // The room the carriageway leaves a point: its distance to the centre line
+  // less half the road's width there; negative on the road. near: the segments
+  // to look at (all of them without).
+  function pointRoom(c, px, pz, near) {
+    var n = c.x.length, m = c.closed ? n : n - 1, best = Infinity, q, i, j, ax, az, dx, dz, len2, t, ex, ez, d;
+    for (q = 0; q < (near ? near.length : m); q++) {
+      i = near ? near[q] : q; j = i + 1 === n ? 0 : i + 1;
+      ax = c.x[i]; az = c.z[i]; dx = c.x[j] - ax; dz = c.z[j] - az; len2 = dx * dx + dz * dz;
+      t = len2 > 0 ? Math.min(Math.max(((px - ax) * dx + (pz - az) * dz) / len2, 0), 1) : 0;
+      ex = px - ax - dx * t; ez = pz - az - dz * t;
+      d = Math.sqrt(ex * ex + ez * ez) - Math.max(c.w[i], c.w[j]) / 2;
+      if (d < best) best = d;
+    }
+    return best;
+  }
+  // The same for an object: the least over the outline of its footprint (a
+  // point a game metre at most) and its centre.
+  function objectRoom(c, o, entry, near) {
+    var k = c.scale, fp = C.objectFootprint(entry, o, k), e = c.enu.forward(o.lat, o.lon), x0 = e[0] / k, z0 = -e[1] / k;
+    var best = pointRoom(c, x0 + fp.centre[0] / k, z0 - fp.centre[1] / k, near), i, a, b, n, s, r;
+    for (i = 0; i < 4; i++) {
+      a = fp.corners[i]; b = fp.corners[(i + 1) % 4];
+      n = Math.max(1, Math.ceil(Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1])) / k));
+      for (s = 0; s < n; s++) {
+        r = pointRoom(c, x0 + (a[0] + (b[0] - a[0]) * s / n) / k, z0 - (a[1] + (b[1] - a[1]) * s / n) / k, near);
+        if (r < best) best = r;
+      }
+    }
+    return best;
+  }
+  // The room the carriageway of a built course (track) leaves an object, in
+  // game metres: negative when it stands on the road, Infinity without a course.
+  // entry: the object's line of the library (C.objectFootprint).
+  C.roadRoom = function (track, o, entry) {
+    if (!track || !Array.isArray(track.points) || track.points.length < 2 || !o) return Infinity;
+    return objectRoom(courseLine(track), o, entry, null);
+  };
+  // Where a monument can stand clear of the carriageway of a built course: its
+  // own place when the road leaves it MONUMENT_VERGE_M of room, else the nearest
+  // place round it that does, up to MONUMENT_SHIFT_M away (looked for ring after
+  // ring, away from the road first). o: the object at the monument's own place;
+  // entry: its line of the library; heading(lat, lon): the heading it takes at a
+  // place, for a monument turned towards the road (a function returning a
+  // number, or null for o's own; without it, o's own everywhere). Returns
+  // { lat, lon, heading, moved, room, clear }: moved in real metres, room in
+  // game metres; clear is false, at its own place, when no place was found.
+  C.clearOfRoad = function (track, o, entry, heading) {
+    var none = { lat: o.lat, lon: o.lon, heading: o.heading, moved: 0, room: Infinity, clear: true };
+    if (!track || !Array.isArray(track.points) || track.points.length < 2) return none;
+    var c = courseLine(track), k = c.scale, e = c.enu.forward(o.lat, o.lon), x0 = e[0] / k, z0 = -e[1] / k;
+    var need = C.MONUMENT_VERGE_M, reach = C.MONUMENT_SHIFT_M / k, step = 0.5, turns = 24, span = 0, wide = 0, near = [];
+    var n = c.x.length, m = c.closed ? n : n - 1, i, j, r, q, ang, lo, hi, mid, at, cand, far, dir, bd, ax, az, dx, dz, len2, t, ex, ez, d;
+    C.objectFootprint(entry, o, k).corners.forEach(function (p) { span = Math.max(span, Math.sqrt(p[0] * p[0] + p[1] * p[1]) / k); });
+    for (i = 0; i < n; i++) wide = Math.max(wide, c.w[i]);
+    // Only the road that can matter, and the way straight off it.
+    far = reach + span + wide / 2 + need + 1; bd = Infinity; dir = 0;
+    for (i = 0; i < m; i++) {
+      j = i + 1 === n ? 0 : i + 1;
+      ax = c.x[i]; az = c.z[i]; dx = c.x[j] - ax; dz = c.z[j] - az; len2 = dx * dx + dz * dz;
+      t = len2 > 0 ? Math.min(Math.max(((x0 - ax) * dx + (z0 - az) * dz) / len2, 0), 1) : 0;
+      ex = x0 - ax - dx * t; ez = z0 - az - dz * t; d = Math.sqrt(ex * ex + ez * ez);
+      if (d <= far) near.push(i);
+      // On the centre line itself: to the left of the way the road goes.
+      if (d < bd) { bd = d; dir = d > 1e-6 ? Math.atan2(ez, ex) : Math.atan2(-dx, dz); }
+    }
+    function stand(x, z) {
+      var ll = c.enu.inverse(x * k, -z * k), lat = Math.round(ll[0] * 1e7) / 1e7, lon = Math.round(ll[1] * 1e7) / 1e7;
+      var h = heading ? heading(lat, lon) : null;
+      var obj = { kind: o.kind, lat: lat, lon: lon, heading: typeof h === 'number' && isFinite(h) ? C.cleanHeading(h) : o.heading, size: o.size, retouch: o.retouch };
+      return { o: obj, room: near.length ? objectRoom(c, obj, entry, near) : Infinity };
+    }
+    function result(s, clear) {
+      return { lat: s.o.lat, lon: s.o.lon, heading: s.o.heading, moved: C.distance(o.lat, o.lon, s.o.lat, s.o.lon), room: s.room, clear: clear };
+    }
+    // Its own place, to the digit, when it does not move.
+    function own(clear) { return { lat: o.lat, lon: o.lon, heading: at.o.heading, moved: 0, room: at.room, clear: clear }; }
+    at = stand(x0, z0);
+    if (at.room >= need) return own(true);
+    for (r = step; r <= reach + 1e-9; r += step) {
+      for (q = 0; q < turns; q++) {
+        ang = dir + (q % 2 ? 1 : -1) * Math.ceil(q / 2) * 2 * Math.PI / turns;
+        cand = stand(x0 + r * Math.cos(ang), z0 + r * Math.sin(ang));
+        if (cand.room < need) continue;
+        // The nearest clear place that way, to a centimetre.
+        lo = r - step; hi = r;
+        for (i = 0; i < 6; i++) {
+          mid = (lo + hi) / 2;
+          t = stand(x0 + mid * Math.cos(ang), z0 + mid * Math.sin(ang));
+          if (t.room >= need) { hi = mid; cand = t; } else lo = mid;
+        }
+        return result(cand, true);
+      }
+    }
+    return own(false);
   };
 
   // Where an object stands on the map: its rectangle (the model's box seen from
@@ -6215,6 +6349,7 @@ html.lang-km body { line-height: 1.55; }
     state.objects = [];
     state.objectsMade = '';
     state.monumentsOff = [];
+    monUi.at = {};
     objUi.selected = -1;
     objectsShown();
     photosSaid = null;
@@ -7026,6 +7161,7 @@ html.lang-km body { line-height: 1.55; }
     state.gateSpots = $('f-gates-mode').value !== 'hand' ? [] : Array.isArray(ed2.gate_spots) ? C.cleanSpots(ed2.gate_spots, C.LIMITS.maxGates) : onPoints(t.gates);
     state.jumpSpots = $('f-jumps-mode').value !== 'hand' ? [] : Array.isArray(ed2.jump_spots) ? C.cleanSpots(ed2.jump_spots, C.LIMITS.maxJumps) : onPoints(t.jumps);
     state.monumentsOff = C.cleanMonumentIds(ed2.monuments_off);
+    monUi.at = {};
     objUi.water = C.waterRings(t);
     objUi.selected = -1;
     objectsShown();
@@ -7175,6 +7311,7 @@ html.lang-km body { line-height: 1.55; }
     state.gateSpots = d.spots ? d.spots.gates.map((w) => w.slice()) : [];
     state.jumpSpots = d.spots ? d.spots.jumps.map((w) => w.slice()) : [];
     state.monumentsOff = (d.monuments_off || []).slice();
+    monUi.at = {};
     // A drawing kept before the gates had their own choice: unticked meant none.
     if (typeof d.form['f-gates-mode'] !== 'string') $('f-gates-mode').value = d.form['f-gates'] === false ? 'none' : 'auto';
     objUi.selected = -1;
@@ -7390,6 +7527,7 @@ html.lang-km body { line-height: 1.55; }
     state.objects = [];
     state.objectsMade = '';
     state.monumentsOff = [];
+    monUi.at = {};
     objUi.selected = -1;
     objectsShown();
     photosSaid = null;
@@ -8139,7 +8277,11 @@ html.lang-km body { line-height: 1.55; }
   // « Monument » photos still to be modelled, kept on this computer,
   // [{ id, kind, lat, lon, heading, photo, marked }].
   const MODELLED = window.CIRCUIT_LANDMARKS && Array.isArray(window.CIRCUIT_LANDMARKS.items) ? window.CIRCUIT_LANDMARKS.items : [];
-  const monUi = { near: [] };
+  // near: the monuments within reach of the course; at: where the editor last stood each one clear of the
+  // carriageway (kept for this visit only: the same course gives the same place again); road: how each
+  // stands against the road now ({ mine, moved, room, spot }).
+  const monUi = { near: [], at: {}, road: {} };
+  const MON_HELD_M = 0.5;                // a monument this near where the editor stood it has not been moved by the author (real metres)
   function loadMarked() {
     let list = [];
     try { list = JSON.parse(loadPref(STORE.monuments) || '[]'); } catch (e) { list = []; }
@@ -8230,31 +8372,84 @@ html.lang-km body { line-height: 1.55; }
   }
   // Objects taken off the course: the monuments among them stay off it.
   function monumentsTakenOff(list) {
-    const known = knownNow();
+    const known = knownNow(), stand = C.monumentObjects(state.objects, known);
     list.forEach((o) => {
       const m = C.monumentOf(o, known);
-      if (m && state.monumentsOff.indexOf(m.id) < 0) state.monumentsOff.push(m.id);
+      if (!m) return;
+      // Another object of the monument's kind near it is only an object: the monument is the one standing for it.
+      const mine = stand[known.indexOf(m)];
+      if (o.kind !== C.MONUMENT_PENDING && mine >= 0 && state.objects[mine] !== o) return;
+      if (state.monumentsOff.indexOf(m.id) < 0) state.monumentsOff.push(m.id);
     });
   }
   // The known monuments within reach of the course take their place among its
   // objects (no step of its own to undo: it follows the course).
   function placeMonuments() {
-    monUi.near = [];
+    monUi.near = []; monUi.road = {};
     const route = current.route;
     if (!route || !route.ok || !route.line || route.line.lat.length < 2) return;
     const res = C.monumentsToPlace(state.objects, { lat: route.line.lat, lon: route.line.lon, closed: state.kind === 'loop' }, knownNow(),
       state.monumentsOff, faceCourse);
     monUi.near = res.near;
-    if (!res.add.length && !res.swap.length) return;
+    const placed = res.add.length + res.swap.length > 0;
     res.swap.forEach(([i, o]) => { state.objects[i] = o; });
     const room = Math.max(0, C.LIMITS.maxObjects - state.objects.length);
     res.add.slice(0, room).forEach((o) => state.objects.push(o));
+    const aside = clearMonuments();
+    if (!placed && !aside.moved) return;
     state.objectsMade = nowIso();
     objectsShown();
+    const off = aside.first.length ? (aside.first.length > 1 ? 'Monuments écartés de la chaussée du jeu : ' : 'Monument écarté de la chaussée du jeu : ')
+      + aside.first.map((m) => monOwnName(m) || objName(m.kind)).join(', ') + (aside.first.length > 1 ? '. À leur place exacte, la route du jeu passerait dessus.' : '. À sa place exacte, la route du jeu passerait dessus.') : '';
+    if (!placed) { if (off) toast(off); return; }
     const names = res.swap.map(([, o]) => o.kind).concat(res.add.map((o) => o.kind)).map(objName);
     const real = res.swap.length + res.add.filter((o) => o.kind !== C.MONUMENT_PENDING).length;
-    toast(real ? (names.length > 1 ? 'Monuments connus posés : ' : 'Monument connu posé : ') + names.join(', ') + '. Un clic droit dessus le retire de ce circuit.'
-      : 'Monument posé à l\'endroit de la photo, en attente de son modèle : déplacez-le là où il se dresse.');
+    toast(real ? (names.length > 1 ? 'Monuments connus posés : ' : 'Monument connu posé : ') + names.join(', ') + '. Un clic droit dessus le retire de ce circuit.' + (off ? ' ' + off : '')
+      : 'Monument posé à l\'endroit de la photo, en attente de son modèle : déplacez-le là où il se dresse.', '', off ? 9000 : undefined);
+  }
+  // The modelled monuments standing on this course keep clear of its carriageway
+  // as it changes (the game's world is smaller than the real one, its roads
+  // wider: a monument of a traffic island lands on the road). One that is where
+  // the editor stood it (its own place, or the place found for the course as it
+  // was) follows the course; one the author moved stays where the author put
+  // it. Returns { moved, first }: whether an object moved, and the monuments
+  // moved off their own place just now.
+  function clearMonuments() {
+    const out = { moved: false, first: [] }, track = current.result && current.result.ok ? current.result.track : null;
+    if (!track) return out;
+    const stand = C.monumentObjects(state.objects, monUi.near);
+    const close = (a, b) => !!a && !!b && C.distance(a.lat, a.lon, b.lat, b.lon) <= MON_HELD_M;
+    monUi.near.forEach((m, k) => {
+      const i = stand[k];
+      if (i < 0 || state.monumentsOff.indexOf(m.id) >= 0) return;
+      const o = state.objects[i], entry = libById.get(m.kind) || null;
+      const spot = C.clearOfRoad(track, Object.assign({}, o, { lat: m.lat, lon: m.lon }), entry, m.heading === null ? faceCourse : null);
+      const mine = close(o, m) || close(o, monUi.at[m.id]) || close(o, spot);
+      let now = o;
+      if (mine) {
+        if (!close(o, spot)) {
+          now = C.cleanObject(Object.assign({}, o, { lat: spot.lat, lon: spot.lon, heading: spot.heading })) || o;
+          state.objects[i] = now;
+          out.moved = true;
+          if (close(o, m)) out.first.push(m);
+        }
+        monUi.at[m.id] = { lat: spot.lat, lon: spot.lon };
+      } else delete monUi.at[m.id];
+      monUi.road[m.id] = { mine: mine, moved: C.distance(now.lat, now.lon, m.lat, m.lon), room: C.roadRoom(track, now, entry), spot: spot };
+    });
+    return out;
+  }
+  // « Écarter de la route »: a monument the author left on the carriageway goes to the nearest place beside it.
+  function monumentOffRoad(id) {
+    const m = monUi.near.find((q) => q.id === id), road = monUi.road[id];
+    if (!m || !road || !road.spot.clear) return;
+    const i = C.monumentObjects(state.objects, monUi.near)[monUi.near.indexOf(m)];
+    if (i < 0) return;
+    pushUndo();
+    state.objects[i] = C.cleanObject(Object.assign({}, state.objects[i], { lat: road.spot.lat, lon: road.spot.lon, heading: road.spot.heading })) || state.objects[i];
+    monUi.at[id] = { lat: road.spot.lat, lon: road.spot.lon };
+    objectsChanged();
+    refresh();
   }
   // What a « Monument » photo has become.
   function monumentLine(ph) {
@@ -8481,6 +8676,7 @@ html.lang-km body { line-height: 1.55; }
       pushUndo();
       state.objects[i] = Object.assign({}, state.objects[i], { lat: lat, lon: lon });
       objectsChanged();
+      refresh();                                   // at its new place, it keeps clear of the carriageway
     }
     return true;
   }
@@ -8569,6 +8765,14 @@ html.lang-km body { line-height: 1.55; }
         : kept.source_kind === 'gps' ? 'Place : GPS des photos, à ' + NUM(kept.uncertainty_m === null ? C.SNAP.least : kept.uncertainty_m, 1) + ' m près.' : 'Place : donnée à la main.'));
     } else if (snap && pending) li.appendChild(make('small', '', 'Place : OpenStreetMap, ' + snap.osm + '.'));
     if (!near) li.appendChild(make('small', 'off', 'loin du tracé'));
+    // Against the road of the game: stood beside it by the editor, or left on it by the author.
+    const road = near && !pending ? monUi.road[m.id] : null;
+    if (road && road.room < 0) {
+      li.appendChild(make('small', 'off', road.spot.clear ? 'Sur la chaussée du jeu.' : 'Sur la chaussée du jeu, et pas de place libre à moins de ' + NUM(C.MONUMENT_SHIFT_M) + ' m : déplacez-le à la main.'));
+      if (road.spot.clear) button('Écarter de la route', () => monumentOffRoad(m.id)).dataset.act = 'offroad';
+    } else if (road && road.mine && road.moved > MON_HELD_M) {
+      li.appendChild(make('small', 'aside', 'Posé à ' + NUM(road.moved, 1) + ' m de sa place, au bord de la chaussée : à sa place exacte, la route du jeu passerait dessus.'));
+    }
     if (pending || kept || !m.osm) button(snapUi.open === m.id && !snapUi.busy ? 'Chercher de nouveau' : 'Recaler sur OpenStreetMap', () => snapRun(m.id)).dataset.act = 'snap';
     if (kept || (!pending && snap && snap.at)) button('Ligne pour landmarks.js', () => { snapUi.line = snapUi.line === m.id ? null : m.id; renderMonuments(); }).dataset.act = 'line';
     if (kept) button('Oublier', () => forgetLandmark(m.id)).dataset.act = 'forget';
@@ -11287,7 +11491,7 @@ html.lang-km body { line-height: 1.55; }
     // For the end-to-end test and for the console.
     window.circuitEditor = { lang: LANG, tr: tr, i18nMissing: () => Array.from(trMissing), map: map, graph: graph, state: state, current: current, probe: probe, prepareExport: prepareExport, refresh: refresh, objUi: objUi, recipes: recipeUi, shop: shop,
       geomedia: GEO, useGeomedia: (dir) => geoUse(dir, false), requests: reqUi, loadRequests: loadRequests,
-      depot: DEPOT, useDepot: (dir) => depotUse(dir, false), landmarks: loadLandmarks, snap: snapUi, snapRun: snapRun,
+      depot: DEPOT, useDepot: (dir) => depotUse(dir, false), landmarks: loadLandmarks, snap: snapUi, snapRun: snapRun, monuments: monUi,
       forgetScenery: () => { scenery.archives = {}; scenery.tiles.clear(); } };
   }
 

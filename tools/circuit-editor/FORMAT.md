@@ -427,8 +427,13 @@ l'éditeur met lui-même. Il connaît :
 
 Quand un parcours passe à moins de 150 m réels d'un monument connu, l'éditeur le
 pose parmi les objets (`objects`) s'il n'y est pas déjà (un objet de sa sorte à
-moins de 15 m) ; un `monument_pending` à moins de 40 m d'un monument modélisé
-depuis est remplacé par son modèle. Un monument que l'auteur retire d'un circuit
+moins de 60 m réels, le plus proche, chaque objet pour un seul monument) ; un
+`monument_pending` à moins de 40 m d'un monument modélisé depuis est remplacé par
+son modèle. Un monument modélisé que la chaussée du jeu recouvrirait (le monde du
+jeu est `scale` fois plus petit que le vrai, sa route plus large) est écrit à la
+place libre la plus proche, à 1,5 m de jeu au moins du bord de la route et à 45 m
+réels au plus de sa place : c'est cette place que porte `objects`, celle du
+monument ne change pas. Un monument que l'auteur retire d'un circuit
 y reste retiré : son `id` est dans `editor.monuments_off` (photo marquée :
 `photo:<id de la photo>`). Les jeux ne lisent que `objects` : un jeu qui ne connaît
 pas encore un modèle saute l'objet, comme toute sorte inconnue.
