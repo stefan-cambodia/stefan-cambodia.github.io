@@ -276,6 +276,35 @@ kbd { padding: 0 4px; border: 1px solid var(--line); border-radius: 4px; font: i
 .geobox { margin: 0 0 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); }
 .geobox .buttons { display: flex; flex-wrap: wrap; gap: 6px; }
 .geobox .btn { min-height: 36px; }
+.depot { margin: 0 0 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); }
+.depot .buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.depot .btn { min-height: 36px; }
+.depot-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.depot-list:empty { display: none; }
+.depot-list li { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 8px; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius); }
+.depot-list li.done { opacity: .85; }
+.depot .help { margin: 8px 0 0; padding: 0 8px; }
+.depot .help ul.depot-list { margin: 0 0 8px; padding-left: 0; }
+.depot-list li.done img { width: 76px; max-height: 76px; }
+.depot-list li img { flex: 0 0 auto; width: 132px; max-height: 132px; object-fit: contain; border-radius: 6px; background: #f1f3f5; }
+.depot-list li .what { flex: 1 1 auto; min-width: 0; }
+.depot-list li b { display: block; }
+.depot-list li small { display: block; color: var(--ink-soft); white-space: normal; }
+.depot-list li small.bad, .snap .note.bad { color: var(--bad); }
+.depot-list li small.said { font-style: italic; }
+.depot-list li .note.ask { margin: 6px 0 4px; font-weight: 600; }
+.depot-list li input.why { width: 100%; margin: 0 0 6px; }
+.depot-list li .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.depot-list li .btn { min-height: 32px; padding: 0 10px; }
+.monuments li .snap { flex: 1 1 100%; padding: 6px 0 0; border-top: 1px dashed var(--line); }
+.snap .note { margin: 0 0 4px; }
+.snap textarea { width: 100%; margin: 0 0 6px; font: .82em/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; overflow-x: auto; }
+.snap small.credit { display: block; margin-top: 4px; color: var(--ink-soft); }
+.snap-list { list-style: none; margin: 0 0 6px; padding: 0; }
+.monuments .snap-list li { margin: 0 0 4px; padding: 4px 6px; }
+.monuments .snap-list li b { flex: 0 0 auto; }
+.monuments .snap-list li small { flex: 0 0 auto; }
+.monuments .snap-list li small.on { color: #2b8a3e; font-weight: 600; }
 .photos .what label.pub { display: flex; align-items: center; gap: 6px; font-size: .85rem; }
 .monuments { list-style: none; margin: 0; padding: 0; }
 .monuments li { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 6px; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--radius); }
@@ -860,6 +889,8 @@ html.lang-km body { line-height: 1.55; }
         <p class="note">Une photo d'un monument : choisissez « Monument » dans sa liste. L'éditeur le pose à cet endroit (en attente de son
           modèle, déplacez-le là où il se dresse) et s'en souvient. Une fois modélisé, il est posé tout seul sur chaque circuit qui passe à
           moins de 150 m. Un clic droit sur lui le retire de ce circuit.</p>
+        <p class="note">Le GPS d'un téléphone place mal un monument : « Recaler sur OpenStreetMap » cherche ce qui se dresse là (statue,
+          rond-point, fontaine…) et l'y pose quand c'est assez près.</p>
         <p id="monuments-status" class="note"></p>
         <ul id="monuments" class="monuments" aria-label="Monuments près du tracé"></ul>
       </section>
@@ -876,6 +907,19 @@ html.lang-km body { line-height: 1.55; }
         </div>
         <div class="objmake"><button type="button" id="obj-make" class="btn">Fabriquer un objet…</button>
           <p class="note">Un monument qui manque ? Assemblez-le de formes simples : il se pose comme les autres, sans attendre une version du jeu.</p></div>
+        <div class="depot" id="depot-box">
+          <h3 class="minor">Arrivés de la Factory <span id="depot-count" class="muted"></span></h3>
+          <p id="depot-status" class="note"></p>
+          <div class="buttons">
+            <button type="button" id="depot-open" class="btn">Ouvrir la boîte de dépôt…</button>
+            <button type="button" id="depot-reopen" class="btn primary" hidden>Rouvrir la boîte de dépôt</button>
+            <button type="button" id="depot-read" class="btn" hidden>Relire</button>
+            <button type="button" id="depot-close" class="btn" hidden>Fermer</button>
+          </div>
+          <ul id="depot-list" class="depot-list" aria-label="Objets arrivés de la Factory"></ul>
+          <details id="depot-done-box" class="help" hidden><summary>Déjà pris ou refusés <span id="depot-done-count" class="muted"></span></summary>
+            <ul id="depot-done" class="depot-list" aria-label="Objets déjà pris ou refusés"></ul></details>
+        </div>
         <div class="objmode">
           <div class="seg" role="group" aria-label="Pose">
             <button type="button" class="seg-btn on" data-mode="one" aria-pressed="true">Un par clic</button>
@@ -1125,6 +1169,8 @@ html.lang-km body { line-height: 1.55; }
     11. Catalogue (tracks/index.json)
     12. Draft: the drawing in progress, kept from one visit to the next
     13. Photos: the GPS position a JPEG carries, a photo's place beside the course
+    15. Where a monument stands: the photos' GPS, then OpenStreetMap (Chantrea 3D Factory's rules)
+    16. Objects arriving from Chantrea 3D Factory: a packet read, its state written back
    ========================================================================== */
 (function (root) {
   'use strict';
@@ -4742,6 +4788,251 @@ html.lang-km body { line-height: 1.55; }
     return out.length === cv.w * cv.h ? out : null;
   };
 
+  /* ---------- 15. Where a monument stands: the photos' GPS, then OpenStreetMap */
+
+  // The rules of Chantrea 3D Factory, to the letter (its processing/geolocation.py
+  // and processing/osm_snap.py; docs/PROMPT_EDITEUR_CIRCUITS.md there, section 2),
+  // so that both tools put a monument at the same place: the editor is held to
+  // the Factory's own cases (test/fixtures/geo). A phone's GPS is too coarse for
+  // a monument (few distinct positions, jumps of 13 to 29 m): the place is the
+  // mean of the distinct positions, and OpenStreetMap, which often has the
+  // monument itself, is asked what stands around it.
+  C.SNAP = { earth: 6378137, least: 5, margin: 25, shown: 12,
+    // What a modelled object may be, the surest first: [key, value, what it is].
+    kinds: [['junction', 'roundabout', 'rond-point (centre)'], ['junction', 'circular', 'giratoire (centre)'],
+      ['highway', 'mini_roundabout', 'mini rond-point'], ['historic', 'monument', 'monument'], ['historic', 'memorial', 'mémorial'],
+      ['memorial', 'statue', 'statue'], ['historic', 'statue', 'statue'], ['tourism', 'artwork', 'œuvre d\'art'],
+      ['amenity', 'fountain', 'fontaine'], ['man_made', 'obelisk', 'obélisque'], ['man_made', 'monument', 'monument'],
+      ['amenity', 'place_of_worship', 'lieu de culte']],
+    types: { node: 0, way: 1, relation: 2 }, names: ['name:fr', 'name:en', 'name', 'name:km'] };
+
+  // A number rounded to n decimals as the Factory's Python rounds it: the
+  // nearest decimal to the number as the machine holds it.
+  function rnd(x, n) { return Number(x.toFixed(n)); }
+  // A sum as Python adds floats up (Neumaier's compensated sum, CPython 3.12
+  // on): the last digit of a mean must not depend on the language.
+  function fsum(list) {
+    var s = 0, c = 0, i, x, t;
+    for (i = 0; i < list.length; i++) {
+      x = list[i]; t = s + x;
+      c += Math.abs(s) >= Math.abs(x) ? (s - t) + x : (x - t) + s;
+      s = t;
+    }
+    return c && isFinite(c) ? s + c : s;
+  }
+  // Metres from (lat0, lon0) to (lat, lon) on the flat: the local
+  // equirectangular plane, the cosine of the latitude of departure. No
+  // haversine: under 100 m it would only change the rounding.
+  C.flatDistance = function (lat0, lon0, lat, lon) {
+    var rad = Math.PI / 180;
+    return Math.hypot((lon - lon0) * rad * C.SNAP.earth * Math.cos(lat0 * rad), (lat - lat0) * rad * C.SNAP.earth);
+  };
+
+  // Where the object of a set of photos stands, and how sure that is.
+  // positions: [{ lat, lon }], one per photo that has a position; total: the
+  // photos of the set. The mean of the distinct positions (to 6 decimals: a
+  // position the phone kept over ten photos counts once); the uncertainty is the
+  // farthest distinct position from that mean, SNAP.least at least. null without any.
+  C.geoFix = function (positions, total) {
+    var seen = {}, pts = [], n = 0, i, p, la, lo, lat, lon, spread = 0;
+    for (i = 0; positions && i < positions.length; i++) {
+      p = positions[i];
+      if (!p || typeof p.lat !== 'number' || typeof p.lon !== 'number' || !isFinite(p.lat) || !isFinite(p.lon)) continue;
+      if (Math.abs(p.lat) > 90 || Math.abs(p.lon) > 180 || (p.lat === 0 && p.lon === 0)) continue;
+      n++;
+      la = rnd(p.lat, 6); lo = rnd(p.lon, 6);
+      if (seen[la + ',' + lo]) continue;
+      seen[la + ',' + lo] = true;
+      pts.push([la, lo]);
+    }
+    if (!pts.length) return null;
+    pts.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    lat = fsum(pts.map(function (q) { return q[0]; })) / pts.length;
+    lon = fsum(pts.map(function (q) { return q[1]; })) / pts.length;
+    pts.forEach(function (q) { spread = Math.max(spread, C.flatDistance(lat, lon, q[0], q[1])); });
+    return { lat: rnd(lat, 6), lon: rnd(lon, 6), uncertainty_m: rnd(Math.max(C.SNAP.least, spread), 1), spread_m: rnd(spread, 1),
+      photos_with_gps: n, photos: typeof total === 'number' ? total : n, distinct_fixes: pts.length };
+  };
+
+  // The question put to Overpass: what a monument may be, within the
+  // uncertainty plus SNAP.margin of the place. { radius_m, radius_in_query, text }.
+  C.snapQuery = function (lat, lon, uncertainty) {
+    var radius = uncertainty + C.SNAP.margin, r = Math.ceil(radius), at = lat.toFixed(6) + ',' + lon.toFixed(6);
+    return { radius_m: rnd(radius, 1), radius_in_query: r,
+      text: '[out:json][timeout:25];\n(\n' + C.SNAP.kinds.map(function (k) {
+        return '  nwr(around:' + r + ',' + at + ')["' + k[0] + '"="' + k[1] + '"];';
+      }).join('\n') + '\n);\nout tags geom;\n' };
+  };
+
+  // The middle of an element of the answer: a node's own place; a way's the mean
+  // of its points (a closed ring's first point counted once); else its bounds'.
+  function snapCentre(el) {
+    var g = el.geometry, b = el.bounds, pts = [], i, last;
+    var num = function (v) { return typeof v === 'number' && isFinite(v); };
+    if (el.type === 'node') return num(el.lat) && num(el.lon) ? [el.lat, el.lon] : null;
+    if (Array.isArray(g)) {
+      for (i = 0; i < g.length; i++) if (g[i] && num(g[i].lat) && num(g[i].lon)) pts.push([g[i].lat, g[i].lon]);
+      last = pts.length - 1;
+      if (pts.length > 2 && pts[0][0] === pts[last][0] && pts[0][1] === pts[last][1]) pts.pop();
+      if (pts.length) return [fsum(pts.map(function (q) { return q[0]; })) / pts.length, fsum(pts.map(function (q) { return q[1]; })) / pts.length];
+    }
+    if (b && num(b.minlat) && num(b.maxlat) && num(b.minlon) && num(b.maxlon)) return [(b.minlat + b.maxlat) / 2, (b.minlon + b.maxlon) / 2];
+    return null;
+  }
+  // The name to show for an element's names: French, else English, else the
+  // local one (often Khmer), else the Khmer one. null without any.
+  C.snapName = function (names) {
+    return names ? names['name:fr'] || names['name:en'] || names.name || names['name:km'] || null : null;
+  };
+  // The elements of an Overpass answer that may be the monument, the nearest to
+  // (lat, lon) first: [{ element, what, name, names, wikidata, lat, lon,
+  // distance_m }]. At the same distance (to 0.1 m): the first tag of SNAP.kinds
+  // it carries, then node before way before relation, then the smallest id.
+  C.snapCandidates = function (data, lat, lon) {
+    var K = C.SNAP.kinds, els = data && Array.isArray(data.elements) ? data.elements : [], out = [], seen = {}, i, k, el, tags, rank, c, ref, names;
+    for (i = 0; i < els.length; i++) {
+      el = els[i];
+      if (!el || typeof el !== 'object') continue;
+      tags = el.tags && typeof el.tags === 'object' ? el.tags : {};
+      for (rank = -1, k = 0; k < K.length && rank < 0; k++) if (tags[K[k][0]] === K[k][1]) rank = k;
+      c = snapCentre(el); ref = el.type + '/' + el.id;
+      if (rank < 0 || !c || seen[ref]) continue;
+      seen[ref] = true;
+      names = {};
+      for (k = 0; k < C.SNAP.names.length; k++) if (typeof tags[C.SNAP.names[k]] === 'string' && tags[C.SNAP.names[k]]) names[C.SNAP.names[k]] = tags[C.SNAP.names[k]];
+      out.push({ element: ref, what: K[rank][2], name: C.snapName(names), names: names, wikidata: typeof tags.wikidata === 'string' ? tags.wikidata : null,
+        lat: rnd(c[0], 7), lon: rnd(c[1], 7), distance_m: rnd(C.flatDistance(lat, lon, c[0], c[1]), 1),
+        order: [rank, C.SNAP.types.hasOwnProperty(el.type) ? C.SNAP.types[el.type] : 3, parseInt(el.id, 10) || 0, out.length] });
+    }
+    out.sort(function (a, b) {
+      return a.distance_m - b.distance_m || a.order[0] - b.order[0] || a.order[1] - b.order[1] || a.order[2] - b.order[2] || a.order[3] - b.order[3];
+    });
+    out.forEach(function (q) { delete q.order; });
+    return out;
+  };
+  // What an answer gives for a place known to `uncertainty` metres:
+  // { radius_m, candidates (SNAP.shown at most), auto }. auto: the nearest
+  // element, taken without asking only when it is within the uncertainty; else
+  // null, the place stays and the author chooses.
+  C.snapSearch = function (data, lat, lon, uncertainty) {
+    var found = C.snapCandidates(data, lat, lon);
+    return { radius_m: rnd(uncertainty + C.SNAP.margin, 1), candidates: found.slice(0, C.SNAP.shown),
+      auto: found.length && found[0].distance_m <= uncertainty ? found[0].element : null };
+  };
+
+  /* ------------- 16. Objects arriving from Chantrea 3D Factory (the drop box) */
+
+  // Chantrea 3D Factory models real objects from photos and leaves each one in
+  // a folder of the computer as a packet (its exporters/circuit_editor.py):
+  // <kind>.json, version 1, with the recipe (section 10 c) the game has already
+  // built, the monument's row of landmarks.js or null, where that place comes
+  // from, and two pictures. The editor lists the new ones, takes or refuses
+  // each, and writes that back in the packet: "status" and "taken", nothing else.
+  C.PACKET = { v: 1, type: 'chantrea-object', file: /^([a-z0-9_]{1,48})\.json$/, noteMax: 300, sources: ['gps', 'osm', 'manual'] };
+
+  function text(v, max) { return typeof v === 'string' ? v.trim().slice(0, max) : ''; }
+  function count(v) { return typeof v === 'number' && isFinite(v) && v >= 0 ? Math.round(v) : null; }
+
+  // A packet as the editor reads it: { packet, why }. packet is null when it
+  // cannot be used, and why says so (a sentence to show). file: the name it has
+  // in the folder, which must be its kind's.
+  C.cleanPacket = function (d, file) {
+    var m = C.PACKET.file.exec(typeof file === 'string' ? file : ''), bad = function (why) { return { packet: null, why: why }; };
+    var recipe, mark, pos, mod, out, s;
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return bad('Ce fichier n\'est pas un paquet.');
+    if (d.type !== C.PACKET.type) return bad('Ce fichier n\'est pas un paquet de la Factory.');
+    if (d.v !== C.PACKET.v) return bad('Paquet d\'une version que cet éditeur ne connaît pas.');
+    if (typeof d.kind !== 'string' || !C.OBJECT_KIND.test(d.kind) || d.kind === C.MONUMENT_PENDING) return bad('La sorte de l\'objet n\'est pas un nom que l\'éditeur accepte.');
+    if (!m || m[1] !== d.kind) return bad('Le fichier ne porte pas le nom de sa sorte.');
+    recipe = C.cleanRecipe(d.recipe);
+    if (!recipe) return bad('La recette du paquet n\'a aucune pièce valable.');
+    out = { kind: d.kind, name: text(d.name, C.RECIPE.nameMax) || recipe.name, revision: Math.max(1, count(d.revision) || 1),
+      made: typeof d.made === 'string' && isFinite(Date.parse(d.made)) ? d.made.slice(0, 40) : '', credit: text(d.credit, 60),
+      recipe: recipe, parts: recipe.parts.length, sent: Array.isArray(d.recipe.parts) ? d.recipe.parts.length : recipe.parts.length, cost: C.recipeCost(recipe),
+      landmark: null, placeBad: false, position: null, model: null,
+      picture: d.picture === d.kind + '.png' ? d.picture : '', preview: d.preview === d.kind + '-apercu.png' ? d.preview : '',
+      status: d.status === 'taken' || d.status === 'refused' ? d.status : 'new', taken: null };
+    if (!recipe.by && out.credit) recipe.by = out.credit.slice(0, C.RECIPE.byMax);
+    if (out.made && !recipe.updated) recipe.updated = out.made;
+    if (d.landmark !== null && d.landmark !== undefined) {
+      mark = C.cleanLandmark(d.landmark);
+      // The monument's model is the packet's own object.
+      if (mark && mark.kind === d.kind) {
+        mark.added = typeof d.landmark.added === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.landmark.added) ? d.landmark.added : '';
+        if (!/^(node|way|relation)\/\d{1,15}$/.test(mark.osm)) mark.osm = '';
+        out.landmark = mark;
+      } else out.placeBad = true;
+    }
+    pos = d.position;
+    if (out.landmark) {
+      s = pos && typeof pos === 'object' && C.PACKET.sources.indexOf(pos.source_kind) >= 0 ? pos.source_kind : 'manual';
+      out.position = { source_kind: s, source: pos && typeof pos === 'object' ? text(pos.source, 200) : '',
+        uncertainty_m: pos && typeof pos === 'object' && typeof pos.uncertainty_m === 'number' && isFinite(pos.uncertainty_m) && pos.uncertainty_m >= 0 ? Math.min(pos.uncertainty_m, 1000) : null,
+        attribution: pos && typeof pos === 'object' ? text(pos.attribution, 80) : '' };
+    }
+    mod = d.model;
+    if (mod && typeof mod === 'object' && !Array.isArray(mod)) {
+      out.model = { method: text(mod.method, 60), measured: mod.measured === true,
+        size_m: Array.isArray(mod.size_m) && mod.size_m.length === 3 && mod.size_m.every(function (v) { return typeof v === 'number' && isFinite(v) && v >= 0; }) ? mod.size_m.slice() : null,
+        built: !!(mod.game_check && typeof mod.game_check === 'object' && mod.game_check.ok === true),
+        game: mod.game_check && typeof mod.game_check === 'object' ? text(mod.game_check.game_revision, 40) : '' };
+    }
+    if (out.status !== 'new' && d.taken && typeof d.taken === 'object' && !Array.isArray(d.taken)) {
+      out.taken = { date: typeof d.taken.date === 'string' && isFinite(Date.parse(d.taken.date)) ? d.taken.date.slice(0, 40) : '', note: text(d.taken.note, C.PACKET.noteMax) };
+    }
+    return { packet: out, why: '' };
+  };
+
+  // The packet's text with its state written in: status ('new', 'taken' or
+  // 'refused') and taken ({ date, note }, null for 'new'). In the Factory's own
+  // text (one key a line, one space in) only those two entries change, so that
+  // its git history shows just that; any other text is written again whole, the
+  // same values. null when the text is not a packet.
+  C.packetStamp = function (src, status, date, note) {
+    var S = /^ "status": "[^"\n]*"(,?)$/m, T = /^ "taken": (?:null|\{\n(?:  .*\n)*? \})(,?)$/m, d, taken, out, check;
+    try { d = JSON.parse(src); } catch (e) { return null; }
+    if (!d || typeof d !== 'object' || Array.isArray(d) || d.type !== C.PACKET.type) return null;
+    if (status !== 'new' && status !== 'taken' && status !== 'refused') return null;
+    taken = status === 'new' ? null : { date: String(date || ''), note: text(String(note || ''), C.PACKET.noteMax) };
+    if (S.test(src) && T.test(src)) {
+      out = src.replace(S, function (all, comma) { return ' "status": ' + JSON.stringify(status) + comma; })
+        .replace(T, function (all, comma) {
+          return ' "taken": ' + (taken ? '{\n  "date": ' + JSON.stringify(taken.date) + ',\n  "note": ' + JSON.stringify(taken.note) + '\n }' : 'null') + comma;
+        });
+      d.status = status; d.taken = taken;
+      try { check = JSON.parse(out); } catch (e) { check = null; }
+      if (check && JSON.stringify(check) === JSON.stringify(d)) return out;
+    }
+    d.status = status; d.taken = taken;
+    return JSON.stringify(d, null, 1) + (/\n$/.test(src) ? '\n' : '');
+  };
+
+  // A monument kept on this computer (taken from a packet, not yet in
+  // landmarks.js): a landmark with its name and where its place comes from.
+  // gps: where the photos' GPS put it and how sure, to snap from and to go back to.
+  C.cleanLocalLandmark = function (e) {
+    var m = C.cleanLandmark(e), g;
+    if (!m || m.kind === C.MONUMENT_PENDING) return null;
+    m.name = text(e.name, 80); m.name_km = text(e.name_km, 80);
+    m.source_kind = C.PACKET.sources.indexOf(e.source_kind) >= 0 ? e.source_kind : 'manual';
+    m.uncertainty_m = typeof e.uncertainty_m === 'number' && isFinite(e.uncertainty_m) && e.uncertainty_m >= 0 ? Math.min(e.uncertainty_m, 1000) : null;
+    m.added = typeof e.added === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.added) ? e.added : '';
+    if (!/^(node|way|relation)\/\d{1,15}$/.test(m.osm)) m.osm = '';
+    g = e.gps;
+    m.gps = g && typeof g === 'object' && typeof g.lat === 'number' && typeof g.lon === 'number' && isFinite(g.lat) && isFinite(g.lon) && Math.abs(g.lat) <= 90 && Math.abs(g.lon) <= 180
+      ? { lat: g.lat, lon: g.lon, uncertainty_m: typeof g.uncertainty_m === 'number' && isFinite(g.uncertainty_m) && g.uncertainty_m >= 0 ? Math.min(g.uncertainty_m, 1000) : C.SNAP.least } : null;
+    return m;
+  };
+  // A monument's row for landmarks.js, as that file writes its rows.
+  C.landmarkLine = function (m) {
+    var q = function (v) { return '\'' + String(v).replace(/[\\'\n\r]/g, '') + '\''; }, tail = [];
+    if (m.photo) tail.push('photo: ' + q(m.photo));
+    if (m.osm) tail.push('osm: ' + q(m.osm));
+    if (m.added) tail.push('added: ' + q(m.added));
+    return '    { id: ' + q(m.id) + ', kind: ' + q(m.kind) + ', lat: ' + m.lat + ', lon: ' + m.lon + ', heading: ' + (typeof m.heading === 'number' ? m.heading : 'null') +
+      ', size: ' + (typeof m.size === 'number' ? m.size : 1) + (tail.length ? ',\n      ' + tail.join(', ') : '') + ' }';
+  };
+
   root.CircuitCore = C;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
@@ -4841,7 +5132,8 @@ html.lang-km body { line-height: 1.55; }
   ];
 
   const STORE = { token: 'circuit-editor.github-token', view: 'circuit-editor.view', author: 'circuit-editor.author', draft: 'circuit-editor.draft', recent: 'circuit-editor.recent-objects', fav: 'circuit-editor.favorite-objects',
-    monuments: 'circuit-editor.monuments', recipes: 'circuit-editor.recipes', recipesShared: 'circuit-editor.recipes-shared' };
+    monuments: 'circuit-editor.monuments', recipes: 'circuit-editor.recipes', recipesShared: 'circuit-editor.recipes-shared',
+    landmarks: 'circuit-editor.landmarks', snaps: 'circuit-editor.monument-osm' };
 
   const ROAD_STYLE = {
     major: { color: '#e8590c', weight: 3.2, opacity: 0.85 },
@@ -7842,8 +8134,10 @@ html.lang-km body { line-height: 1.55; }
   /* ------------------------------------------------------- 12 c. Monuments */
 
   // Modelled: landmarks.js beside the page (written when a monument gets its
-  // model in the game). Marked: the author's « Monument » photos still to be
-  // modelled, kept on this computer, [{ id, kind, lat, lon, heading, photo, marked }].
+  // model in the game), and those taken from Chantrea 3D Factory, kept on this
+  // computer until they are in that file (section 12 c 2). Marked: the author's
+  // « Monument » photos still to be modelled, kept on this computer,
+  // [{ id, kind, lat, lon, heading, photo, marked }].
   const MODELLED = window.CIRCUIT_LANDMARKS && Array.isArray(window.CIRCUIT_LANDMARKS.items) ? window.CIRCUIT_LANDMARKS.items : [];
   const monUi = { near: [] };
   function loadMarked() {
@@ -7869,7 +8163,7 @@ html.lang-km body { line-height: 1.55; }
       added = true;
     });
     if (added) saveMarked(marked);
-    return C.knownMonuments(MODELLED, geoMarks().concat(marked));
+    return C.knownMonuments(MODELLED.concat(loadLandmarks().filter((m) => !LIB || libById.has(m.kind))), geoMarks().concat(marked));
   }
   // Where a monument seen on a photo first stands: the photo was taken from the
   // road, the monument is beside it. MONUMENT_AHEAD_M along the camera's
@@ -7973,14 +8267,20 @@ html.lang-km body { line-height: 1.55; }
   }
   // The monuments within reach of the course, and on the map every one known.
   function renderMonuments() {
-    const known = knownNow(), list = $('monuments'), modelled = known.filter((m) => m.kind !== C.MONUMENT_PENDING).length;
+    const known = knownNow(), list = $('monuments'), modelled = known.filter((m) => m.kind !== C.MONUMENT_PENDING).length, kept = loadLandmarks();
     setText($('monuments-status'), 'Monuments connus de l\'éditeur : ' + NUM(known.length) + ' (dont ' + NUM(known.length - modelled) + ' à modéliser). Près du tracé : ' + NUM(monUi.near.length) + '.');
     list.textContent = '';
-    monUi.near.forEach((m) => {
+    // Those within reach of the course; then those kept on this computer and the
+    // one whose place is being looked for, wherever they stand.
+    const rows = monUi.near.map((m) => known.find((q) => q.id === m.id) || m);
+    known.forEach((m) => { if (rows.every((q) => q.id !== m.id) && (kept.some((q) => q.id === m.id) || snapUi.open === m.id)) rows.push(m); });
+    rows.forEach((m) => {
       const li = make('li'), go = make('button', 'btn small', 'Voir');
       const off = state.monumentsOff.indexOf(m.id) >= 0;
-      li.appendChild(make('b', '', objName(m.kind)));
-      li.appendChild(make('small', '', m.kind === C.MONUMENT_PENDING ? 'à modéliser' + (m.photo ? ' (« ' + m.photo + ' »)' : '') : 'modélisé'));
+      li.dataset.id = m.id;
+      li.appendChild(monNameEl('b', '', m));
+      li.appendChild(make('small', '', m.kind === C.MONUMENT_PENDING ? 'à modéliser' + (m.photo ? ' (« ' + m.photo + ' »)' : '')
+        : kept.some((q) => q.id === m.id) ? 'modélisé par la Factory' : 'modélisé'));
       if (off) {
         const back = make('button', 'btn small', 'Remettre');
         back.type = 'button';
@@ -7995,6 +8295,19 @@ html.lang-km body { line-height: 1.55; }
       go.type = 'button';
       go.addEventListener('click', () => map.setView([m.lat, m.lon], Math.max(map.getZoom(), 17)));
       li.appendChild(go);
+      monumentTools(li, m, monUi.near.some((q) => q.id === m.id));
+      list.appendChild(li);
+    });
+    // A monument kept here whose recipe was deleted since: not known any more, said so, to be forgotten.
+    kept.filter((m) => known.every((q) => q.id !== m.id)).forEach((m) => {
+      const li = make('li'), name = make('b'), drop = make('button', 'btn small', 'Oublier');
+      li.dataset.id = m.id;
+      name.textContent = m.name || m.kind;
+      drop.type = 'button'; drop.dataset.act = 'forget';
+      drop.addEventListener('click', () => forgetLandmark(m.id));
+      li.appendChild(name);
+      li.appendChild(make('small', 'off', MODELLED.some((q) => q && q.id === m.id) ? 'désormais dans landmarks.js du site' : 'sa recette n\'est plus dans la bibliothèque : il n\'est plus posé'));
+      li.appendChild(drop);
       list.appendChild(li);
     });
     drawMonuments(known);
@@ -8020,7 +8333,7 @@ html.lang-km body { line-height: 1.55; }
   function monumentPop(m, known) {
     const pop = make('div', 'mon-pop'), model = make('div', 'model'), what = make('div');
     model.appendChild(thumb(m.kind, 72));
-    what.appendChild(make('b', '', objName(m.kind)));
+    what.appendChild(monNameEl('b', '', m));
     what.appendChild(make('div', '', m.kind === C.MONUMENT_PENDING ? 'À modéliser : en attente de son modèle.' : 'Modélisé : posé tout seul sur tout circuit qui passe à moins de 150 m.'));
     model.appendChild(what);
     pop.appendChild(model);
@@ -8028,6 +8341,12 @@ html.lang-km body { line-height: 1.55; }
       if (ph.image) { const img = document.createElement('img'); img.src = ph.image; img.alt = ''; pop.appendChild(img); }
       pop.appendChild(make('small', '', 'Photo : ' + ph.name));
     });
+    if (m.kind === C.MONUMENT_PENDING || !m.osm || loadLandmarks().some((q) => q.id === m.id)) {
+      const snap = make('button', 'btn small', 'Recaler sur OpenStreetMap');
+      snap.type = 'button';
+      snap.addEventListener('click', () => { map.closePopup(); showTab('photos'); snapRun(m.id); });
+      pop.appendChild(snap);
+    }
     return pop;
   }
   function drawMonuments(known) {
@@ -8044,11 +8363,279 @@ html.lang-km body { line-height: 1.55; }
       }
       const html = document.createElement('div');
       html.appendChild(thumb(m.kind, 44));
-      html.appendChild(make('span', 'mtag', objName(m.kind)));
-      L.marker([m.lat, m.lon], { pane: 'monuments', keyboard: false, title: typo(objName(m.kind)),
+      html.appendChild(monNameEl('span', 'mtag', m));
+      L.marker([m.lat, m.lon], { pane: 'monuments', keyboard: false, title: monOwnName(m) || typo(objName(m.kind)),
         icon: L.divIcon({ className: 'mmark' + (pending ? ' pending' : ''), html: html, iconSize: [44, 44], iconAnchor: [22, 22] }) })
         .bindPopup(() => monumentPop(m, known), { maxWidth: 280 })
         .addTo(layers.monuments);
+    });
+    drawSnap();
+  }
+
+  /* --------------------- 12 c 2. Monuments kept here; a monument's place found again */
+
+  // Monuments modelled but not yet in landmarks.js: taken from a packet of
+  // Chantrea 3D Factory (section 12 h), kept on this computer with their name
+  // and where their place comes from. Known like those of landmarks.js.
+  let keptLandmarks = null;
+  function loadLandmarks() {
+    if (keptLandmarks) return keptLandmarks;
+    let list = [];
+    try { list = JSON.parse(loadPref(STORE.landmarks) || '[]'); } catch (e) { list = []; }
+    keptLandmarks = (Array.isArray(list) ? list : []).map(C.cleanLocalLandmark).filter(Boolean);
+    return keptLandmarks;
+  }
+  function saveLandmarks(list) { keptLandmarks = list; return savePref(STORE.landmarks, list.length ? JSON.stringify(list) : null); }
+  // What OpenStreetMap gave for a monument, and where it stood before:
+  // { id: { osm, what, name, name_km, before: { lat, lon }, recipeName, date } }.
+  function loadSnaps() {
+    let d = null;
+    try { d = JSON.parse(loadPref(STORE.snaps) || '{}'); } catch (e) { d = null; }
+    return d && typeof d === 'object' && !Array.isArray(d) ? d : {};
+  }
+  function saveSnaps(d) { savePref(STORE.snaps, Object.keys(d).length ? JSON.stringify(d) : null); }
+  // A monument's own name, when it has one: OpenStreetMap's once found there,
+  // else the Factory's. '' for a monument known by its model's name only.
+  function monOwnName(m) {
+    const kept = loadLandmarks().find((q) => q.id === m.id), snap = loadSnaps()[m.id];
+    if (kept) return (LANG === 'km' && kept.name_km) || kept.name || '';
+    return snap ? (LANG === 'km' && snap.name_km) || snap.name || '' : '';
+  }
+  // The name in an element: a proper name is shown as it is, a model's name in the page's language.
+  function monNameEl(tag, cls, m) {
+    const own = monOwnName(m), el = make(tag, cls, own ? undefined : objName(m.kind));
+    if (own) el.textContent = own;
+    return el;
+  }
+
+  // The places of the photos that show a monument: the circuit's, the library's.
+  function monumentLot(m, known) {
+    const out = [], seen = new Set();
+    state.photos.forEach((ph) => {
+      const it = ph.media ? GEO.items.find((q) => q.id === ph.media) : null;
+      if (C.photoMonument(ph, it ? it.monument : null, known) === m) { out.push({ lat: ph.lat, lon: ph.lon }); seen.add(ph.name); }
+    });
+    GEO.items.forEach((it) => {
+      if (it.kind !== 'photo' || !it.monument || it.lat === null || seen.has(it.name)) return;
+      if (C.photoMonument(it, it.monument, known) === m) out.push({ lat: it.lat, lon: it.lon });
+    });
+    return out;
+  }
+  // Where OpenStreetMap is asked from, and how sure that place is (core, section
+  // 15). A packet's GPS as the Factory gave it. For a monument still to be
+  // modelled: the mean of its photos' places when they are taken round it (two
+  // distinct places at least); a single photo was taken from the road, so the
+  // place is where the stand-in stands, sure to the distance between the two.
+  // Any other monument: where it stands, to SNAP.least metres.
+  function snapFrom(m, known) {
+    const kept = loadLandmarks().find((q) => q.id === m.id);
+    if (kept && kept.gps) return { lat: kept.gps.lat, lon: kept.gps.lon, uncertainty_m: Math.max(kept.gps.uncertainty_m, C.SNAP.least), by: 'gps' };
+    if (m.kind === C.MONUMENT_PENDING) {
+      const lot = monumentLot(m, known), fix = C.geoFix(lot, lot.length);
+      if (fix && fix.distinct_fixes >= 2) return { lat: fix.lat, lon: fix.lon, uncertainty_m: fix.uncertainty_m, by: 'photos', photos: fix.distinct_fixes };
+      if (fix) return { lat: m.lat, lon: m.lon, uncertainty_m: Math.max(C.SNAP.least, Math.round(C.flatDistance(fix.lat, fix.lon, m.lat, m.lon) * 10) / 10), by: 'photo' };
+    }
+    return { lat: m.lat, lon: m.lon, uncertainty_m: C.SNAP.least, by: 'place' };
+  }
+  // One question to the Overpass servers, each in turn (the one that answered last first).
+  async function askOverpassText(query) {
+    const body = 'data=' + encodeURIComponent(query), n = OVERPASS_ENDPOINTS.length;
+    let last = 'network';
+    for (let k = 0; k < n; k++) {
+      try {
+        const r = await fetchText(OVERPASS_ENDPOINTS[(roads.firstServer + k) % n], {
+          method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' }, body: body }, OVERPASS_WAIT_MS);
+        if (!r.ok) { last = 'busy'; continue; }
+        let data = null;
+        try { data = JSON.parse(r.text); } catch (e) { data = null; }
+        if (data && Array.isArray(data.elements)) return data;
+        last = 'busy';
+      } catch (err) { last = err.kind || 'network'; }
+    }
+    throw new Error(last === 'network' ? 'Connexion impossible aux serveurs Overpass : vérifiez le réseau, puis réessayez.'
+      : 'Les serveurs Overpass n\'ont pas répondu : réessayez dans une minute.');
+  }
+
+  const snapUi = { open: null, busy: false, res: null, line: null };   // res: { id, from, found, error }; line: the monument whose row is shown
+  // A known monument stands elsewhere: where it is kept (this computer, the
+  // library), and the object that is it on this course. false for a monument
+  // of landmarks.js: its row is the site's.
+  function monumentMoveTo(m, lat, lon, extra) {
+    const was = { lat: m.lat, lon: m.lon }, pending = m.kind === C.MONUMENT_PENDING;
+    lat = Math.round(lat * 1e7) / 1e7; lon = Math.round(lon * 1e7) / 1e7;
+    if (pending && m.id.startsWith('media:')) {
+      geoPatch(m.id.slice(6), (it) => { if (it.monument) { it.monument.lat = lat; it.monument.lon = lon; } });
+    } else if (pending) {
+      const marked = loadMarked(), e = marked.find((q) => q.id === m.id);
+      if (!e) return false;
+      e.lat = lat; e.lon = lon; e.osm = extra && extra.osm ? extra.osm : '';
+      saveMarked(marked);
+    } else {
+      const list = loadLandmarks().slice(), i = list.findIndex((q) => q.id === m.id);
+      if (i < 0) return false;
+      list[i] = C.cleanLocalLandmark(Object.assign({}, list[i], { lat: lat, lon: lon }, extra || {}));
+      saveLandmarks(list);
+    }
+    const i = state.objects.findIndex((o) => o.kind === m.kind && C.distance(o.lat, o.lon, was.lat, was.lon) <= (pending ? C.MONUMENT_MATCH_M : C.MONUMENT_SAME_M));
+    if (i >= 0) {
+      pushUndo();
+      state.objects[i] = Object.assign({}, state.objects[i], { lat: lat, lon: lon });
+      objectsChanged();
+    }
+    return true;
+  }
+  // OpenStreetMap is asked what stands round a monument; the nearest element is
+  // taken by itself only when it is within the uncertainty of the place.
+  async function snapRun(id) {
+    let known = knownNow(), m = known.find((q) => q.id === id);
+    if (!m || snapUi.busy) return null;
+    const from = snapFrom(m, known);
+    snapUi.open = id; snapUi.busy = true; snapUi.res = null;
+    renderMonuments();
+    let res;
+    try {
+      const data = await askOverpassText(C.snapQuery(from.lat, from.lon, from.uncertainty_m).text);
+      res = { id: id, from: from, found: C.snapSearch(data, from.lat, from.lon, from.uncertainty_m), error: '' };
+    } catch (e) { res = { id: id, from: from, found: null, error: e && e.message ? e.message : String(e) }; }
+    snapUi.busy = false; snapUi.res = res;
+    const auto = res.found && res.found.auto ? res.found.candidates.find((c) => c.element === res.found.auto) : null;
+    if (auto) snapTake(id, auto, true); else { renderMonuments(); drawMonuments(knownNow()); }
+    return res;
+  }
+  // The monument is this element: it moves there, keeps the element and takes its name.
+  function snapTake(id, cand, auto) {
+    const m = knownNow().find((q) => q.id === id);
+    if (!m || !cand) return;
+    const snaps = loadSnaps(), old = snaps[id] || null, names = cand.names || {}, kept = loadLandmarks().find((q) => q.id === id);
+    const snap = { osm: cand.element, what: cand.what, name: cand.name || '', name_km: names['name:km'] || '', at: { lat: cand.lat, lon: cand.lon },
+      before: old && old.before ? old.before : { lat: m.lat, lon: m.lon },
+      nameBefore: old ? old.nameBefore || '' : kept ? kept.name : '', recipeName: old ? old.recipeName || '' : '', date: nowIso() };
+    const moved = monumentMoveTo(m, cand.lat, cand.lon, kept ? { osm: cand.element, name: cand.name || kept.name, name_km: names['name:km'] || '', source_kind: 'osm', uncertainty_m: 2 } : { osm: cand.element });
+    // Its name in OpenStreetMap becomes the object's (a recipe kept here).
+    if (moved && kept && cand.name && recipeUi.local[m.kind]) {
+      if (!snap.recipeName) snap.recipeName = recipeUi.local[m.kind].name;
+      recipeUi.local[m.kind] = Object.assign({}, recipeUi.local[m.kind], { name: cand.name.slice(0, C.RECIPE.nameMax) });
+      saveLocalRecipes();
+      recipesChanged();
+    }
+    snaps[id] = snap;
+    saveSnaps(snaps);
+    if (!moved) snapUi.line = id;
+    toast(!moved ? 'Ce monument est dans landmarks.js du site : sa ligne corrigée est proposée sous son nom.'
+      : auto ? 'Monument recalé sur OpenStreetMap (' + cand.element + '), à ' + NUM(cand.distance_m, 1) + ' m de sa place d\'avant.'
+        : 'Monument posé sur l\'élément choisi (' + cand.element + ').');
+    refresh();
+  }
+  // Back where it stood before OpenStreetMap was asked.
+  function snapBack(id) {
+    const m = knownNow().find((q) => q.id === id), snaps = loadSnaps(), snap = snaps[id];
+    if (!m || !snap || !snap.before) return;
+    const kept = loadLandmarks().find((q) => q.id === id);
+    if (!kept && m.kind !== C.MONUMENT_PENDING) {
+      // A monument of the site: it never moved, the proposal alone is dropped.
+      delete snaps[id];
+      saveSnaps(snaps);
+      if (snapUi.line === id) snapUi.line = null;
+      renderMonuments();
+      return;
+    }
+    monumentMoveTo(m, snap.before.lat, snap.before.lon, kept ? { osm: '', name: snap.nameBefore || kept.name, name_km: '', source_kind: kept.gps ? 'gps' : 'manual', uncertainty_m: kept.gps ? kept.gps.uncertainty_m : null } : { osm: '' });
+    if (kept && snap.recipeName && recipeUi.local[m.kind]) {
+      recipeUi.local[m.kind] = Object.assign({}, recipeUi.local[m.kind], { name: snap.recipeName });
+      saveLocalRecipes();
+      recipesChanged();
+    }
+    delete snaps[id];
+    saveSnaps(snaps);
+    toast('Monument remis à sa place d\'avant.');
+    refresh();
+  }
+  // A monument kept here is forgotten (its recipe stays in the library).
+  function forgetLandmark(id) {
+    const snaps = loadSnaps();
+    saveLandmarks(loadLandmarks().filter((q) => q.id !== id));
+    if (snaps[id]) { delete snaps[id]; saveSnaps(snaps); }
+    if (snapUi.open === id) { snapUi.open = null; snapUi.res = null; }
+    if (snapUi.line === id) snapUi.line = null;
+    toast('Monument oublié de cet ordinateur. Sa recette reste dans la bibliothèque.');
+    refresh();
+  }
+  // What a monument's row says of its place, and what can be done about it.
+  function monumentTools(li, m, near) {
+    const kept = loadLandmarks().find((q) => q.id === m.id) || null, snap = loadSnaps()[m.id] || null, pending = m.kind === C.MONUMENT_PENDING;
+    const button = (text, run, cls) => { const b = make('button', 'btn small' + (cls ? ' ' + cls : ''), text); b.type = 'button'; b.addEventListener('click', run); li.appendChild(b); return b; };
+    if (kept) {
+      li.appendChild(make('small', '', kept.source_kind === 'osm' ? 'Place : OpenStreetMap, ' + kept.osm + '.'
+        : kept.source_kind === 'gps' ? 'Place : GPS des photos, à ' + NUM(kept.uncertainty_m === null ? C.SNAP.least : kept.uncertainty_m, 1) + ' m près.' : 'Place : donnée à la main.'));
+    } else if (snap && pending) li.appendChild(make('small', '', 'Place : OpenStreetMap, ' + snap.osm + '.'));
+    if (!near) li.appendChild(make('small', 'off', 'loin du tracé'));
+    if (pending || kept || !m.osm) button(snapUi.open === m.id && !snapUi.busy ? 'Chercher de nouveau' : 'Recaler sur OpenStreetMap', () => snapRun(m.id)).dataset.act = 'snap';
+    if (kept || (!pending && snap && snap.at)) button('Ligne pour landmarks.js', () => { snapUi.line = snapUi.line === m.id ? null : m.id; renderMonuments(); }).dataset.act = 'line';
+    if (kept) button('Oublier', () => forgetLandmark(m.id)).dataset.act = 'forget';
+    if (snapUi.open === m.id) li.appendChild(snapPanel(m, snap));
+    // The row for landmarks.js: a monument kept here, or one of the site that OpenStreetMap places elsewhere.
+    const fixed = !kept && !pending && snap && snap.at ? Object.assign({}, MODELLED.find((q) => q && q.id === m.id) || m, { lat: snap.at.lat, lon: snap.at.lon, osm: snap.osm }) : null;
+    if ((kept || fixed) && snapUi.line === m.id) {
+      const box = make('div', 'snap'), area = document.createElement('textarea'), copy = make('button', 'btn small', 'Copier');
+      box.appendChild(make('p', 'note', kept ? 'Pour que ce monument vaille pour tous : partagez d\'abord sa recette (« Partager sur le site », dans l\'atelier), puis ajoutez cette ligne à landmarks.js du site.'
+        : 'Ce monument est dans landmarks.js du site : remplacez-y sa ligne par celle-ci, et il sera à cette place pour tous.'));
+      area.readOnly = true; area.rows = 3; area.spellcheck = false; area.className = 'mono'; area.value = C.landmarkLine(kept || fixed);
+      copy.type = 'button';
+      copy.addEventListener('click', () => {
+        area.select();
+        (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(area.value) : Promise.reject(new Error('no clipboard')))
+          .then(() => toast('Ligne copiée.'), () => toast('La ligne est sélectionnée : copiez-la avec Ctrl+C.'));
+      });
+      box.appendChild(area); box.appendChild(copy);
+      li.appendChild(box);
+    }
+  }
+  function snapPanel(m, snap) {
+    const box = make('div', 'snap'), res = snapUi.res && snapUi.res.id === m.id ? snapUi.res : null;
+    if (snapUi.busy) { box.appendChild(make('p', 'note', 'OpenStreetMap interrogé…')); return box; }
+    if (!res) return box;
+    if (res.error) { box.appendChild(make('p', 'note bad', res.error)); return box; }
+    const f = res.found, u = NUM(res.from.uncertainty_m, 1), r = NUM(f.radius_m, 1);
+    box.appendChild(make('p', 'note', res.from.by === 'gps' ? 'Cherché autour de la place donnée par le GPS des photos, sûre à ' + u + ' m près.'
+      : res.from.by === 'photos' ? 'Cherché autour de la moyenne des places de ses photos (' + NUM(res.from.photos) + ' places distinctes), sûre à ' + u + ' m près.'
+      : res.from.by === 'photo' ? 'Cherché autour de la place où le monument est posé, sûre à ' + u + ' m près (sa photo est prise de la route).'
+      : 'Cherché autour de la place où le monument est posé, sûre à ' + u + ' m près.'));
+    box.appendChild(make('p', 'note', !f.candidates.length ? 'OpenStreetMap n\'a rien qui puisse être ce monument à moins de ' + r + ' m : sa place est gardée.'
+      : f.auto ? 'Le plus proche est dans la précision de la place : le monument y est recalé.'
+        : 'Aucun élément n\'est dans la précision de la place : elle est gardée. Si l\'un d\'eux est le monument, prenez-le.'));
+    if (f.candidates.length) {
+      const ul = make('ul', 'snap-list');
+      f.candidates.forEach((c) => {
+        const li = make('li'), on = !!snap && snap.osm === c.element, go = make('button', 'btn small', 'Prendre');
+        li.appendChild(make('b', '', c.what));
+        if (c.name) { const n = make('span'); n.textContent = '« ' + c.name + ' »'; li.appendChild(n); }
+        const ref = make('small'); ref.textContent = c.element; li.appendChild(ref);
+        li.appendChild(make('small', '', 'à ' + NUM(c.distance_m, 1) + ' m'));
+        if (on) li.appendChild(make('small', 'on', 'retenu'));
+        else { go.type = 'button'; go.dataset.el = c.element; go.addEventListener('click', () => snapTake(m.id, c, false)); li.appendChild(go); }
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+    if (snap && snap.before) {
+      const back = make('button', 'btn small', 'Revenir à la place d\'avant');
+      back.type = 'button'; back.dataset.act = 'back';
+      back.addEventListener('click', () => snapBack(m.id));
+      box.appendChild(back);
+    }
+    box.appendChild(make('small', 'credit', 'Données © les contributeurs d\'OpenStreetMap.'));
+    return box;
+  }
+  // On the map while a monument's place is looked for: where it was asked from,
+  // how far the uncertainty reaches, what was found.
+  function drawSnap() {
+    const res = snapUi.res;
+    if (!res || !res.found || snapUi.open !== res.id) return;
+    L.circle([res.from.lat, res.from.lon], { pane: 'monuments', interactive: false, radius: res.from.uncertainty_m, color: '#1971c2', weight: 1, dashArray: '4 4', fillOpacity: 0.06 }).addTo(layers.monuments);
+    res.found.candidates.forEach((c) => {
+      const tip = document.createElement('span');
+      tip.textContent = typo(c.what) + (c.name ? ' « ' + c.name + ' »' : '') + ' · ' + c.element;
+      L.circleMarker([c.lat, c.lon], { pane: 'monuments', radius: 6, color: '#fff', weight: 2, fillColor: '#1971c2', fillOpacity: 0.95 }).bindTooltip(tip).addTo(layers.monuments);
     });
   }
 
@@ -8062,13 +8649,15 @@ html.lang-km body { line-height: 1.55; }
   // writes back what is decided here (publiable, monument).
   const GEO = { dir: null, items: [], raw: new Map(), state: 'none' };   // state: none | ask | open
   const GEO_KEY = 'geomedia-dir';
-  async function handleIo(write, value) {
+  // A folder Chrome opened, kept from one visit to the next: the library's, or the one named by `key`.
+  async function handleIo(write, value, key) {
     const db = await openKept();
+    key = key || GEO_KEY;
     if (!db) return null;
     return new Promise((done) => {
       try {
         const st = db.transaction('handles', write ? 'readwrite' : 'readonly').objectStore('handles');
-        const q = !write ? st.get(GEO_KEY) : value ? st.put({ key: GEO_KEY, handle: value }) : st.delete(GEO_KEY);
+        const q = !write ? st.get(key) : value ? st.put({ key: key, handle: value }) : st.delete(key);
         q.onsuccess = () => done(!write && q.result ? q.result.handle : null);
         q.onerror = () => done(null);
       } catch (e) { done(null); }
@@ -9809,6 +10398,253 @@ html.lang-km body { line-height: 1.55; }
   }
 
 
+  /* --------------------- 12 h. Objects arriving from Chantrea 3D Factory */
+
+  // Chantrea 3D Factory models real objects from photos and leaves each one as
+  // a packet in a folder of its own on the external disk (core, section 16; the
+  // folder is also a git repository the Factory commits to). Chrome opens that
+  // folder on the owner's say-so, apart from the library of photos, and keeps
+  // the right to. The page lists the packets, takes one (its recipe into the
+  // library of this computer, its monument among the known ones) or refuses it,
+  // and writes that back in the packet. Only <kind>.json and the two pictures a
+  // packet names are ever read: not .git, not a file half written (.part).
+  const DEPOT = { dir: null, state: 'none', list: [], bad: [], urls: new Map(), busy: false, ask: null, read: 0 };   // state: none | ask | open | away
+  const DEPOT_KEY = 'depot-dir';
+  async function depotLoad() {
+    const list = [], bad = [];
+    let state = 'open';
+    try {
+      for await (const [name, h] of DEPOT.dir.entries()) {
+        if (h.kind !== 'file' || !C.PACKET.file.test(name)) continue;
+        try {
+          const src = await (await h.getFile()).text(), r = C.cleanPacket(JSON.parse(src), name);
+          if (r.packet) list.push({ file: name, text: src, packet: r.packet }); else bad.push({ file: name, why: r.why });
+        } catch (e) { bad.push({ file: name, why: 'Ce fichier n\'a pas pu être lu.' }); }
+      }
+    } catch (e) {
+      // The folder is not there (the disk unplugged), or Chrome took the right back.
+      state = e && e.name === 'NotAllowedError' ? 'ask' : 'away';
+    }
+    DEPOT.urls.forEach((u) => URL.revokeObjectURL(u));
+    DEPOT.urls.clear();
+    if (state === 'open') {
+      for (const e of list) {
+        for (const name of [e.packet.picture, e.packet.preview]) {
+          if (!name) continue;
+          try { DEPOT.urls.set(name, URL.createObjectURL(await (await DEPOT.dir.getFileHandle(name)).getFile())); } catch (err) { /* no picture: the packet is still good */ }
+        }
+      }
+    }
+    list.sort((a, b) => (a.packet.made < b.packet.made ? 1 : a.packet.made > b.packet.made ? -1 : a.file < b.file ? -1 : 1));
+    DEPOT.list = state === 'open' ? list : []; DEPOT.bad = state === 'open' ? bad : []; DEPOT.state = state; DEPOT.read = Date.now();
+    if (DEPOT.ask && !DEPOT.list.some((e) => e.file === DEPOT.ask.file)) DEPOT.ask = null;
+    renderDepot();
+  }
+  async function depotUse(dir, keep) {
+    let media = false;
+    try { await dir.getDirectoryHandle('geomedia'); media = true; } catch (e) { media = false; }
+    if (media) {
+      toast('« ' + dir.name + ' » est la médiathèque, pas la boîte de dépôt : choisissez le dossier editeur-circuits-depot du disque externe.', 'bad', 9000);
+      return false;
+    }
+    DEPOT.dir = dir;
+    if (keep) handleIo(true, dir, DEPOT_KEY);
+    await depotLoad();
+    return DEPOT.state === 'open';
+  }
+  async function depotPick() {
+    if (!window.showDirectoryPicker) { toast('Ce navigateur ne sait pas ouvrir un dossier : utilisez Chrome ou Edge.', 'bad'); return; }
+    let dir;
+    try { dir = await window.showDirectoryPicker({ id: 'depot', mode: 'readwrite' }); } catch (e) { return; }
+    if (await depotUse(dir, true)) toast('Boîte de dépôt ouverte : l\'éditeur s\'en souviendra.');
+  }
+  async function depotRestore() {
+    const h = await handleIo(false, null, DEPOT_KEY);
+    if (!h) { renderDepot(); return; }
+    let perm = 'prompt';
+    try { perm = h.queryPermission ? await h.queryPermission({ mode: 'readwrite' }) : 'granted'; } catch (e) { perm = 'prompt'; }
+    DEPOT.dir = h;
+    if (perm === 'granted') { await depotLoad(); return; }
+    DEPOT.state = 'ask';
+    renderDepot();
+  }
+  async function depotReopen() {
+    try { if (await DEPOT.dir.requestPermission({ mode: 'readwrite' }) === 'granted') await depotLoad(); } catch (e) { /* refused: stays closed */ }
+  }
+  function depotClose() {
+    DEPOT.urls.forEach((u) => URL.revokeObjectURL(u));
+    DEPOT.urls.clear();
+    DEPOT.dir = null; DEPOT.list = []; DEPOT.bad = []; DEPOT.state = 'none'; DEPOT.ask = null;
+    handleIo(true, null, DEPOT_KEY);
+    renderDepot();
+  }
+  // The packet's state written back in the box: its text as the Factory wrote
+  // it, two entries changed. false when it could not be (the box says why).
+  async function depotStamp(e, status, note) {
+    try {
+      const h = await DEPOT.dir.getFileHandle(e.file), now = await (await h.getFile()).text();
+      if (now !== e.text) { toast('La Factory a envoyé ce paquet de nouveau entre-temps : il est relu, son état n\'est pas changé.', 'bad', 9000); return false; }
+      const out = C.packetStamp(now, status, nowIso(), note);
+      if (!out) throw new Error('paquet illisible');
+      const w = await h.createWritable();
+      await w.write(out);
+      await w.close();
+      e.text = out;
+      return true;
+    } catch (err) {
+      toast('L\'état du paquet n\'a pas pu être écrit dans la boîte de dépôt : ' + (err && err.message ? err.message : err), 'bad', 9000);
+      return false;
+    }
+  }
+  // A packet is taken: its recipe into the library of this computer, its
+  // monument among the known ones, and the packet says so. A recipe already
+  // here, or the name of an object of the game, is asked about first.
+  async function depotTake(e, sure) {
+    const p = e.packet, id = p.kind, mine = recipeUi.local[id];
+    if (DEPOT.busy) return;
+    if (!sure) {
+      const here = mine || recipeUi.shared[id] || null;
+      const same = !!here && JSON.stringify(here.parts) === JSON.stringify(p.recipe.parts) && here.name === p.recipe.name && (here.hit || '') === (p.recipe.hit || '');
+      const game = gameRows.has(id) || (libById.has(id) && !libById.get(id).recipe);
+      const ask = mine && !same ? 'Une recette « ' + id + ' » est déjà sur cet ordinateur : la remplacer par celle de la Factory ?'
+        : here && !same ? 'Une recette « ' + id + ' » est déjà dans la bibliothèque partagée du site : la remplacer sur cet ordinateur par celle de la Factory ?'
+        : game && !here ? '« ' + id + ' » est aussi le nom d\'un objet du jeu : dans un circuit, cette recette le remplacera. La prendre quand même ?' : '';
+      if (ask) { DEPOT.ask = { file: e.file, mode: 'take', text: ask }; renderDepot(); return; }
+    }
+    DEPOT.ask = null; DEPOT.busy = true;
+    try {
+      recipeUi.local[id] = JSON.parse(JSON.stringify(p.recipe));
+      if (!saveLocalRecipes()) {
+        delete recipeUi.local[id];
+        if (mine) recipeUi.local[id] = mine;
+        toast('Le navigateur n\'a pas pu garder la recette (stockage plein, ou navigation privée) : le paquet n\'est pas pris.', 'bad', 9000);
+        return;
+      }
+      forgetThumb(id);
+      recipesChanged();
+      // What was done, for the Factory to read (its own language, whatever the page's).
+      let note = 'Recette prise dans la bibliothèque de l\'éditeur de circuits.';
+      if (p.landmark) {
+        const gps = p.position.source_kind === 'gps', snaps = loadSnaps();
+        const mark = C.cleanLocalLandmark(Object.assign({}, p.landmark, { name: p.name, source_kind: p.position.source_kind, uncertainty_m: p.position.uncertainty_m,
+          gps: gps ? { lat: p.landmark.lat, lon: p.landmark.lon, uncertainty_m: p.position.uncertainty_m === null ? C.SNAP.least : p.position.uncertainty_m } : null }));
+        saveLandmarks(loadLandmarks().filter((q) => q.id !== mark.id).concat([mark]));
+        if (snaps[mark.id]) { delete snaps[mark.id]; saveSnaps(snaps); }
+        note += ' Monument ajouté aux monuments connus de l\'éditeur';
+        if (gps) {
+          // Its place is a phone's GPS: OpenStreetMap is asked what stands there.
+          const res = await snapRun(mark.id), now = loadLandmarks().find((q) => q.id === mark.id);
+          note += now && now.osm ? ', recalé sur OpenStreetMap (' + now.osm + ').' : !res ? ', place du GPS gardée (OpenStreetMap pas encore interrogé).'
+            : res.error ? ', place du GPS gardée (OpenStreetMap n\'a pas répondu).' : ', place du GPS gardée (rien d\'assez proche dans OpenStreetMap).';
+        } else note += '.';
+      }
+      if (await depotStamp(e, 'taken', note)) {
+        toast('« ' + (recipeUi.local[id] ? recipeUi.local[id].name : p.recipe.name) + ' » est dans la bibliothèque, famille « Faits de données ».' + (p.landmark ? ' Son monument est posé tout seul sur tout circuit qui passe à moins de 150 m.' : ''), '', 7000);
+      }
+    } finally { DEPOT.busy = false; }
+    await depotLoad();
+    refresh();
+  }
+  async function depotRefuse(e, reason) {
+    if (DEPOT.busy) return;
+    DEPOT.ask = null; DEPOT.busy = true;
+    try {
+      if (await depotStamp(e, 'refused', String(reason || '').trim() || 'Refusé dans l\'éditeur de circuits, sans raison donnée.')) toast('Paquet refusé : la Factory lira la raison.');
+    } finally { DEPOT.busy = false; }
+    await depotLoad();
+  }
+  function depotItem(e) {
+    const p = e.packet, li = make('li', p.status === 'new' ? '' : 'done'), what = make('div', 'what'), b = C.recipeBounds(p.recipe), acts = make('div', 'acts');
+    const line = (cls, text) => { const s = make('small', cls, text); what.appendChild(s); return s; };
+    const button = (text, run, cls) => { const x = make('button', 'btn small' + (cls ? ' ' + cls : ''), text); x.type = 'button'; x.addEventListener('click', run); acts.appendChild(x); return x; };
+    li.dataset.kind = p.kind;
+    if (DEPOT.urls.has(p.picture)) {
+      const img = document.createElement('img');
+      img.src = DEPOT.urls.get(p.picture); img.alt = '';
+      if (DEPOT.urls.has(p.preview)) {
+        const a = document.createElement('a');
+        a.href = DEPOT.urls.get(p.preview); a.target = '_blank'; a.rel = 'noopener'; a.title = typo('Voir l\'aperçu du modèle complet');
+        a.appendChild(img); li.appendChild(a);
+      } else li.appendChild(img);
+    }
+    const name = make('b'); name.textContent = p.name; what.appendChild(name);
+    line('', 'Sorte « ' + p.kind + ' », révision ' + NUM(p.revision) + (p.made ? ', du ' + new Date(p.made).toLocaleDateString(LOCALE) : '') + '.');
+    line('', NUM(b.max[0] - b.min[0], 1) + ' × ' + NUM(b.max[2] - b.min[2], 1) + ' m, ' + NUM(Math.max(b.max[1], 0), 1) + ' m de haut · ' +
+      NUM(p.parts) + (p.parts > 1 ? ' pièces' : ' pièce') + ' · coût ' + NUM(p.cost) + ' sur ' + NUM(C.RECIPE.maxCost));
+    if (p.sent > p.parts) line('bad', 'La Factory a envoyé ' + NUM(p.sent) + ' pièces : l\'éditeur en garde ' + NUM(p.parts) + ', la limite d\'une recette.');
+    if (p.credit) line('', 'Modèle : ' + p.credit + '.');
+    if (p.model) line(p.model.built ? '' : 'bad', p.model.built ? 'Déjà construit par le jeu.' : 'Pas encore construit par le jeu.');
+    if (p.landmark) {
+      const at = p.landmark.lat.toFixed(5) + ', ' + p.landmark.lon.toFixed(5), u = NUM(p.position.uncertainty_m === null ? C.SNAP.least : p.position.uncertainty_m, 1);
+      line('', p.position.source_kind === 'osm' ? 'Monument à ' + at + ' : place d\'OpenStreetMap (' + (p.landmark.osm || '?') + '), à ' + u + ' m près.'
+        : p.position.source_kind === 'gps' ? 'Monument à ' + at + ' : place du GPS des photos, à ' + u + ' m près ; elle sera recalée sur OpenStreetMap.'
+          : 'Monument à ' + at + ' : place donnée à la main.');
+    } else line(p.placeBad ? 'bad' : '', p.placeBad ? 'La place du monument est illisible : la recette seule sera prise.' : 'Sans place : une recette seule, à poser où l\'on veut.');
+    if (p.status !== 'new') {
+      const when = p.taken && p.taken.date ? new Date(p.taken.date).toLocaleDateString(LOCALE) : '';
+      line('state', (p.status === 'taken' ? 'Pris' : 'Refusé') + (when ? ' le ' + when : '') + '.');
+      if (p.taken && p.taken.note) { const n = make('small', 'said'); n.textContent = p.taken.note; what.appendChild(n); }
+    }
+    if (DEPOT.ask && DEPOT.ask.file === e.file) {
+      what.appendChild(make('p', 'note ask', DEPOT.ask.text));
+      if (DEPOT.ask.mode === 'refuse') {
+        const why = document.createElement('input');
+        why.type = 'text'; why.maxLength = C.PACKET.noteMax; why.className = 'why'; why.setAttribute('aria-label', typo('Raison du refus'));
+        why.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') depotRefuse(e, why.value); });
+        what.appendChild(why);
+        button('Refuser', () => depotRefuse(e, why.value), 'danger').dataset.act = 'refuse-yes';
+        setTimeout(() => why.focus(), 0);
+      } else button('Oui, la prendre', () => depotTake(e, true), 'primary').dataset.act = 'take-yes';
+      button('Non', () => { DEPOT.ask = null; renderDepot(); }).dataset.act = 'no';
+    } else if (p.status === 'new') {
+      button('Prendre', () => depotTake(e, false), 'primary').dataset.act = 'take';
+      button('Refuser…', () => { DEPOT.ask = { file: e.file, mode: 'refuse', text: 'Pourquoi le refuser ? La Factory lira cette raison.' }; renderDepot(); }).dataset.act = 'refuse';
+    } else {
+      if (p.status === 'taken' && isRecipe(p.kind)) button('Poser', () => arm(p.kind)).dataset.act = 'place';
+      button(p.status === 'taken' ? 'Prendre à nouveau' : 'Prendre', () => depotTake(e, false)).dataset.act = 'take';
+    }
+    what.appendChild(acts);
+    li.appendChild(what);
+    return li;
+  }
+  function renderDepot() {
+    const fresh = DEPOT.list.filter((e) => e.packet.status === 'new'), done = DEPOT.list.filter((e) => e.packet.status !== 'new');
+    const open = DEPOT.state === 'open', name = DEPOT.dir ? DEPOT.dir.name : '';
+    setText($('depot-count'), open && fresh.length ? '(' + NUM(fresh.length) + ')' : '');
+    setText($('depot-status'), open ? 'Boîte de dépôt « ' + name + ' » : nouveaux : ' + NUM(fresh.length) + ', déjà pris ou refusés : ' + NUM(done.length) + '.'
+      : DEPOT.state === 'ask' ? 'Boîte de dépôt « ' + name + ' » : Chrome demande de nouveau l\'autorisation de l\'ouvrir.'
+      : DEPOT.state === 'away' ? 'Boîte de dépôt « ' + name + ' » : absente. Le disque externe est-il branché ? Le reste de l\'éditeur marche comme avant.'
+      : 'Chantrea 3D Factory dépose ici les objets qu\'elle a modélisés d\'après photos. Ouvrez sa boîte de dépôt (le dossier editeur-circuits-depot du disque externe) : l\'éditeur s\'en souviendra.');
+    $('depot-open').hidden = open || DEPOT.state === 'ask';
+    setText($('depot-open'), DEPOT.state === 'away' ? 'Choisir un autre dossier…' : 'Ouvrir la boîte de dépôt…');
+    $('depot-reopen').hidden = DEPOT.state !== 'ask';
+    $('depot-read').hidden = !(open || DEPOT.state === 'away');
+    $('depot-close').hidden = DEPOT.state === 'none';
+    const list = $('depot-list'), old = $('depot-done');
+    list.textContent = ''; old.textContent = '';
+    fresh.forEach((e) => list.appendChild(depotItem(e)));
+    done.forEach((e) => old.appendChild(depotItem(e)));
+    DEPOT.bad.forEach((x) => {
+      const li = make('li', 'bad'), what = make('div', 'what'), f = make('b');
+      f.textContent = x.file;
+      what.appendChild(f); what.appendChild(make('small', 'bad', x.why));
+      li.appendChild(what); old.appendChild(li);
+    });
+    $('depot-done-box').hidden = !(done.length || DEPOT.bad.length);
+    setText($('depot-done-count'), '(' + NUM(done.length + DEPOT.bad.length) + ')');
+  }
+  function initDepot() {
+    $('depot-open').addEventListener('click', depotPick);
+    $('depot-reopen').addEventListener('click', depotReopen);
+    $('depot-read').addEventListener('click', () => { if (DEPOT.dir && !DEPOT.busy) depotLoad(); });
+    $('depot-close').addEventListener('click', depotClose);
+    // Back in the editor after a send from the Factory: the box is read again.
+    window.addEventListener('focus', () => {
+      if (DEPOT.dir && !DEPOT.busy && !DEPOT.ask && (DEPOT.state === 'open' || DEPOT.state === 'away') && Date.now() - DEPOT.read > 10000) depotLoad();
+    });
+    depotRestore();
+  }
+
   /* ------------------- 12 b. Menu bar, commands, shortcuts, first steps */
 
   // Every command of the page in one table: the menus, the command search
@@ -10441,6 +11277,7 @@ html.lang-km body { line-height: 1.55; }
     initGeomedia();
     initObjects();
     initRecipes();
+    initDepot();
     initRequests();
     initDraft();
     initChrome();
@@ -10450,6 +11287,7 @@ html.lang-km body { line-height: 1.55; }
     // For the end-to-end test and for the console.
     window.circuitEditor = { lang: LANG, tr: tr, i18nMissing: () => Array.from(trMissing), map: map, graph: graph, state: state, current: current, probe: probe, prepareExport: prepareExport, refresh: refresh, objUi: objUi, recipes: recipeUi, shop: shop,
       geomedia: GEO, useGeomedia: (dir) => geoUse(dir, false), requests: reqUi, loadRequests: loadRequests,
+      depot: DEPOT, useDepot: (dir) => depotUse(dir, false), landmarks: loadLandmarks, snap: snapUi, snapRun: snapRun,
       forgetScenery: () => { scenery.archives = {}; scenery.tiles.clear(); } };
   }
 
