@@ -2061,7 +2061,20 @@ def factory_run(context, net, errors, base, shots):
     page = new_page(context, errors, base, 1280, 800)
     page.evaluate("""() => { window.__toasts = []; new MutationObserver(() => window.__toasts.push(document.getElementById('toast').textContent))
       .observe(document.getElementById('toast'), { childList: true, subtree: true, characterData: true }); }""")
-    page.click("#tabbtn-objects")
+    # The command, from the Fichier menu and from Ctrl+K: the Objets tab, and Chrome's folder picker (here a stand-in, left unanswered).
+    page.evaluate("() => { window.__picked = []; window.showDirectoryPicker = async (o) => { window.__picked.push(o.id); throw new DOMException('fermé', 'AbortError'); }; }")
+    page.click("#tabbtn-trace")
+    page.click(".mb-btn[data-menu=file]")
+    page.locator(".mb-pop .mi", has_text="Ouvrir la boîte de dépôt").click()
+    page.wait_for_function("window.__picked.length === 1")
+    check(page.locator("#tab-objects").is_visible() and page.evaluate("window.__picked") == ["depot"] and page.evaluate("window.circuitEditor.depot.state") == "none",
+          "Fichier, « Ouvrir la boîte de dépôt… »: the Objets tab and the folder picker; no folder chosen, nothing opened")
+    page.click("#tabbtn-trace")
+    page.keyboard.press("Control+k")
+    page.fill("#palette-input", "factory")
+    page.keyboard.press("Enter")
+    page.wait_for_function("window.__picked.length === 2")
+    check(page.locator("#tab-objects").is_visible(), "Ctrl+K, « factory », Entrée: the same")
     check(page.locator("#depot-open").is_visible() and page.locator("#depot-read").is_hidden() and "boîte de dépôt" in page.inner_text("#depot-status"),
           "no drop box opened yet: the Objets tab says what it is and offers to open it")
 
@@ -2095,6 +2108,14 @@ def factory_run(context, net, errors, base, shots):
     check(len(bad) == 2 and any("pas un paquet" in b["text"] for b in bad) and any("nom de sa sorte" in b["text"] for b in bad),
           "a file that is no packet, or not named after its kind, is set aside with the reason; .git, .part and README are never read (%d set aside)" % len(bad))
     shot(page, shots, "depot-arrived.png")
+    read = page.evaluate("window.circuitEditor.depot.read")
+    page.wait_for_timeout(5)
+    page.keyboard.press("Control+k")
+    page.fill("#palette-input", "boîte de dépôt")
+    page.keyboard.press("Enter")
+    page.wait_for_function("window.circuitEditor.depot.read > %d" % read)
+    check(page.evaluate("window.__picked.length") == 2 and page.evaluate("window.circuitEditor.depot.state") == "open",
+          "the command on an open box reads it again, without asking for a folder")
 
     # Taken: the recipe in this computer's library, the packet says so, the Factory's text otherwise untouched.
     page.locator("#depot-list li[data-kind=scooter] button[data-act=take]").click()
