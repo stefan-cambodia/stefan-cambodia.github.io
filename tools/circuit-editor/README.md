@@ -628,6 +628,10 @@ Dans l'onglet Objets, l'encadré **« Arrivés de la Factory »** :
   texte de la Factory reste au caractère près ; un paquet renvoyé entre-temps n'est pas
   touché. Les paquets déjà pris ou refusés restent listés, repliés (« Poser », « Prendre à
   nouveau »).
+- L'éditeur **ne fait aucun commit git** dans la boîte : sa réponse y est une modification
+  du fichier, que la Factory enregistre à part à son envoi suivant (« Réponse de l'éditeur :
+  <sorte> (taken|refused) »), pour qu'un renvoi de la même sorte ne l'efface pas de
+  l'historique.
 
 L'éditeur ne lit dans la boîte que les fichiers `<sorte>.json` et les deux images que le
 paquet nomme : ni `.git`, ni un fichier en cours d'écriture (`.part`), ni le `README.md`.
