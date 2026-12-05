@@ -10675,6 +10675,14 @@ html.lang-km body { line-height: 1.55; }
   async function depotReopen() {
     try { if (await DEPOT.dir.requestPermission({ mode: 'readwrite' }) === 'granted') await depotLoad(); } catch (e) { /* refused: stays closed */ }
   }
+  // The menu's « Ouvrir la boîte de dépôt… »: the box in « Objets », opened as its own button would (the
+  // folder chosen, or Chrome asked again), read again when it is open already.
+  function depotFromMenu() {
+    goTo('objects', 'depot-box');
+    if (DEPOT.state === 'open') depotLoad();
+    else if (DEPOT.state === 'ask') depotReopen();
+    else depotPick();
+  }
   function depotClose() {
     DEPOT.urls.forEach((u) => URL.revokeObjectURL(u));
     DEPOT.urls.clear();
@@ -10908,6 +10916,7 @@ html.lang-km body { line-height: 1.55; }
     { menu: 'file', label: 'Envoyer au jeu…', run: () => goTo('send', 'f-token'), words: 'publier github catalogue jeton' },
     { menu: 'file', sep: true },
     { menu: 'file', label: 'Ajouter des photos…', run: () => { showTab('photos'); $('photos-add').click(); }, words: 'images album zip heic jpeg google' },
+    { menu: 'file', label: 'Ouvrir la boîte de dépôt…', run: depotFromMenu, words: 'factory chantrea arrivés objets modèles paquets dossier disque externe' },
     { menu: 'edit', label: 'Annuler', keys: 'Ctrl+Z', run: press('undo'), ok: free('undo') },
     { menu: 'edit', label: 'Rétablir', keys: 'Ctrl+Y', run: press('redo'), ok: free('redo') },
     { menu: 'edit', sep: true },
