@@ -209,7 +209,8 @@ par son hash le remplace quand `scenery.made` diffère).
   "source": "Overture Maps 2026-11-18.0 : OpenStreetMap (ODbL), Microsoft ML Buildings (ODbL), ESA WorldCover 2021 (CC BY 4.0)",
   "cover": {"cell": 16, "x0": -480, "z0": -400, "w": 64, "h": 58, "rle": "12u3c.4f…"},
   "buildings": [[12.4, -30.1, 14.2, 7.5, 104, 6, 1], …],
-  "water": [{"kind": "pond", "ring": [[30.5, -80.2], [41.0, -79.8], …]}, …]}
+  "water": [{"kind": "pond", "ring": [[30.5, -80.2], [41.0, -79.8], …]}, …],
+  "roads": [[1, 4, 0, 52.3, -61.0, 80.1, -75.42, 131.0, -80.5], …]}
 ```
 
 | Champ | Type | Rôle |
@@ -220,10 +221,18 @@ par son hash le remplace quand `scenery.made` diffère).
 | `cover` | objet | La couverture du sol sur une grille alignée sur les axes, en mètres de jeu : `cell` le côté d'une case, `x0`, `z0` le coin (x et z les plus petits), `w` × `h` cases rangées par lignes de z croissant, x croissant dans une ligne. `rle` : la suite des classes, chaque lettre précédée de son nombre de répétitions quand il dépasse 1. Lettres : `u` ville ou village bâti, `c` cultures (rizières), `f` forêt, `g` herbe, `s` broussaille, `b` sol nu, `w` zone humide, `m` mangrove, `a` eau, `.` inconnu. Elle couvre le parcours avec 400 m réels de marge. |
 | `buildings` | tableau | Les bâtiments à moins de 150 m réels du parcours et pas sur la route : `[x, z, longueur, largeur, angle, hauteur, sorte]`. `x`, `z` : le centre, en mètres de jeu (2 décimales). `longueur` ≥ `largeur` : le rectangle qui contient l'emprise, en **mètres réels** (1 décimale). `angle` : direction du grand côté, en degrés de 0 à 179, comptés de l'est vers le nord. `hauteur` : en mètres réels, 0 si inconnue. `sorte` : 0 inconnue, 1 habitation, 2 commerce, 3 bâtiment public, 4 culte, 5 école, 6 industrie ou entrepôt, 7 hôtel. Au plus 8 000, les plus proches du parcours d'abord. |
 | `water` | tableau | Les plans d'eau surfaciques (étangs, lacs, rivières larges, bassins) qui touchent la zone de `cover` : `kind` (`pond`, `lake`, `river`, `reservoir`, `canal`, `water`), `ring` le contour extérieur fermé implicitement, en mètres de jeu (2 décimales), simplifié à 0,5 m de jeu près et coupé au cadre de `cover`. |
+| `roads` | tableau, facultatif | Les rues et routes d'OpenStreetMap à moins de 150 m réels du parcours, **sauf celles qu'il emprunte** : `[classe, surface, pont, x0, z0, x1, z1, …]`, une ligne brisée d'au moins 2 points en mètres de jeu (2 décimales), simplifiée à 0,3 m de jeu près. `classe` : 0 grande route (`motorway`, `trunk`, `primary`, `secondary` et leurs bretelles), 1 rue (`tertiary` et sa bretelle, `unclassified`, `residential`, `living_street`, `road`), 2 desserte (`service`), 3 piste (`track`). `surface` : 0 `asphalt`, 1 `concrete`, 2 `paved`, 3 `gravel`, 4 `dirt`, 5 `sand`, 6 `unknown` (une surface inconnue en ville, case `u` de `cover`, est écrite `paved`). `pont` : 1 sur un pont, 0 au sol ; les tunnels ne sont pas écrits. Une rue qui rejoint ou croise le parcours va jusqu'à son axe : c'est le jeu qui la coupe au bord de sa route. Les chemins piétons, cyclables et sentiers (`footway`, `path`, `cycleway`…) ne sont pas des rues. Au plus 6 000 lignes et 200 000 nombres. |
 
 Les positions sont dans le repère des points (`+x` est, `+z` sud, à l'échelle du
 circuit). Les tailles des bâtiments restent en mètres réels : un jeu choisit ses propres
 modèles et leur espacement à son échelle.
+
+Les rues de `roads` restent dans le jeu comme dans la réalité, aucune n'est retirée,
+mais le parcours reste le seul chemin : le jeu pose chaque rue sur le sol (revêtue ou
+en terre selon `surface`, à la largeur de sa `classe` à l'échelle du jeu), garde ses
+maisons, ses plantes et son décor hors de la chaussée, et ferme chaque débouché sur
+le parcours par une rangée de barrières en travers, quelques mètres après le bord de
+la route. Sans `roads`, le circuit est construit exactement comme avant.
 
 ## Objets posés
 

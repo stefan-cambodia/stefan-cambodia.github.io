@@ -533,6 +533,11 @@ def desktop_run(context, net, errors, base, shots, tmp):
           and "Décor : " in status and "bâtiments" in status and "cultures" in status,
           "the file carries the place's scenery read from Overture Maps (simulated): %d buildings, kinds %s, water %s; « %s »"
           % (len(sc.get("buildings", [])), kinds, [w["kind"] for w in sc.get("water", [])], status[status.find("Décor"):]))
+    roads = sc.get("roads")
+    check(isinstance(roads, list) and len(roads) > 0 and all(len(r) >= 7 and len(r) % 2 == 1 and r[0] in (0, 1, 2, 3) for r in roads)
+          and "rues gardées, fermées par des barrières" in status,
+          "the file carries the streets round the course, from the roads loaded: %d (« %s »)"
+          % (len(roads or []), status[status.find("Décor"):]))
     cells = page.evaluate("(cv) => window.CircuitCore.coverCells(cv).join('')", sc.get("cover"))
     check("c" in cells and "f" in cells and "a" in cells, "its cover grid holds crops, forest and the pond")
     check(len(net.overture_calls) >= 4 and page.locator(".leaflet-roads-pane path, .leaflet-pane canvas").count() > 0,

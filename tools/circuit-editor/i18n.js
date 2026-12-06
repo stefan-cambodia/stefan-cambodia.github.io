@@ -4,6 +4,13 @@
 // A text missing here stays in French. The object library's names are here too.
 window.CIRCUIT_I18N = {
   en: {
+    // The streets round a course, kept in the game and closed off by barriers (step 33, 6 Dec. 2026).
+    "{1} {2} rues gardées, fermées par des barrières au bord du circuit.": "{1} {2} streets kept, closed off by barriers at the circuit's edge.",
+    "{1} {2} rue gardée, fermée par des barrières au bord du circuit.": "{1} {2} street kept, closed off by barriers at the circuit's edge.",
+    "{1} Rues non écrites : {2}.": "{1} Streets not written: {2}.",
+    "le circuit couvre trop de terrain": "the circuit covers too much ground",
+    "OpenStreetMap ne répond pas ({1})": "OpenStreetMap is not answering ({1})",
+    "Décor du lieu : les rues autour du circuit…": "Real-world scenery: the streets around the circuit…",
     // A monument the editor places stands clear of the game's carriageway (step 31, 5 Dec. 2026).
     "Monument écarté de la chaussée du jeu : {1}. À sa place exacte, la route du jeu passerait dessus.": "Monument moved off the game's carriageway: {1}. At its exact place, the game's road would run over it.",
     "Monuments écartés de la chaussée du jeu : {1}. À leur place exacte, la route du jeu passerait dessus.": "Monuments moved off the game's carriageway: {1}. At their exact places, the game's road would run over them.",
@@ -1650,6 +1657,12 @@ window.CIRCUIT_I18N = {
     "✓ Prêt : {1}": "✓ Ready: {1}"
   },
   km: {
+    "{1} {2} rues gardées, fermées par des barrières au bord du circuit.": "{1} ផ្លូវ {2} ត្រូវបានរក្សាទុក និងបិទដោយរបាំងនៅគែមសៀគ្វី។",
+    "{1} {2} rue gardée, fermée par des barrières au bord du circuit.": "{1} ផ្លូវ {2} ត្រូវបានរក្សាទុក និងបិទដោយរបាំងនៅគែមសៀគ្វី។",
+    "{1} Rues non écrites : {2}.": "{1} ផ្លូវមិនបានសរសេរ៖ {2}។",
+    "le circuit couvre trop de terrain": "សៀគ្វីគ្របដណ្ដប់ដីច្រើនពេក",
+    "OpenStreetMap ne répond pas ({1})": "OpenStreetMap មិនឆ្លើយតប ({1})",
+    "Décor du lieu : les rues autour du circuit…": "ទេសភាពពិត៖ ផ្លូវនៅជុំវិញសៀគ្វី…",
     // A monument the editor places stands clear of the game's carriageway (step 31, 5 Dec. 2026).
     "Monument écarté de la chaussée du jeu : {1}. À sa place exacte, la route du jeu passerait dessus.": "បានរំកិលវិមានចេញពីផ្លូវក្នុងហ្គេម៖ {1}។ នៅទីតាំងពិតរបស់វា ផ្លូវក្នុងហ្គេមនឹងកាត់ពីលើវា។",
     "Monuments écartés de la chaussée du jeu : {1}. À leur place exacte, la route du jeu passerait dessus.": "បានរំកិលវិមានចេញពីផ្លូវក្នុងហ្គេម៖ {1}។ នៅទីតាំងពិតរបស់ពួកវា ផ្លូវក្នុងហ្គេមនឹងកាត់ពីលើពួកវា។",

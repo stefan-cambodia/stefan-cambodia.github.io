@@ -3851,6 +3851,19 @@ html.lang-km body { line-height: 1.55; }
     return box.map(function (v) { return v.toFixed(5); }).join(',');
   };
   // Whether `outer` holds `inner`, to within the key's precision.
+  // Whether boxes together cover a box: every point of a 24 x 24 lattice over it
+  // (edges included) lies in one of them.
+  C.areasCover = function (areas, box) {
+    if (!areas || !areas.length) return false;
+    if (areas.some(function (a) { return C.boxCovers(a, box); })) return true;
+    for (var i = 0; i <= 24; i++) {
+      for (var j = 0; j <= 24; j++) {
+        var lat = box[0] + (box[2] - box[0]) * i / 24, lon = box[1] + (box[3] - box[1]) * j / 24;
+        if (!areas.some(function (a) { return C.boxCovers(a, [lat, lon, lat, lon]); })) return false;
+      }
+    }
+    return true;
+  };
   C.boxCovers = function (outer, inner) {
     var e = 1e-5;
     return outer[0] <= inner[0] + e && outer[1] <= inner[1] + e && outer[2] >= inner[2] - e && outer[3] >= inner[3] - e;
@@ -4477,8 +4490,18 @@ html.lang-km body { line-height: 1.55; }
     coverCell: 16,          // game metres
     maxCells: 360000,       // the cell grows past this
     waterTolerance: 0.5,    // game metres: simplification of the shores
-    minWaterArea: 4         // game square metres
+    minWaterArea: 4,        // game square metres
+    streetReach: 150,       // real metres: streets this close to the course are written
+    streetStep: 2,          // game metres between the points a street is cut at
+    streetTolerance: 0.3,   // game metres: simplification of the streets
+    maxStreets: 6000,
+    maxStreetNumbers: 200000
   };
+  // OpenStreetMap classes written as the scenery's streets (FORMAT.md, Décor:
+  // roads): 0 main road, 1 street, 2 service lane, 3 track. Paths, footways and
+  // cycleways are not streets.
+  C.STREET_CLASS = { motorway: 0, motorway_link: 0, trunk: 0, trunk_link: 0, primary: 0, primary_link: 0, secondary: 0, secondary_link: 0,
+    tertiary: 1, tertiary_link: 1, unclassified: 1, residential: 1, living_street: 1, road: 1, service: 2, track: 3 };
 
   // PMTiles v3: the 127-byte header, a directory, the id of a tile.
   function pmU64(b, i) { var v = 0, k; for (k = 7; k >= 0; k--) v = v * 256 + b[i + k]; return v; }
@@ -4737,8 +4760,10 @@ html.lang-km body { line-height: 1.55; }
   // The scenery of a course from its decoded tiles. pts: the course's game
   // points [x, z]; frame { lat, lon, scale, halfRoad }; tiles: { buildings: [{ z,
   // x, y, layers }], base: [...] } (layers from C.mvtDecode); made: an ISO date.
+  // net (optional): { g, course, closed }, the road graph and the course's own
+  // stretches (C.courseStretches): the streets round the course are written too.
   // Returns the `scenery` field of FORMAT.md, and figures for the page in `stats`.
-  C.buildScenery = function (pts, frame, tiles, made) {
+  C.buildScenery = function (pts, frame, tiles, made, net) {
     var S = C.SCENERY, k = frame.scale, enu = C.makeEnu(frame.lat, frame.lon), plan = C.sceneryPlan(pts, frame), box = plan.box;
     // Tile units to game metres.
     function toGame(z, tx, ty, extent) {
@@ -4866,11 +4891,137 @@ html.lang-km body { line-height: 1.55; }
       rle += (run > 1 ? run : '') + cov[i];
       run = 1;
     }
-    return {
+    var out = {
       scenery: { v: C.SCENERY_VERSION, made: made, source: C.SCENERY_SOURCE,
         cover: { cell: cell, x0: x0, z0: z0, w: w, h: h, rle: rle }, buildings: houses, water: water },
       stats: { buildings: houses.length, water: water.length, cells: w * h, cover: count }
     };
+    if (net && net.g) {
+      out.scenery.roads = C.sceneryStreets(net.g, pts, frame, net.course, out.scenery.cover, net.closed);
+      out.stats.roads = out.scenery.roads.length;
+    }
+    return out;
+  };
+
+  // The key of a stretch of road between two OpenStreetMap nodes, either way.
+  function stretchKey(a, b) { return a < b ? a + ':' + b : b + ':' + a; }
+
+  // The stretches a course runs on, by their OpenStreetMap nodes: { keys, partial }.
+  // A stage's first and last stretches are run on only in part (from its start,
+  // to its finish): their other part is a street.
+  C.courseStretches = function (g, line, closed) {
+    var keys = new Set(), partial = new Set(), i, e, n = line && line.seg ? line.seg.length : 0;
+    for (i = 0; i < n; i++) {
+      e = line.seg[i];
+      if (e >= 0 && e < g.edgeA.length) keys.add(stretchKey(g.nodeId[g.edgeA[e]], g.nodeId[g.edgeB[e]]));
+    }
+    if (!closed && n) {
+      [line.seg[0], line.seg[n - 1]].forEach(function (e) {
+        if (e < 0 || e >= g.edgeA.length) return;
+        var k = stretchKey(g.nodeId[g.edgeA[e]], g.nodeId[g.edgeB[e]]);
+        keys.delete(k); partial.add(k);
+      });
+    }
+    return { keys: keys, partial: partial };
+  };
+
+  // Distance from (x, z) to a course of game points [x, z] (closed: a loop), or
+  // Infinity beyond `reach` of every point.
+  C.courseDistance = function (pts, closed) {
+    var G = 32, grid = new Map(), i, n = pts.length, last = closed ? n : n - 1;
+    for (i = 0; i < last; i++) {
+      var a = pts[i], b = pts[(i + 1) % n];
+      for (var gx = Math.floor(Math.min(a[0], b[0]) / G); gx <= Math.floor(Math.max(a[0], b[0]) / G); gx++) {
+        for (var gz = Math.floor(Math.min(a[1], b[1]) / G); gz <= Math.floor(Math.max(a[1], b[1]) / G); gz++) {
+          var key = gx * 1000003 + gz, cell = grid.get(key);
+          if (cell) cell.push(i); else grid.set(key, [i]);
+        }
+      }
+    }
+    return function (x, z, reach) {
+      var best = Infinity, cx = Math.floor(x / G), cz = Math.floor(z / G), r = Math.ceil(reach / G), a, b, list, q, k, ax, az, dx, dz, len2, t, d;
+      for (a = cx - r; a <= cx + r; a++) for (b = cz - r; b <= cz + r; b++) {
+        list = grid.get(a * 1000003 + b);
+        if (!list) continue;
+        for (k = 0; k < list.length; k++) {
+          q = list[k]; ax = pts[q][0]; az = pts[q][1];
+          dx = pts[(q + 1) % n][0] - ax; dz = pts[(q + 1) % n][1] - az; len2 = dx * dx + dz * dz;
+          t = len2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / len2)) : 0;
+          d = Math.hypot(ax + t * dx - x, az + t * dz - z);
+          if (d < best) best = d;
+        }
+      }
+      return best;
+    };
+  };
+
+  // The streets round a course (FORMAT.md, Décor: roads) from a road graph: every
+  // way of a street class, less the stretches the course runs on (course: from
+  // C.courseStretches) and the tunnels, cut where it goes beyond streetReach of
+  // the course, as lines of game metres. A street of unknown surface in town
+  // (cover) is paved. Nearest the course first, within the limits.
+  C.sceneryStreets = function (g, pts, frame, course, cover, closed) {
+    var S = C.SCENERY, k = frame.scale, enu = C.makeEnu(frame.lat, frame.lon), reach = S.streetReach / k, step = S.streetStep;
+    var dist = C.courseDistance(pts, !!closed), near = frame.halfRoad + 1, cells = C.coverCells(cover), keys = course ? course.keys : new Set();
+    var partial = course ? course.partial : new Set(), unknown = C.SURFACES.indexOf('unknown'), paved = C.SURFACES.indexOf('paved');
+    var minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, i;
+    for (i = 0; i < pts.length; i++) {
+      minX = Math.min(minX, pts[i][0]); maxX = Math.max(maxX, pts[i][0]); minZ = Math.min(minZ, pts[i][1]); maxZ = Math.max(maxZ, pts[i][1]);
+    }
+    minX -= reach; maxX += reach; minZ -= reach; maxZ += reach;
+    var gx = new Float64Array(g.lat.length), gz = new Float64Array(g.lat.length), done = new Uint8Array(g.lat.length);
+    function at(n) {
+      if (!done[n]) { var e = enu.forward(g.lat[n], g.lon[n]); gx[n] = e[0] / k; gz[n] = -e[1] / k; done[n] = 1; }
+    }
+    var lines = [];
+    g.ways.forEach(function (w) {
+      var cls = C.STREET_CLASS[w.cls], j, n, inside = false;
+      if (cls === undefined || (w.flags & 2)) return;
+      for (j = 0; j < w.nodes.length; j++) {
+        n = w.nodes[j];
+        if (n < 0) continue;
+        at(n);
+        if (gx[n] >= minX && gx[n] <= maxX && gz[n] >= minZ && gz[n] <= maxZ) inside = true;
+      }
+      if (!inside) return;
+      var cur = null, best = Infinity;
+      function flush() {
+        if (cur && cur.length >= 2) {
+          var line = simplify(cur, S.streetTolerance), surf = w.surface;
+          if (surf === unknown && cells) {
+            var mid = line[line.length >> 1], cx = Math.floor((mid[0] - cover.x0) / cover.cell), cz = Math.floor((mid[1] - cover.z0) / cover.cell);
+            if (cx >= 0 && cz >= 0 && cx < cover.w && cz < cover.h && cells[cz * cover.w + cx] === 'u') surf = paved;
+          }
+          var row = [cls, surf, w.flags & 1 ? 1 : 0];
+          line.forEach(function (p) { row.push(Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100); });
+          lines.push({ d: best, row: row });
+        }
+        cur = null; best = Infinity;
+      }
+      for (j = 0; j + 1 < w.nodes.length; j++) {
+        var a = w.nodes[j], b = w.nodes[j + 1];
+        if (a < 0 || b < 0) { flush(); continue; }
+        var key = stretchKey(g.nodeId[a], g.nodeId[b]);
+        if (keys.has(key)) { flush(); continue; }
+        var part = partial.has(key), len = Math.hypot(gx[b] - gx[a], gz[b] - gz[a]), m = Math.max(1, Math.ceil(len / step)), q;
+        for (q = cur ? 1 : 0; q <= m; q++) {
+          var x = gx[a] + (gx[b] - gx[a]) * q / m, z = gz[a] + (gz[b] - gz[a]) * q / m, d = dist(x, z, reach);
+          if (d > reach || (part && d < near)) { flush(); continue; }
+          if (!cur) cur = [];
+          cur.push([x, z]);
+          best = Math.min(best, d);
+        }
+      }
+      flush();
+    });
+    lines.sort(function (a, b) { return a.d - b.d || a.row[3] - b.row[3] || a.row[4] - b.row[4]; });
+    var out = [], numbers = 0;
+    for (i = 0; i < lines.length && out.length < S.maxStreets; i++) {
+      if (numbers + lines[i].row.length > S.maxStreetNumbers) break;
+      numbers += lines[i].row.length;
+      out.push(lines[i].row);
+    }
+    return out;
   };
 
   // A road whose surface OpenStreetMap does not give is paved where the
@@ -4910,6 +5061,18 @@ html.lang-km body { line-height: 1.55; }
       w = sc.water[i];
       if (!w || typeof w.kind !== 'string' || !Array.isArray(w.ring) || w.ring.length < 3 || w.ring.length > 20000) return false;
       for (r = 0; r < w.ring.length; r++) if (!Array.isArray(w.ring[r]) || w.ring[r].length !== 2 || !fin(w.ring[r][0]) || !fin(w.ring[r][1])) return false;
+    }
+    if (sc.roads !== undefined) {
+      if (!Array.isArray(sc.roads) || sc.roads.length > C.SCENERY.maxStreets) return false;
+      var numbers = 0;
+      for (i = 0; i < sc.roads.length; i++) {
+        r = sc.roads[i];
+        if (!Array.isArray(r) || r.length < 7 || r.length % 2 !== 1 || !r.every(fin)) return false;
+        if (Math.floor(r[0]) !== r[0] || r[0] < 0 || r[0] > 3 || Math.floor(r[1]) !== r[1] || r[1] < 0 || r[1] >= C.SURFACES.length ||
+            (r[2] !== 0 && r[2] !== 1)) return false;
+        numbers += r.length;
+      }
+      if (numbers > C.SCENERY.maxStreetNumbers) return false;
     }
     return true;
   };
@@ -6907,7 +7070,7 @@ html.lang-km body { line-height: 1.55; }
 
   // Overture Maps' archives, read by HTTP ranges: header and directories kept,
   // tiles kept for the session (a course retouched asks only for new ones).
-  const scenery = { archives: {}, tiles: new Map(), last: null };
+  const scenery = { archives: {}, tiles: new Map(), last: null, streetsWhy: '' };
   async function rangeBytes(url, from, length) {
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), SCENERY_WAIT_MS);
     try {
@@ -6970,10 +7133,44 @@ html.lang-km body { line-height: 1.55; }
       exportStatus('Décor laissé de côté : Overture Maps ne répond pas (' + (err && err.name === 'AbortError' ? 'délai dépassé' : err.message) + ').', true);
       return null;
     }
-    const out = C.buildScenery(pts, frame, tiles, nowIso());
-    scenery.last = { stats: out.stats, track: t };
+    const net = await streetGraph(t, pts);
+    const out = C.buildScenery(pts, frame, tiles, nowIso(), net);
+    scenery.last = { stats: out.stats, track: t, streets: net ? '' : scenery.streetsWhy };
     drawScenery(out.scenery, t);
     return out.scenery;
+  }
+  // The road graph the streets round a course are read from, with the course's
+  // own stretches, or null (scenery.streetsWhy says why). The roads loaded on
+  // the map when they reach streetReach beyond the course everywhere; else those
+  // kept on this computer or asked of Overpass, in a graph apart: the map's is
+  // left as it is, so the course the file has is the one on the screen.
+  async function streetGraph(t, pts) {
+    scenery.streetsWhy = '';
+    if (!current.route || !current.route.line) return null;
+    const closed = t.kind === 'loop', course = C.courseStretches(graph, current.route.line, closed);
+    const enu = C.makeEnu(t.origin.lat, t.origin.lon), k = t.scale, pad = C.SCENERY.streetReach + 20;
+    let s = 90, w = 180, n = -90, e = -180;
+    pts.forEach(([x, z]) => {
+      [[pad, pad], [-pad, -pad]].forEach(([dx, dy]) => {
+        const p = enu.inverse(x * k + dx, -z * k + dy);
+        s = Math.min(s, p[0]); n = Math.max(n, p[0]); w = Math.min(w, p[1]); e = Math.max(e, p[1]);
+      });
+    });
+    const box = [s, w, n, e];
+    if (C.areasCover(roads.areas, box)) return { g: graph, course: course, closed: closed };
+    if (C.bboxAreaKm2(box[0], box[1], box[2], box[3]) > OVERPASS_MAX_KM2) { scenery.streetsWhy = 'le circuit couvre trop de terrain'; return null; }
+    try {
+      exportStatus('Décor du lieu : les rues autour du circuit…');
+      const kept = await keptCovering(box, ROADS_FRESH_DAYS);
+      const data = kept ? kept.data : await askOverpass(box, 'Rues autour du circuit');
+      if (!kept) keepRoads(box, data);
+      const g = C.createGraph();
+      C.addOverpass(g, data);
+      return { g: g, course: course, closed: closed };
+    } catch (err) {
+      scenery.streetsWhy = 'OpenStreetMap ne répond pas (' + err.message + ')';
+      return null;
+    }
   }
   // The scenery on the map, light: buildings as their rectangles, water outlined.
   function drawScenery(sc, t) {
@@ -6989,6 +7186,12 @@ html.lang-km body { line-height: 1.55; }
       const pts = [[hl, hw], [-hl, hw], [-hl, -hw], [hl, -hw]].map(([u, v]) => ll(b[0] + u * c - v * s, b[1] - (u * s + v * c)));
       L.polygon(pts, { renderer: roadRenderer, pane: 'roads', interactive: false, color: '#a5462f', weight: 0.5, fillOpacity: 0.35 }).addTo(layers.scenery);
     });
+    // The streets the game keeps, each closed by barriers where it meets the course.
+    (sc.roads || []).forEach((r) => {
+      const line = [];
+      for (let i = 3; i + 1 < r.length; i += 2) line.push(ll(r[i], r[i + 1]));
+      L.polyline(line, { renderer: roadRenderer, pane: 'roads', interactive: false, color: '#5c5f66', weight: 2, opacity: 0.7 }).addTo(layers.scenery);
+    });
   }
   function sceneryLine() {
     const st = scenery.last && scenery.last.stats;
@@ -6997,8 +7200,10 @@ html.lang-km body { line-height: 1.55; }
     const NAMES = { u: 'bâti', c: 'cultures', f: 'forêt', g: 'herbe', s: 'broussaille', b: 'sol nu', w: 'zone humide', m: 'mangrove', a: 'eau' };
     const parts = Object.keys(NAMES).filter((c) => st.cover[c]).sort((a, b) => st.cover[b] - st.cover[a]).slice(0, 4)
       .map((c) => NAMES[c] + ' ' + Math.round(st.cover[c] * 100 / cells) + ' %');
+    const streets = st.roads !== undefined ? ' ' + NUM(st.roads) + (st.roads > 1 ? ' rues gardées, fermées par des barrières au bord du circuit.' : ' rue gardée, fermée par des barrières au bord du circuit.')
+      : scenery.last.streets ? ' Rues non écrites : ' + scenery.last.streets + '.' : '';
     return ' Décor : ' + NUM(st.buildings) + (st.buildings > 1 ? ' bâtiments' : ' bâtiment') + ', ' + st.water + (st.water > 1 ? ' plans d\'eau' : ' plan d\'eau') +
-      (parts.length ? ', sol : ' + parts.join(', ') : '') + '.';
+      (parts.length ? ', sol : ' + parts.join(', ') : '') + '.' + streets;
   }
 
   async function prepareExport() {
