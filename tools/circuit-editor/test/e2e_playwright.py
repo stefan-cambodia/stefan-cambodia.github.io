@@ -2343,6 +2343,106 @@ def factory_run(context, net, errors, base, shots):
     page.close()
 
 
+def update_run(context, net, errors, base, shots):
+    """Published circuits brought up to this computer's recipes in one click: after « Prendre », and under « Circuits publiés »."""
+    print("Published circuits updated with a newer recipe, in one click")
+    saved_files, net.github_files, net.github_conflict_once = net.github_files, {}, False
+    page = new_page(context, errors, base, 1280, 800)
+    page.evaluate("['circuit-editor.recipes', 'circuit-editor.landmarks'].forEach((k) => localStorage.removeItem(k))")
+    page.close()
+    page = new_page(context, errors, base, 1280, 800)
+    # Three circuits on the "site": one with an older scooter, one with a newer one, one without recipes.
+    stage = (HERE / "fixtures" / "sample-stage.cambotrack.json").read_text(encoding="utf-8")
+    texts = page.evaluate("""(src) => { const C = window.CircuitCore, part = (h) => ({ t: 'box', at: [0, 0, 0], size: [1, h, 0.5], color: '#4c4345' });
+        const make = (id, updated, h) => { const t = JSON.parse(src); t.id = id; t.name = 'Circuit ' + id;
+          if (updated) { t.objects = { v: 1, made: '2026-12-01T00:00:00Z', items: [['scooter_e2e', 5, -8, 90, 1]] };
+            t.recipes = { v: 1, kinds: { scooter_e2e: C.cleanRecipe({ name: 'Vieux scooter', hit: 'body', parts: [part(h)], by: 'Chantrea Systems', updated: updated }) } }; }
+          return C.serializeTrack(t); };
+        const tracks = [make('old-one', '2026-12-01T00:00:00Z', 1.2), make('new-one', '2026-12-09T00:00:00Z', 1.4), make('plain-one', '', 0)];
+        const entry = (text, when) => { const t = JSON.parse(text); return Object.assign(C.catalogEntry(t, [10.5, 104.1, 10.6, 104.2], when)); };
+        let cat = null;
+        tracks.forEach((text, i) => { cat = C.updateCatalog(cat, entry(text, '2026-12-0' + (i + 1) + 'T00:00:00Z'), '2026-12-03T00:00:00Z'); });
+        return tracks.concat([C.serializeCatalog(cat)]); }""", stage)
+    for name, text in zip(["tracks/old-one.cambotrack.json", "tracks/new-one.cambotrack.json", "tracks/plain-one.cambotrack.json", "tracks/index.json"], texts):
+        data = text.encode("utf-8")
+        net.github_files[name] = (hashlib.sha1(data).hexdigest(), data)
+    before = {k: v[1].decode("utf-8") for k, v in net.github_files.items()}
+    page.click("#tabbtn-send")
+    page.fill("#f-token", FAKE_TOKEN)
+
+    # « Prendre » a scooter of the Factory (5 Dec.): the circuit with the older one is offered at once, the newer one is left alone.
+    page.click("#tabbtn-objects")
+    page.evaluate(DEPOT_JS, [["scooter_e2e.json", factory_packet("scooter_e2e", "Scooter de la Factory"), None]])
+    page.wait_for_selector("#depot-list li[data-kind=scooter_e2e] button[data-act=take]")
+    net.github_log = []
+    page.locator("#depot-list li[data-kind=scooter_e2e] button[data-act=take]").click()
+    page.wait_for_function("window.circuitEditor.offers.depot.state === 'ready'", timeout=30000)
+    offer = page.inner_text("#depot-offer").replace(" ", " ").replace(" ", " ")
+    found = page.evaluate("window.circuitEditor.offers.depot.found.map(c => c.id)")
+    check(found == ["old-one"] and "Un circuit publié a une version plus ancienne" in offer and "Circuit old-one — Scooter de la Factory" in offer
+          and page.locator("#depot-offer button[data-act=update]").inner_text().replace(" ", " ") == "Mettre à jour « Circuit old-one »"
+          and all(m == "GET" for m, _, _, _, _ in net.github_log),
+          "« Prendre »: the published circuit with an older version is offered at once, nothing written yet (%s)" % found)
+    shot(page, shots, "update-offer.png")
+    net.github_log = []
+    page.locator("#depot-offer button[data-act=update]").click()
+    page.wait_for_function("window.circuitEditor.offers.depot.state === 'done'", timeout=30000)
+    writes = [(m, p.split("/contents/")[-1], json.loads(b)["message"]) for m, p, _, _, b in net.github_log if m != "GET"]
+    check([(m, p) for m, p, _ in writes] == [("PUT", "tracks/old-one.cambotrack.json"), ("PUT", "tracks/index.json")]
+          and writes[0][2] == "Custom tracks: update old-one (newer recipe: scooter_e2e)" and writes[1][2] == "Custom tracks: catalogue entry for old-one",
+          "one click: the circuit's file, then the catalogue (%s)" % [w[2] for w in writes])
+    a, b = json.loads(before["tracks/old-one.cambotrack.json"]), json.loads(net.github_files["tracks/old-one.cambotrack.json"][1])
+    mine = page.evaluate("window.circuitEditor.recipes.local.scooter_e2e")
+    ra, rb = a.pop("recipes"), b.pop("recipes")
+    check(rb == {"v": 1, "kinds": {"scooter_e2e": mine}} and ra != rb and a == b and b["hash"] == hashlib.sha256(canonical_text(b).encode("utf-8")).hexdigest(),
+          "the file carries the Factory's recipe; nothing else changed, the hash stays right")
+    check(net.github_files["tracks/new-one.cambotrack.json"][1].decode("utf-8") == before["tracks/new-one.cambotrack.json"],
+          "the circuit with a newer version is not touched")
+    ca, cb = json.loads(before["tracks/index.json"]), json.loads(net.github_files["tracks/index.json"][1])
+    moved = [e["id"] for e, f in zip(ca["tracks"], cb["tracks"]) if e != f]
+    check(moved == ["old-one"] and cb["tracks"][0]["updated"] > ca["tracks"][0]["updated"] and dict(cb["tracks"][0], updated="") == dict(ca["tracks"][0], updated="")
+          and cb["updated"] == cb["tracks"][0]["updated"], "the catalogue: only that circuit is dated anew, so the games offer it as an update")
+    done = page.inner_text("#depot-offer").replace(" ", " ").replace(" ", " ")
+    check("« Circuit old-one » est mis à jour" in done and "Actualiser" in done, "it says so, and what to do in the game")
+
+    # « Circuits publiés »: everything is up to date now.
+    page.click("#tabbtn-send")
+    page.click("#published-load")
+    page.wait_for_function("window.circuitEditor.offers.published.state === 'none'", timeout=30000)
+    check("Tous les circuits publiés ont les recettes de cet ordinateur" in page.inner_text("#published-offer").replace(" ", " ")
+          and page.locator("#published li.stale").count() == 0, "« Circuits publiés »: nothing older left")
+    # The scooter retouched in the workshop (a later date): both circuits are behind now, marked in the list, updated together.
+    page.evaluate("() => { const r = window.circuitEditor.recipes; r.set.scooter_e2e = Object.assign({}, r.local.scooter_e2e, { name: 'Scooter retouché', updated: '2026-12-10T09:00:00Z' }); }")
+    page.click("#published-load")
+    page.wait_for_function("window.circuitEditor.offers.published.state === 'ready'", timeout=30000)
+    check(sorted(page.evaluate("window.circuitEditor.offers.published.found.map(c => c.id)")) == ["new-one", "old-one"] and page.locator("#published li.stale").count() == 2
+          and "Recette plus récente sur cet ordinateur : Scooter retouché" in page.inner_text("#published").replace(" ", " ")
+          and page.locator("#published-offer button[data-act=update]").inner_text() == "Mettre à jour les 2 circuits",
+          "a recipe retouched on this computer: the two circuits are marked, one button for both")
+    shot(page, shots, "update-published.png")
+    net.github_log = []
+    page.locator("#published-offer button[data-act=update]").click()
+    page.wait_for_function("window.circuitEditor.offers.published.state === 'done'", timeout=30000)
+    writes = [p.split("/contents/")[-1] for m, p, _, _, _ in net.github_log if m == "PUT"]
+    names = [json.loads(net.github_files[p][1])["recipes"]["kinds"]["scooter_e2e"]["name"] for p in ("tracks/old-one.cambotrack.json", "tracks/new-one.cambotrack.json")]
+    check(sorted(writes[:2]) == ["tracks/new-one.cambotrack.json", "tracks/old-one.cambotrack.json"] and writes[2:] == ["tracks/index.json"] and names == ["Scooter retouché"] * 2
+          and "2 circuits sont mis à jour" in page.inner_text("#published-offer").replace(" ", " ") and page.locator("#published li.stale").count() == 0,
+          "both sent, then the catalogue once; the list is read again (%s)" % writes)
+
+    # Without the token: said plainly, nothing asked of GitHub.
+    page.fill("#f-token", "")
+    page.click("#tabbtn-objects")
+    page.evaluate("document.getElementById('depot-done-box').open = true")
+    net.github_log = []
+    page.locator("#depot-done li[data-kind=scooter_e2e] button[data-act=circuits]").click()
+    page.wait_for_function("window.circuitEditor.offers.depot.state === 'error'")
+    check("jeton GitHub" in page.inner_text("#depot-offer") and not net.github_log, "without the token: said where to paste it, nothing asked of GitHub")
+    # The test's scooter leaves the library, as it found it (the language runs count names left in French).
+    page.evaluate("localStorage.removeItem('circuit-editor.recipes')")
+    page.close()
+    net.github_files = saved_files
+
+
 def outage_run(context, net, errors, base, shots):
     print("Services down")
     net.overpass_down = {"overpass-api.de", "maps.mail.ru", "overpass.openstreetmap.fr"}
@@ -2611,6 +2711,7 @@ def main():
             libsearch_run(context, net, errors, base, args.screenshots)
             recipes_run(context, net, errors, base, args.screenshots, tmp)
             factory_run(context, net, errors, base, args.screenshots)
+            update_run(context, net, errors, base, args.screenshots)
             outage_run(context, net, errors, base, args.screenshots)
             lang_run(context, net, errors, base, args.screenshots)
         finally:

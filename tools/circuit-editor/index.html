@@ -280,6 +280,15 @@ kbd { padding: 0 4px; border: 1px solid var(--line); border-radius: 4px; font: i
 .depot .buttons { display: flex; flex-wrap: wrap; gap: 6px; }
 .depot .btn { min-height: 36px; }
 .depot-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.offer { margin: 8px 0; padding: 6px 10px; border: 1px solid var(--accent); border-left-width: 4px; border-radius: var(--radius); background: var(--paper-soft); }
+.offer.is-none, .offer.is-checking, .offer.is-busy { border-color: var(--line); }
+.offer.is-done { border-color: var(--ok); }
+.offer.is-error { border-color: var(--bad); }
+.offer p { margin: 2px 0 4px; }
+.offer ul { margin: 0 0 6px; padding-left: 18px; }
+.offer .buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+#published li .info small.stale { color: var(--accent); white-space: normal; }
+#published li.stale { border-color: var(--accent); }
 .depot-list:empty { display: none; }
 .depot-list li { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 8px; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius); }
 .depot-list li.done { opacity: .85; }
@@ -916,6 +925,7 @@ html.lang-km body { line-height: 1.55; }
             <button type="button" id="depot-read" class="btn" hidden>Relire</button>
             <button type="button" id="depot-close" class="btn" hidden>Fermer</button>
           </div>
+          <div id="depot-offer" class="offer" role="status" aria-live="polite" hidden></div>
           <ul id="depot-list" class="depot-list" aria-label="Objets arrivés de la Factory"></ul>
           <details id="depot-done-box" class="help" hidden><summary>Déjà pris ou refusés <span id="depot-done-count" class="muted"></span></summary>
             <ul id="depot-done" class="depot-list" aria-label="Objets déjà pris ou refusés"></ul></details>
@@ -1019,6 +1029,7 @@ html.lang-km body { line-height: 1.55; }
         <p class="note">Ce que le catalogue du site propose aux jeux. Retirer un circuit enlève sa ligne du catalogue et son
           fichier du site : les jeux ne le proposent plus au téléchargement, ceux qui l'ont déjà le gardent.</p>
         <button type="button" id="published-load" class="btn small">Afficher les circuits publiés</button>
+        <div id="published-offer" class="offer" role="status" aria-live="polite" hidden></div>
         <ul id="published" class="circuits" aria-label="Circuits publiés"></ul>
         <p id="published-status" class="note" role="status" aria-live="polite"></p>
 
@@ -3736,6 +3747,34 @@ html.lang-km body { line-height: 1.55; }
     if (!t || !t.recipes || t.recipes.v !== C.RECIPES_VERSION) return {};
     return C.cleanRecipes(t.recipes.kinds, true);
   };
+  // A published circuit brought up to this computer's recipes (« Mettre à jour
+  // les circuits publiés »): text, the file as the site has it; library, id ->
+  // recipe; only, the ids to look at (null: all). A recipe of the file is
+  // replaced only by one changed later (`updated`), never by an older one, and
+  // nothing else of the file moves: recipes are outside the hash, the road and
+  // its hash stay. { text, kinds: [{ id, name }] }, or null when nothing is newer
+  // or the text is not a circuit with recipes.
+  C.recipeUpdate = function (text, library, only) {
+    var t, kinds, ids, out = {}, changed = [], i, id, have, mine;
+    function when(r) { var v = r && typeof r.updated === 'string' ? Date.parse(r.updated) : NaN; return isFinite(v) ? v : -Infinity; }
+    try { t = JSON.parse(text); } catch (e) { return null; }
+    if (!t || typeof t !== 'object' || t.format !== C.FORMAT || !t.recipes || t.recipes.v !== C.RECIPES_VERSION) return null;
+    kinds = t.recipes.kinds;
+    if (!kinds || typeof kinds !== 'object' || Array.isArray(kinds) || !library || typeof library !== 'object') return null;
+    ids = Object.keys(kinds);
+    for (i = 0; i < ids.length; i++) {
+      id = ids[i]; have = kinds[id]; out[id] = have;
+      if (only && only.indexOf(id) < 0) continue;
+      if (!Object.prototype.hasOwnProperty.call(library, id)) continue;
+      mine = C.cleanRecipe(library[id]);
+      if (!mine || when(mine) <= when(have) || JSON.stringify(mine) === JSON.stringify(have)) continue;
+      out[id] = mine;
+      changed.push({ id: id, name: mine.name || id });
+    }
+    if (!changed.length) return null;
+    t.recipes = { v: t.recipes.v, kinds: out };
+    return { text: C.serializeTrack(t), kinds: changed };
+  };
   // Two sets of recipes as one: for an id both have, the one changed last
   // (`updated`; one without a date is the older), `extra` at equal dates.
   C.mergeRecipes = function (base, extra) {
@@ -3803,6 +3842,21 @@ html.lang-km body { line-height: 1.55; }
     var tracks = cat.tracks.slice();
     for (i = 0; i < tracks.length; i++) if (tracks[i] && tracks[i].id === entry.id) { tracks[i] = entry; found = true; }
     if (!found) tracks.push(entry);
+    return { format: C.CATALOG_FORMAT, version: 1, updated: updated, tracks: tracks };
+  };
+
+  // The catalogue with the entries `ids` dated `updated` and nothing else
+  // changed: their circuits were sent again (new recipes), the games offer them
+  // as updates. Throws as updateCatalog does.
+  C.touchCatalog = function (catalog, ids, updated) {
+    if (!catalog || typeof catalog !== 'object' || catalog.format !== C.CATALOG_FORMAT || !Array.isArray(catalog.tracks)) throw new Error('bad_catalog');
+    var tracks = catalog.tracks.map(function (e) {
+      if (!e || ids.indexOf(e.id) < 0) return e;
+      var o = {}, k;
+      for (k in e) if (Object.prototype.hasOwnProperty.call(e, k)) o[k] = k === 'updated' ? updated : e[k];
+      if (!o.updated) o.updated = updated;
+      return o;
+    });
     return { format: C.CATALOG_FORMAT, version: 1, updated: updated, tracks: tracks };
   };
 
@@ -8140,6 +8194,8 @@ html.lang-km body { line-height: 1.55; }
       setText(status, err.message);
     }
     renderPublished();
+    // Which of them carry an older version of a recipe of this computer.
+    if (keep !== true && published.tracks && published.tracks.length) await offerCheck(offers.published, null, true);
   }
   function renderPublished() {
     const list = $('published');
@@ -8153,6 +8209,11 @@ html.lang-km body { line-height: 1.55; }
       const when = isFinite(Date.parse(e.updated)) ? new Date(e.updated).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
       const kind = e.kind === 'stage' ? 'Spéciale' : 'Boucle';
       info.appendChild(make('small', '', typo(km && when ? kind + ' · ' + km + ' · envoyé le ' + when : kind)));
+      const stale = offers.published.state === 'ready' && offers.published.found.find((c) => c.id === e.id);
+      if (stale) {
+        li.classList.add('stale');
+        info.appendChild(make('small', 'stale', 'Recette plus récente sur cet ordinateur : ' + stale.kinds.map((k) => k.name).join(', ')));
+      }
       li.appendChild(info);
       if (published.asking === e.id) {
         li.classList.add('asking');
@@ -8202,6 +8263,135 @@ html.lang-km body { line-height: 1.55; }
       setText(status, err.message);
     }
     await loadPublished(true).catch(() => {});
+  }
+
+  // « Mettre à jour les circuits publiés »: the circuits of the catalogue whose
+  // file carries an older version of a recipe of this computer (a packet of the
+  // Factory taken again, a recipe retouched in the workshop) are sent again with
+  // the newer one, nothing else of their file changed (same road, same hash),
+  // then their catalogue entries are dated anew: the games offer them as
+  // updates. One offer under « Arrivés de la Factory » (that packet's recipe
+  // only), one under « Circuits publiés » (every recipe).
+  function makeOffer(box) { return { box: box, only: null, state: 'idle', found: [], text: '', unread: '' }; }   // state: idle | checking | ready | busy | done | none | error
+  const offers = { depot: makeOffer('depot-offer'), published: makeOffer('published-offer') };
+  // { found: [{ id, name, kinds: [{ id, name }] }], unread: [names] }
+  async function staleCircuits(token, only) {
+    const cur = await githubRead(TRACKS_DIR + '/' + CATALOG_FILE, token, true);
+    let cat = null;
+    if (cur) { try { cat = JSON.parse(cur.text); } catch (e) { cat = null; } }
+    const entries = cat && Array.isArray(cat.tracks) ? cat.tracks.filter((e) => e && C.isValidId(e.id)) : [];
+    const found = [], unread = [];
+    for (const e of entries) {
+      const name = typeof e.name === 'string' && e.name ? e.name : e.id;
+      let f = null;
+      try { f = await githubRead(TRACKS_DIR + '/' + e.id + '.cambotrack.json', token, true); } catch (err) {
+        // Only a file too big for the API is skipped (and named); anything else stops the search.
+        if (!/trop gros/.test(err.message)) throw err;
+        unread.push(name);
+        continue;
+      }
+      const u = f && C.recipeUpdate(f.text, recipeUi.set, only);
+      if (u) found.push({ id: e.id, name: name, kinds: u.kinds });
+    }
+    return { found: found, unread: unread };
+  }
+  // Each file read again just before it is written: one brought up to date in
+  // the meantime is left as it is. The catalogue last, once.
+  async function updateCircuits(token, found, only, say) {
+    const done = [];
+    for (const c of found) {
+      say('Mise à jour de « ' + c.name + ' »…');
+      const path = TRACKS_DIR + '/' + c.id + '.cambotrack.json';
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const f = await githubRead(path, token, true), u = f && C.recipeUpdate(f.text, recipeUi.set, only);
+        if (!u) break;
+        const r = await githubWrite(path, token, u.text, f.sha, 'Custom tracks: update ' + c.id + ' (newer recipe' + (u.kinds.length > 1 ? 's' : '') + ': ' + u.kinds.map((k) => k.id).join(', ') + ')');
+        if (r.ok) { done.push(c); break; }
+        if ((r.status === 409 || r.status === 422) && attempt === 0) continue;
+        throw githubError(r.status, path, r.text);
+      }
+    }
+    if (!done.length) return done;
+    say('Mise à jour du catalogue…');
+    const when = nowIso(), ids = done.map((c) => c.id);
+    await githubPut(TRACKS_DIR + '/' + CATALOG_FILE, token, true, (existing) => {
+      let cat = null;
+      if (existing) { try { cat = JSON.parse(existing.text); } catch (e) { cat = null; } }
+      try { return C.serializeCatalog(C.touchCatalog(cat, ids, when)); } catch (e) {
+        throw new Error('Le fichier ' + TRACKS_DIR + '/' + CATALOG_FILE + ' du site n\'est pas un catalogue : il n\'a pas été touché. Les circuits, eux, sont envoyés : renvoyez-les depuis « Mes circuits » pour que les jeux les proposent.');
+      }
+    }, () => 'Custom tracks: catalogue entr' + (ids.length > 1 ? 'ies' : 'y') + ' for ' + ids.join(', '));
+    return done;
+  }
+  // quiet: no token, no word (after « Prendre »: the offer is only a help).
+  // label: the name of the one recipe looked at (the drop box).
+  async function offerCheck(o, only, quiet, label) {
+    const token = $('f-token').value.trim();
+    o.only = only; o.found = []; o.unread = '';
+    if (!token) {
+      o.state = quiet ? 'idle' : 'error';
+      o.text = 'Collez d\'abord le jeton GitHub dans l\'onglet Envoi : les circuits publiés se lisent et s\'écrivent sur GitHub.';
+      renderOffer(o);
+      return;
+    }
+    o.state = 'checking';
+    o.text = label ? 'Recherche des circuits publiés qui ont une version plus ancienne de « ' + label + ' »…' : 'Recherche des circuits publiés qui ont une version plus ancienne d\'une recette de cet ordinateur…';
+    renderOffer(o);
+    try {
+      const r = await staleCircuits(token, only), n = r.found.length;
+      o.found = r.found;
+      o.state = n ? 'ready' : 'none';
+      o.text = n === 1 ? 'Un circuit publié a une version plus ancienne :'
+        : n ? NUM(n) + ' circuits publiés ont une version plus ancienne :'
+        : label ? 'Aucun circuit publié n\'a une version plus ancienne de « ' + label + ' ».' : 'Tous les circuits publiés ont les recettes de cet ordinateur, ou des plus récentes.';
+      if (r.unread.length) o.unread = 'Illisibles ici (plus de 1 Mo) : ' + r.unread.join(', ') + '.';
+    } catch (err) {
+      o.state = 'error'; o.text = err.message;
+    }
+    renderOffer(o);
+    if (o === offers.published) renderPublished();
+  }
+  async function offerRun(o) {
+    const token = $('f-token').value.trim();
+    if (!token) { o.state = 'error'; o.text = 'Collez d\'abord le jeton GitHub dans l\'onglet Envoi : les circuits publiés se lisent et s\'écrivent sur GitHub.'; renderOffer(o); return; }
+    const found = o.found;
+    o.state = 'busy'; renderOffer(o);
+    try {
+      const done = await updateCircuits(token, found, o.only, (text) => { o.text = text; renderOffer(o); });
+      o.found = [];
+      o.state = done.length ? 'done' : 'none';
+      o.text = done.length === 1 ? '« ' + done[0].name + ' » est mis à jour. Dans le jeu : « Circuits perso → Actualiser ». GitHub peut mettre jusqu\'à 5 minutes.'
+        : done.length ? NUM(done.length) + ' circuits sont mis à jour : ' + done.map((c) => c.name).join(', ') + '. Dans le jeu : « Circuits perso → Actualiser ». GitHub peut mettre jusqu\'à 5 minutes.'
+        : 'Rien à envoyer : ces circuits ont été mis à jour entre-temps.';
+    } catch (err) {
+      o.state = 'error'; o.text = err.message;
+    }
+    renderOffer(o);
+    if (published.tracks) await loadPublished(true).catch(() => {});
+  }
+  function renderOffer(o) {
+    const box = $(o.box);
+    if (!box) return;
+    box.textContent = '';
+    box.hidden = o.state === 'idle';
+    box.className = 'offer is-' + o.state;
+    if (o.state === 'idle') return;
+    box.appendChild(make('p', 'note' + (o.state === 'error' ? ' bad' : ''), o.text));
+    if (o.unread && (o.state === 'ready' || o.state === 'none')) box.appendChild(make('p', 'note bad', o.unread));
+    if (o.state === 'ready') {
+      const ul = make('ul');
+      // Names only (data, not translated): the circuit, then its recipes that will change.
+      o.found.forEach((c) => { const li = make('li'); li.textContent = c.name + ' — ' + c.kinds.map((k) => k.name).join(', '); li.dataset.id = c.id; ul.appendChild(li); });
+      box.appendChild(ul);
+    }
+    if (o.state === 'checking' || o.state === 'busy') return;
+    const acts = make('div', 'buttons');
+    const button = (text, act, cls, run) => { const b = make('button', 'btn small' + (cls ? ' ' + cls : ''), text); b.type = 'button'; b.dataset.act = act; b.addEventListener('click', run); acts.appendChild(b); };
+    if (o.state === 'ready') {
+      button(o.found.length === 1 ? 'Mettre à jour « ' + o.found[0].name + ' »' : 'Mettre à jour les ' + NUM(o.found.length) + ' circuits', 'update', 'primary', () => offerRun(o));
+      button('Plus tard', 'later', '', () => { o.state = 'idle'; renderOffer(o); });
+    } else button('Fermer', 'close', '', () => { o.state = 'idle'; renderOffer(o); });
+    box.appendChild(acts);
   }
 
   async function onSend() {
@@ -10756,6 +10946,8 @@ html.lang-km body { line-height: 1.55; }
     } finally { DEPOT.busy = false; }
     await depotLoad();
     refresh();
+    // The circuits already published with an older version of it: offered at once.
+    if (recipeUi.local[id] && recipeUi.local[id].updated === p.recipe.updated) await offerCheck(offers.depot, [id], true, p.name);
   }
   async function depotRefuse(e, reason) {
     if (DEPOT.busy) return;
@@ -10812,7 +11004,10 @@ html.lang-km body { line-height: 1.55; }
       button('Prendre', () => depotTake(e, false), 'primary').dataset.act = 'take';
       button('Refuser…', () => { DEPOT.ask = { file: e.file, mode: 'refuse', text: 'Pourquoi le refuser ? La Factory lira cette raison.' }; renderDepot(); }).dataset.act = 'refuse';
     } else {
-      if (p.status === 'taken' && isRecipe(p.kind)) button('Poser', () => arm(p.kind)).dataset.act = 'place';
+      if (p.status === 'taken' && isRecipe(p.kind)) {
+        button('Poser', () => arm(p.kind)).dataset.act = 'place';
+        button('Mettre à jour les circuits publiés…', () => offerCheck(offers.depot, [p.kind], false, p.name)).dataset.act = 'circuits';
+      }
       button(p.status === 'taken' ? 'Prendre à nouveau' : 'Prendre', () => depotTake(e, false)).dataset.act = 'take';
     }
     what.appendChild(acts);
@@ -11500,7 +11695,7 @@ html.lang-km body { line-height: 1.55; }
     // For the end-to-end test and for the console.
     window.circuitEditor = { lang: LANG, tr: tr, i18nMissing: () => Array.from(trMissing), map: map, graph: graph, state: state, current: current, probe: probe, prepareExport: prepareExport, refresh: refresh, objUi: objUi, recipes: recipeUi, shop: shop,
       geomedia: GEO, useGeomedia: (dir) => geoUse(dir, false), requests: reqUi, loadRequests: loadRequests,
-      depot: DEPOT, useDepot: (dir) => depotUse(dir, false), landmarks: loadLandmarks, snap: snapUi, snapRun: snapRun, monuments: monUi,
+      depot: DEPOT, useDepot: (dir) => depotUse(dir, false), landmarks: loadLandmarks, snap: snapUi, snapRun: snapRun, monuments: monUi, offers: offers,
       forgetScenery: () => { scenery.archives = {}; scenery.tiles.clear(); } };
   }
 
