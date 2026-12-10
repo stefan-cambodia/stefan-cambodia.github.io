@@ -4,6 +4,13 @@
 // A text missing here stays in French. The object library's names are here too.
 window.CIRCUIT_I18N = {
   en: {
+    // The streets round a course, kept in the game and closed off by barriers (step 33, 6 Dec. 2026).
+    "{1} {2} rues gardées, fermées par des barrières au bord du circuit.": "{1} {2} streets kept, closed off by barriers at the circuit's edge.",
+    "{1} {2} rue gardée, fermée par des barrières au bord du circuit.": "{1} {2} street kept, closed off by barriers at the circuit's edge.",
+    "{1} Rues non écrites : {2}.": "{1} Streets not written: {2}.",
+    "le circuit couvre trop de terrain": "the circuit covers too much ground",
+    "OpenStreetMap ne répond pas ({1})": "OpenStreetMap is not answering ({1})",
+    "Décor du lieu : les rues autour du circuit…": "Real-world scenery: the streets around the circuit…",
     // Published circuits brought up to this computer's recipes in one click (10 Dec. 2026).
     "Mettre à jour les circuits publiés…": "Update the published circuits…",
     "Recherche des circuits publiés qui ont une version plus ancienne de « {1} »…": "Looking for published circuits that have an older version of “{1}”…",
@@ -1669,6 +1676,12 @@ window.CIRCUIT_I18N = {
     "✓ Prêt : {1}": "✓ Ready: {1}"
   },
   km: {
+    "{1} {2} rues gardées, fermées par des barrières au bord du circuit.": "{1} ផ្លូវ {2} ត្រូវបានរក្សាទុក និងបិទដោយរបាំងនៅគែមសៀគ្វី។",
+    "{1} {2} rue gardée, fermée par des barrières au bord du circuit.": "{1} ផ្លូវ {2} ត្រូវបានរក្សាទុក និងបិទដោយរបាំងនៅគែមសៀគ្វី។",
+    "{1} Rues non écrites : {2}.": "{1} ផ្លូវមិនបានសរសេរ៖ {2}។",
+    "le circuit couvre trop de terrain": "សៀគ្វីគ្របដណ្ដប់ដីច្រើនពេក",
+    "OpenStreetMap ne répond pas ({1})": "OpenStreetMap មិនឆ្លើយតប ({1})",
+    "Décor du lieu : les rues autour du circuit…": "ទេសភាពពិត៖ ផ្លូវនៅជុំវិញសៀគ្វី…",
     // Published circuits brought up to this computer's recipes in one click (10 Dec. 2026).
     "Mettre à jour les circuits publiés…": "ធ្វើបច្ចុប្បន្នភាពសៀគ្វីដែលបានផ្សាយ…",
     "Recherche des circuits publiés qui ont une version plus ancienne de « {1} »…": "កំពុងស្វែងរកសៀគ្វីដែលបានផ្សាយ ដែលមានកំណែចាស់ជាងរបស់ «{1}»…",

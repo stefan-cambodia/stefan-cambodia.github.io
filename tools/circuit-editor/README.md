@@ -409,6 +409,11 @@ parcours le décor du lieu réel et l'écrit dans le fichier (champ `scenery`,
 - l'**eau** : étangs, lacs, rivières larges, avec leur contour ;
 - la **couverture du sol** sur une grille, 400 m réels autour du parcours : bâti,
   cultures, forêt, herbe, broussaille, sol nu, zone humide, mangrove, eau.
+- les **rues** d'OpenStreetMap à moins de 150 m réels du parcours, sauf celles qu'il
+  emprunte : leur tracé, leur classe (grande route, rue, desserte, piste) et leur
+  revêtement. Aucune n'est retirée, comme dans la réalité ; le jeu les pose au sol et
+  ferme chacune par une rangée de barrières là où elle rejoint le circuit, qui reste le
+  seul chemin.
 
 Les données viennent d'**Overture Maps** (version 2026-11-18.0) : les bâtiments
 d'OpenStreetMap et de Microsoft (beaucoup plus complets qu'OpenStreetMap seul au
@@ -417,16 +422,21 @@ l'eau et l'usage du sol d'OpenStreetMap, la couverture du sol d'ESA WorldCover. 
 les publie en deux archives (`buildings.pmtiles`, 181 Go, et `base.pmtiles`) que
 l'éditeur lit par petits morceaux (requêtes HTTP « Range ») : pour un circuit de ville,
 deux tuiles et un demi-mégaoctet, en deux secondes. Les tuiles lues restent en mémoire
-tant que la page est ouverte.
+tant que la page est ouverte. Les rues viennent des routes OpenStreetMap chargées sur
+la carte quand elles couvrent les 150 m autour du parcours ; sinon de celles gardées sur
+cet ordinateur ou d'une demande à Overpass, dans un graphe à part : le tracé à l'écran
+ne bouge pas.
 
-Le décor apparaît sur la carte (bâtiments en brun, eau en bleu) et la ligne d'export le
-résume : « Décor : 237 bâtiments, 5 plans d'eau, sol : bâti 66 %, eau 26 %… ». La case
+Le décor apparaît sur la carte (bâtiments en brun, eau en bleu, rues en gris) et la ligne
+d'export le résume : « Décor : 237 bâtiments, 5 plans d'eau, sol : bâti 66 %, eau 26 %…
+88 rues gardées, fermées par des barrières au bord du circuit. ». La case
 « Décor du lieu réel » (onglet Réglages) le retire du fichier. Si Overture ne répond pas,
 le fichier part sans décor et la ligne d'export le dit. Au-delà de 160 tuiles (un très
 long circuit), le décor est laissé de côté.
 
 Le décor n'entre pas dans le hash. Un jeu qui ne le connaît pas construit son décor
-habituel. 3D Buggy le construit (bâtiments, eau, sol) : voir `docs/CUSTOM_TRACKS.md` du jeu.
+habituel. 3D Buggy le construit (bâtiments, eau, sol, rues et leurs barrières) : voir
+`docs/CUSTOM_TRACKS.md` du jeu.
 
 ## Les objets posés
 
@@ -1014,7 +1024,7 @@ que depuis le lancement.
 ## Tests
 
 ```sh
-node --test tools/circuit-editor/test/                 # 207 tests, sans dépendance (essayé avec Node 26)
+node --test tools/circuit-editor/test/                 # 210 tests, sans dépendance (essayé avec Node 26)
 python3 tools/circuit-editor/test/e2e_playwright.py    # un navigateur, réseau simulé
 node tools/circuit-editor/test/make-fixtures.mjs       # réécrit les fichiers d'exemple
 ```

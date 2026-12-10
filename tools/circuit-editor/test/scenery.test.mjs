@@ -214,3 +214,89 @@ test('paveTown: a road of unknown surface is paved where the land is built on, a
   assert.equal(t.hash, C.trackHash(t));
   assert.equal(C.paveTown(t, null), 0);
 });
+
+/* ------------------------------------------------------------- the streets */
+
+// An Overpass answer drawn in real metres east and north of the loop's start:
+// ways of [highway, [[e, n]…], more tags], node ids shared where points are.
+function overpassOf(ways) {
+  const ids = new Map(), elements = [];
+  let next = 1;
+  const node = ([e, n]) => {
+    const key = e + ',' + n;
+    if (!ids.has(key)) {
+      const [lat, lon] = enu.inverse(e, n);
+      ids.set(key, next);
+      elements.push({ type: 'node', id: next++, lat, lon });
+    }
+    return ids.get(key);
+  };
+  ways.forEach(([highway, pts, tags], i) => elements.push({ type: 'way', id: 1000 + i, nodes: pts.map(node), tags: { highway, ...(tags || {}) } }));
+  return { elements };
+}
+
+test('sceneryStreets: the streets round the course, less its own, cut beyond reach', () => {
+  const g = C.createGraph();
+  C.addOverpass(g, overpassOf([
+    // The loop's south side (game z = 0, x 0 to 400), the course's own road.
+    ['primary', [[0, 0], [250, 0], [500, 0], [750, 0], [1000, 0]]],
+    // A street from the course north for 400 m real: kept up to 150 m real (60 m of game).
+    ['residential', [[500, 0], [500, 200], [500, 400]]],
+    // A track on a bridge south of the course, within reach.
+    ['track', [[300, -100], [400, -100]], { bridge: 'yes' }],
+    // Not streets: a footway, a tunnel; too far: a street 2 km south.
+    ['footway', [[600, -50], [700, -50]]],
+    ['service', [[600, -60], [700, -60]], { tunnel: 'yes' }],
+    ['residential', [[0, -2000], [500, -2000]]],
+    // A street of unknown surface in the homes west of the start (built on): paved.
+    ['residential', [[-100, -100], [-100, 100]]],
+  ]));
+  const own = [];
+  for (let e = 0; e < g.edgeA.length; e++) if (g.ways[g.edgeWay[e]].cls === 'primary') own.push(e);
+  const course = C.courseStretches(g, { seg: own }, true);
+  assert.equal(course.keys.size, 4); assert.equal(course.partial.size, 0);
+  const { scenery: sc, stats } = C.buildScenery(LOOP, FRAME, sceneryTiles(), 'x', { g, course, closed: true });
+  const roads = sc.roads;
+  assert.equal(stats.roads, roads.length);
+  assert.deepEqual(plain(roads.map((r) => r.slice(0, 3)).sort()), [[1, 2, 0], [1, 6, 0], [3, 4, 1]], 'street in town paved, street in the crops unknown, track on its bridge');
+  const north = roads.find((r) => r[0] === 1 && r[1] === 6);
+  assert.equal(north.length, 7, 'a straight street: its two ends');
+  near(north[3], 200, 0.01, 'x'); near(north[4], 0, 0.01, 'from the course\'s axis');
+  near(north[5], 200, 0.01); near(north[6], -60, 2, 'to 150 m real north (z < 0)');
+  const town = roads.find((r) => r[1] === 2);
+  near(town[3], -40, 0.01); near(Math.min(town[4], town[6]), -40, 0.01); near(Math.max(town[4], town[6]), 40, 0.01);
+  assert.ok(roads.every((r) => r.slice(3).every((v) => Math.round(v * 100) / 100 === v)), 'two decimals');
+  assert.ok(C.sceneryOk(sc));
+  const schema = readSchema();
+  assert.deepEqual(validateSchema({ ...schema, required: [] }, { scenery: plain(sc) }), []);
+  // Without the graph: no roads at all, the scenery as before.
+  const before = C.buildScenery(LOOP, FRAME, sceneryTiles(), 'x');
+  assert.equal(before.scenery.roads, undefined);
+  assert.deepEqual(plain(before.scenery), plain({ ...sc, roads: undefined, made: 'x' }), 'the rest unchanged');
+  // A stage: its first and last stretches are run on only in part; the rest beyond its ends is a street.
+  const stage = C.courseStretches(g, { seg: own.slice(1, 3) }, false);
+  assert.equal(stage.keys.size, 0); assert.equal(stage.partial.size, 2);
+  const part = C.sceneryStreets(g, LOOP.slice(10, 30), FRAME, stage, sc.cover, false);
+  const main = part.filter((r) => r[0] === 0);
+  assert.ok(main.length >= 1, 'the primary beyond the stage\'s ends');
+  // (Up to the stage's axis at its start, x = 100; from 6.5 m beyond its finish at x = 290.)
+  for (const r of main) for (let i = 3; i < r.length; i += 2) assert.ok(r[i] <= 100 || r[i] >= 296, `not on the stage: ${r[i]}`);
+  assert.ok(main.some((r) => r.some((v, i) => i >= 3 && i % 2 === 1 && v > 296 && v < 300)), 'the finish\'s own stretch beyond it');
+});
+
+test('sceneryOk: streets that are not well formed are flagged', () => {
+  const { scenery: sc } = C.buildScenery(LOOP, FRAME, sceneryTiles(), 'x');
+  for (const roads of [{}, [[1, 0, 0, 1, 2]], [[1, 0, 0, 1, 2, 3]], [[4, 0, 0, 1, 2, 3, 4]], [[1, 7, 0, 1, 2, 3, 4]], [[1, 0, 2, 1, 2, 3, 4]],
+    [[1.5, 0, 0, 1, 2, 3, 4]], [[1, 0, 0, 1, 2, 3, NaN]], [[1, 0, 0, 1, 2, 3, '4']]]) {
+    assert.equal(C.sceneryOk({ ...sc, roads }), false, JSON.stringify(roads));
+  }
+  assert.ok(C.sceneryOk({ ...sc, roads: [] }));
+  assert.ok(C.sceneryOk({ ...sc, roads: [[0, 0, 0, 1, 2, 3, 4], [3, 6, 1, 1, 2, 3, 4, 5, 6]] }));
+});
+
+test('areasCover: boxes that cover a box together', () => {
+  assert.ok(C.areasCover([[0, 0, 1, 2]], [0.2, 0.2, 0.8, 1.8]));
+  assert.ok(C.areasCover([[0, 0, 1, 1], [0, 1, 1, 2]], [0.2, 0.2, 0.8, 1.8]), 'two halves');
+  assert.equal(C.areasCover([[0, 0, 1, 1], [0, 1.1, 1, 2]], [0.2, 0.2, 0.8, 1.8]), false, 'a gap between them');
+  assert.equal(C.areasCover([], [0, 0, 1, 1]), false);
+});
