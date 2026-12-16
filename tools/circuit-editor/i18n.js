@@ -5,6 +5,8 @@
 window.CIRCUIT_I18N = {
   en: {
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
+    "Enrochement de bord de mer": "Seaside rock armour",
+    "Bordure jaune et noire": "Yellow and black kerb",
     "Kep : le bord de mer": "Kep: the seaside",
     "Filao": "Casuarina",
     "Filao (grand)": "Casuarina (tall)",
@@ -1748,6 +1750,8 @@ window.CIRCUIT_I18N = {
   },
   km: {
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
+    "Enrochement de bord de mer": "ថ្មការពារមាត់សមុទ្រ",
+    "Bordure jaune et noire": "ចិញ្ចើមផ្លូវលឿងខ្មៅ",
     "Kep : le bord de mer": "កែប៖ មាត់សមុទ្រ",
     "Filao": "ដើមស្រល់",
     "Filao (grand)": "ដើមស្រល់ (ខ្ពស់)",
