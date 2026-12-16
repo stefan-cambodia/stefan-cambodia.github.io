@@ -3095,6 +3095,20 @@
      "ទំព័រនេះតាមទាន់កម្មវិធីគូរ ពីថ្ងៃទី 28 ខែវិច្ឆិកា ដល់ថ្ងៃទី 4 ខែធ្នូ ឆ្នាំ 2026៖ ការផ្ញើពិតលើកដំបូង និងការដកចេញ ដែលវាស់លើគេហទំព័រ និងលើទូរស័ព្ទ ទ្វារ និងស្ពានលោតដែលដាក់ដោយដៃ វគ្គរវាងទីកន្លែងពីរ វិមាន និងបណ្ណាល័យមេឌៀដែលចែករំលែកជាមួយ phlov វត្ថុដែលកែតម្រូវបាន និងកែលម្អតាមសំណើ វត្ថុដែលធ្វើពីទិន្នន័យ ក្នុងរោងជាង 3D ជាមួយបណ្ណាល័យរួមលើគេហទំព័រ និង from_mesh.py ដែលសរសេរគំរូរបស់ Chantrea 3D Factory ឡើងវិញជារូបមន្ត (រូបចម្លាក់មួយក្នុងសួនច្បារកំពត 140 បំណែក សាងសង់ក្នុងរយៈពេល 158 ms លើទូរស័ព្ទ)។ តួលេខត្រូវបានធ្វើបច្ចុប្បន្នភាព៖ វត្ថុ 487 ការធ្វើតេស្ត Node 177 និងការពិនិត្យ 316 ក្នុង browser ប្រហែល 10 400 បន្ទាត់ ហើយតារាង «ស្ថានភាពបច្ចុប្បន្ន» ប្រាប់អ្វីដែលនៅរង់ចាំ។ សេចក្តីសង្ខេបថ្មីចំនួនប្រាំមួយ នៃការផ្លាស់ប្តូរចុងក្រោយ ហើយប្រាំមួយទៀតត្រូវបានដកចេញ។"
     ]
    },
+   "22a2b33": {
+    "en": [
+     "The Factory’s drop box and a GPS track",
+     "The page catches up with the editor from 5 to 16 December 2026: objects and monuments received from Chantrea 3D Factory through its drop box and snapped to OpenStreetMap by its rules, the streets round the course in the scenery, published circuits sent again in one click when a recipe is newer, the two water barriers, and a GPS track opened as a course (3.5 km recorded round Kep’s crab market, a 3.3 km loop). The figures are brought up to date: 489 objects, 223 Node tests and 380 browser checks, about 12,500 lines; the « Where it stands » table now names Kep’s monuments and loop. Four Last changes summaries are new, four are retired."
+    ],
+    "fr": [
+     "La boîte de dépôt de la Factory et un tracé GPS",
+     "La page rattrape l’éditeur du 5 au 16 décembre 2026 : objets et monuments reçus de Chantrea 3D Factory par sa boîte de dépôt et recalés sur OpenStreetMap selon ses règles, les rues autour du circuit dans le décor, les circuits publiés renvoyés d’un clic quand une recette est plus récente, les deux barrières à eau, et un tracé GPS ouvert en circuit (3,5 km enregistrés autour du marché aux crabes de Kep, une boucle de 3,3 km). Les chiffres sont mis à jour : 489 objets, 223 tests Node et 380 vérifications dans le navigateur, environ 12 500 lignes ; le tableau « Où il en est » nomme désormais les monuments et la boucle de Kep. Quatre résumés des Derniers changements sont nouveaux, quatre sont retirés."
+    ],
+    "km": [
+     "ប្រអប់ផ្ញើរបស់ Factory និងផ្លូវ GPS",
+     "ទំព័រនេះតាមទាន់កម្មវិធីគូរ ពីថ្ងៃទី 5 ដល់ថ្ងៃទី 16 ខែធ្នូ ឆ្នាំ 2026៖ វត្ថុ និងវិមានដែលទទួលពី Chantrea 3D Factory តាមរយៈប្រអប់ផ្ញើរបស់វា ហើយតម្រឹមលើ OpenStreetMap តាមច្បាប់របស់វា ផ្លូវជុំវិញសៀគ្វីនៅក្នុងទេសភាព សៀគ្វីដែលបានផ្សព្វផ្សាយ ផ្ញើម្តងទៀតដោយចុចតែម្តង នៅពេលរូបមន្តថ្មីជាង របាំងទឹកទាំងពីរ និងផ្លូវ GPS ដែលបើកជាសៀគ្វី (កត់ត្រាបាន 3.5 គីឡូម៉ែត្រ ជុំវិញផ្សារក្តាមកែប ផ្លូវជុំ 3.3 គីឡូម៉ែត្រ)។ តួលេខត្រូវបានធ្វើបច្ចុប្បន្នភាព៖ វត្ថុ 489 ការធ្វើតេស្ត Node 223 និងការពិនិត្យ 380 ក្នុង browser ប្រហែល 12 500 បន្ទាត់ ហើយតារាង «ស្ថានភាពបច្ចុប្បន្ន» ឥឡូវនេះ ដាក់ឈ្មោះវិមាន និងផ្លូវជុំនៃកែប។ សេចក្តីសង្ខេបនៃការផ្លាស់ប្តូរចុងក្រោយ បួនថ្មី និងបួនត្រូវបានដកចេញ។"
+    ]
+   },
    "retired": {
     "f37055c": {
      "en": [
@@ -3209,6 +3223,86 @@
        "label": "26 វិច្ឆិកា 2026",
        "title": "ទម្រង់ឯកសារ ទំព័រ និង Petit Circuit",
        "text": "ទម្រង់ .cambotrack.json និង JSON Schema របស់វា ទំព័រដែលជាឯកសារ HTML តែមួយជាមួយ Leaflet ការធ្វើតេស្ត Node នៃស្នូលរបស់វា ការធ្វើតេស្តពីដើមដល់ចប់ក្នុង browser និងការធ្វើតេស្តលក្ខណៈដែលមានគ្រាប់ពូជថេរ ហើយ Petit Circuit ដែលគូរឡើងវិញ ខុសពីដើមត្រឹម 0.15 % ជាសៀគ្វីដំបូងនៃបញ្ជី។"
+      }
+     ]
+    },
+    "22a2b33": {
+     "en": [
+      {
+       "time": "2026-12-01",
+       "label": "1 Dec 2026",
+       "title": "Monuments and the shared media library",
+       "text": "A photo marked « Monument » sets a stand-in by the road; a modelled monument, the first being Kampot’s riverside equestrian statue, is placed by itself on any course within 150 m and shows on the map as its model. The editor opens the media library shared with phlov, and only the photos ticked « publiable » go to the public catalogue."
+      },
+      {
+       "time": "2026-11-30",
+       "label": "30 Nov 2026",
+       "title": "Sent for real, removed, ramps by hand",
+       "text": "The first real « Envoyer au jeu »: the circuit showed after 311 s at the address the game reads first and 67 s on the site, then was downloaded, built in 1.1 s and raced on the phone. « Circuits publiés » removes a circuit, asked twice. Gates and ramps can be placed by hand; the editor was gone over by tracing a stage at Kep and a loop in Kampot."
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28–29 Nov 2026",
+       "title": "More objects, and a stage between two places",
+       "text": "The library grew to 454 objects on 28 November and 483 the next day (crafts, rites, markets, tourism, sports, street trades), searched by several words and everyday words, with favourites. A stage can be given by two places, by name or coordinates, and a zone no Overpass server will give is loaded in quarters. On 29 November a circuit with its real scenery was built on a Galaxy A56 in 1.2 s and raced at 57.2 frames per second on average."
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28 Nov 2026",
+       "title": "French, English and Khmer, and a new screen",
+       "text": "The interface is translated into English and Khmer, the 379 objects’ names included, chosen from a globe in the bar. A menu bar, a command search (Ctrl+K) and shortcuts; numbered steps ticked once done, with Next and a check that the circuit is ready before sending; a welcome card, a line that says where to click and a legend of the roads; the list of waypoints with their distances; a menu at the spot on a right click and Undo inside the message; simpler settings with the rest under Advanced settings."
+      }
+     ],
+     "fr": [
+      {
+       "time": "2026-12-01",
+       "label": "1er déc. 2026",
+       "title": "Les monuments et la médiathèque partagée",
+       "text": "Une photo marquée « Monument » pose un monument en attente au bord de la route ; un monument modélisé, le premier étant la statue équestre du bord de rivière à Kampot, se pose tout seul sur tout circuit à moins de 150 m et se voit sur la carte comme son modèle. L’éditeur ouvre la médiathèque partagée avec phlov, et seules les photos cochées « publiable » partent au catalogue public."
+      },
+      {
+       "time": "2026-11-30",
+       "label": "30 nov. 2026",
+       "title": "Envoyé pour de vrai, retiré, tremplins à la main",
+       "text": "Le premier vrai « Envoyer au jeu » : le circuit est apparu au bout de 311 s à l’adresse que le jeu lit d’abord et de 67 s sur le site, puis s’est téléchargé, construit en 1,1 s et couru sur le téléphone. « Circuits publiés » retire un circuit, après confirmation. Les portes et les tremplins se posent à la main ; l’éditeur a été revu en traçant une spéciale à Kep et une boucle à Kampot."
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28–29 nov. 2026",
+       "title": "Plus d’objets, et une spéciale entre deux lieux",
+       "text": "La bibliothèque est passée à 454 objets le 28 novembre et à 483 le lendemain (artisans, cérémonies, marchés, tourisme, sports, petits métiers de la rue), cherchés par plusieurs mots et par des mots de tous les jours, avec des favoris. Une spéciale peut se donner par deux lieux, par leur nom ou leurs coordonnées, et une zone qu’aucun serveur Overpass ne veut donner est chargée par quarts. Le 29 novembre, un circuit avec son décor réel s’est construit sur un Galaxy A56 en 1,2 s et a été couru à 57,2 images par seconde en moyenne."
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28 nov. 2026",
+       "title": "Français, anglais et khmer, et un nouvel écran",
+       "text": "L’interface est traduite en anglais et en khmer, noms des 379 objets compris, au choix depuis un globe dans la barre. Une barre de menus, une recherche de commandes (Ctrl+K) et des raccourcis ; des étapes numérotées et cochées une fois faites, avec « Suivant » et une vérification que le circuit est prêt avant l’envoi ; une carte d’accueil, une ligne qui dit où cliquer et une légende des routes ; la liste des points de passage avec leurs distances ; un menu à l’endroit du clic droit et « Annuler » dans le message ; des réglages simplifiés, le reste sous « Réglages avancés »."
+      }
+     ],
+     "km": [
+      {
+       "time": "2026-12-01",
+       "label": "1 ធ្នូ 2026",
+       "title": "វិមាន និងបណ្ណាល័យមេឌៀរួម",
+       "text": "រូបថតដែលសម្គាល់ថា «Monument» ដាក់វិមានជំនួសមួយនៅមាត់ផ្លូវ ហើយវិមានដែលមានគំរូ ដែលវិមានដំបូងគឺរូបចម្លាក់អ្នកជិះសេះនៅមាត់ទន្លេកំពត ត្រូវបានដាក់ដោយខ្លួនឯង លើផ្លូវប្រណាំងណាក៏ដោយក្នុងចម្ងាយ 150 ម៉ែត្រ ហើយបង្ហាញលើផែនទីតាមគំរូរបស់វា។ កម្មវិធីគូរបើកបណ្ណាល័យមេឌៀ ដែលចែករំលែកជាមួយ phlov ហើយមានតែរូបថតដែលគូសធីក «publiable» ប៉ុណ្ណោះ ដែលទៅបញ្ជីសាធារណៈ។"
+      },
+      {
+       "time": "2026-11-30",
+       "label": "30 វិច្ឆិកា 2026",
+       "title": "ផ្ញើពិតប្រាកដ ដកចេញ និងស្ពានលោតដោយដៃ",
+       "text": "«Envoyer au jeu» ពិតលើកដំបូង៖ សៀគ្វីបានបង្ហាញក្រោយ 311 វិនាទី នៅលើអាសយដ្ឋានដែលហ្គេមអានមុនគេ និង 67 វិនាទីនៅលើគេហទំព័រ បន្ទាប់មកត្រូវបានទាញយក សាងសង់ក្នុងរយៈពេល 1.1 វិនាទី និងប្រណាំងលើទូរស័ព្ទ។ «Circuits publiés» ដកសៀគ្វីមួយចេញ ក្រោយការបញ្ជាក់ពីរដង។ ទ្វារ និងស្ពានលោត អាចដាក់ដោយដៃ ហើយកម្មវិធីគូរត្រូវបានពិនិត្យឡើងវិញ ដោយគូរវគ្គមួយនៅកែប និងផ្លូវជុំមួយនៅកំពត។"
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28–29 វិច្ឆិកា 2026",
+       "title": "វត្ថុច្រើនទៀត និងវគ្គរវាងទីកន្លែងពីរ",
+       "text": "បណ្ណាល័យកើនដល់វត្ថុ 454 នៅថ្ងៃទី 28 ខែវិច្ឆិកា និង 483 នៅថ្ងៃបន្ទាប់ (សិប្បករ ពិធីបុណ្យ ផ្សារ ទេសចរណ៍ កីឡា មុខរបរតាមផ្លូវ) ដែលអាចស្វែងរកដោយពាក្យច្រើន និងពាក្យប្រចាំថ្ងៃ ជាមួយវត្ថុដែលចូលចិត្ត។ វគ្គមួយអាចកំណត់ដោយទីកន្លែងពីរ តាមឈ្មោះ ឬកូអរដោនេ ហើយតំបន់ដែលគ្មាន server Overpass ណាព្រមផ្តល់ ត្រូវបានផ្ទុកជាបួនភាគ។ នៅថ្ងៃទី 29 ខែវិច្ឆិកា សៀគ្វីមួយជាមួយទេសភាពពិតរបស់វា ត្រូវបានសាងសង់លើ Galaxy A56 ក្នុងរយៈពេល 1.2 វិនាទី ហើយប្រណាំងក្នុងល្បឿនជាមធ្យម 57.2 រូបភាពក្នុងមួយវិនាទី។"
+      },
+      {
+       "time": "2026-11-28",
+       "label": "28 វិច្ឆិកា 2026",
+       "title": "ភាសាបារាំង អង់គ្លេស និងខ្មែរ និងអេក្រង់ថ្មី",
+       "text": "ផ្ទាំងប្រើប្រាស់ត្រូវបានបកប្រែជាភាសាអង់គ្លេស និងខ្មែរ រួមទាំងឈ្មោះវត្ថុ 379 ដែលជ្រើសពីរូបផែនដីនៅលើរបារ។ របារម៉ឺនុយ ការស្វែងរកពាក្យបញ្ជា (Ctrl+K) និងផ្លូវកាត់ ជំហានដែលមានលេខ ហើយគូសធីកពេលធ្វើរួច ជាមួយ «បន្ទាប់» និងការពិនិត្យថា សៀគ្វីរួចរាល់មុនពេលផ្ញើ កាតស្វាគមន៍ បន្ទាត់ដែលប្រាប់កន្លែងត្រូវចុច និងតារាងសម្គាល់ផ្លូវ បញ្ជីចំណុចឆ្លងកាត់ ជាមួយចម្ងាយរបស់វា ម៉ឺនុយនៅកន្លែងចុចខាងស្តាំ និងប៊ូតុងត្រឡប់ក្រោយក្នុងសារ និងការកំណត់សាមញ្ញជាងមុន ដោយផ្នែកផ្សេងទៀតនៅក្រោម «ការកំណត់កម្រិតខ្ពស់»។"
       }
      ]
     }
