@@ -201,6 +201,8 @@ export function canonicalText(t) {
     `gates=${t.gates === undefined ? 'auto' : t.gates.join(',')}`,
     // Ramps placed by hand: a line only when the file has the field.
     ...(t.jumps === undefined ? [] : [`jumps=${t.jumps.join(',')}`]),
+    // Roundabouts: the same.
+    ...(t.roundabouts === undefined ? [] : [`roundabouts=${t.roundabouts.map((r) => r.slice(0, 4).map(q2).join(',')).join(';')}`]),
   ];
   return lines.map((l) => l + '\n').join('');
 }
@@ -259,6 +261,15 @@ export function formatRuleErrors(t) {
   if (t.checkpoints.length > 200) errors.push('more than 200 checkpoints');
   if ((t.gates ?? []).length > 400) errors.push('more than 400 gates');
   if ((t.jumps ?? []).length > 100) errors.push('more than 100 jumps');
+  if (t.roundabouts !== undefined) {
+    if (t.roundabouts.length > 50) errors.push('more than 50 roundabouts');
+    t.roundabouts.forEach((r, i) => {
+      if (Math.abs(r[0]) > 60000 || Math.abs(r[1]) > 60000) errors.push(`roundabout ${i}: centre out of range`);
+      if (r[2] < 1.5 || r[2] > 40) errors.push(`roundabout ${i}: island radius out of 1.5 to 40`);
+      if (r[3] < 3 || r[3] > 30) errors.push(`roundabout ${i}: ring width out of 3 to 30`);
+      r.slice(0, 4).forEach((v, k) => { if (Math.abs(v * 100 - Math.round(v * 100)) > 1e-6) errors.push(`roundabout ${i}: value ${k} is not rounded to the centimetre`); });
+    });
+  }
   if (t.hash !== referenceHash(t)) errors.push('hash does not match the canonical form');
   return { errors, length };
 }

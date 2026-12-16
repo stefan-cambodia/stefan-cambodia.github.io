@@ -197,6 +197,11 @@ textes restés en français en anglais et en khmer (aucun aujourd'hui).
    marque à plus de 60 m du tracé ne va pas dans le fichier, et la page le dit. Les
    tremplins posés à la main vont dans le champ `jumps`, qui entre dans le hash ; sans ce
    choix, le fichier est celui qu'il était (voir `FORMAT.md`).
+   Un rond-point d'OpenStreetMap que le tracé emprunte devient un anneau complet autour
+   de son île (case « Ronds-points en anneau », cochée) : le parcours en fait le tour dans
+   le sens de la circulation, et dans le jeu on peut passer de l'autre côté du monument ;
+   un monument posé sur le rond-point va au centre de l'île. Le champ `roundabouts` entre
+   dans le hash ; un tracé sans rond-point reste le fichier qu'il était.
 6. Onglet « Réglages » : nom, identifiant (le nom du fichier publié), auteur, jeux visés,
    tours, échelle (2,5 par défaut), largeur, espacement des points, checkpoints, rayon de
    lissage.
@@ -1062,7 +1067,7 @@ que depuis le lancement.
 ## Tests
 
 ```sh
-node --test tools/circuit-editor/test/                 # 223 tests, sans dépendance (essayé avec Node 26)
+node --test tools/circuit-editor/test/                 # 229 tests, sans dépendance (essayé avec Node 26)
 python3 tools/circuit-editor/test/e2e_playwright.py    # un navigateur, réseau simulé
 node tools/circuit-editor/test/make-fixtures.mjs       # réécrit les fichiers d'exemple
 ```
@@ -1086,6 +1091,7 @@ extraient ce bloc et l'évaluent dans un contexte `node:vm` vide.
 | `packets.test.mjs` | Les paquets de la Factory : un paquet lu avec ou sans monument, ce qui est refusé et pourquoi, une place illisible, une recette trop longue arrêtée à 200 pièces ; l'état réécrit dans le texte même de la Factory (seules `status` et `taken` changent, les nombres gardent leur écriture, retour à l'original) ; un monument gardé sur l'ordinateur et sa ligne pour `landmarks.js`. |
 | `update.test.mjs` | Les circuits publiés mis à jour : une recette plus récente remplace celle du fichier et rien d'autre ne bouge (une seule ligne du texte, même hash, ordre des sortes gardé) ; jamais une plus ancienne, la même, une de même date ou sans date ; seulement les sortes demandées ; ce qui n'est pas un circuit avec recettes laissé tel quel ; le catalogue, où seules ces lignes prennent la nouvelle date. |
 | `gps.test.mjs` | Les tracés GPS : le GeoJSON (les lignes d'une collection l'une après l'autre, ses points laissés, une géométrie seule) et le GPX (les points de trace, les attributs dans les deux ordres, son nom, les points de route à défaut), ce qui n'est pas un tracé et pourquoi ; sur des routes faites à la main, une boucle enregistrée qui revient en boucle par quelques points, un aller-retour dans une impasse laissé de côté (au milieu, ou au départ et à l'arrivée), un vrai lacet gardé, un coin coupé à travers champs trouvé hors des routes, un point posé après un coin retiré (sans lui, 34 m d'aller-retour), une route à deux chaussées sans zigzag, une spéciale forcée, un trajet loin de toute route ; sur les routes d'Angkor, la boucle et la spéciale d'exemple enregistrées avec quelques mètres d'erreur qui reviennent telles quelles. Jamais une vraie trace : le site est public. |
+| `roundabouts.test.mjs` | Les ronds-points, sur les routes de Kep (Overpass, 16 déc.) : les deux du parcours dans le fichier, le parcours qui tourne autour de chaque île dans le sens de la circulation sans jamais passer dessus, la case décochée qui donne un fichier sans le champ ni la ligne du hash, une île à la taille d'un monument de 16 m et le monument mis au centre, un rond-point hors bornes refusé. |
 | `jumps.test.mjs` | Les portes et tremplins posés à la main : chacun au point du tracé le plus proche, dans l'ordre de la course, la ligne `jumps=` du hash seulement quand le champ est là (le fichier d'exemple garde son hash), « Aucun » qui est une liste vide, les marques trop loin, trop près du départ ou d'un autre tremplin écartées et dites, les portes à la main qui remplacent les automatiques, un ancien tracé en cours sans portes qui reste sans portes, la vérification qui refuse des tremplins dans le désordre ou hors du tracé. |
 | `draft.test.mjs` | Le tracé en cours : il revient tel qu'il a été écrit, avec les zones de ses routes, ses portes et tremplins posés à la main ; ce qui n'en est pas un est refusé, ce qui est inutilisable est écarté. Les cadres : leur clé, et si l'un contient l'autre. |
 | `petit-circuit.test.mjs` | **Recette** : les points de passage du Petit Circuit des jeux, recalés et routés sur la carte d'aujourd'hui, donnent 7 089 m de jeu pour un tour à l'échelle 2,5, soit −0,15 % par rapport aux 7,1 km du circuit existant (tolérance : 3 %). Aucun point n'a dû être déplacé ; le plus éloigné de sa route en est à 50 m. |
