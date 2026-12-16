@@ -51,8 +51,8 @@ textes restés en français en anglais et en khmer (aucun aujourd'hui).
 ## L'écran
 
 - **La barre du haut** : les menus **Fichier** (nouveau, ouvrir, Mes circuits, garder,
-  télécharger, copier, envoyer, ajouter des photos, ouvrir la boîte de dépôt de la
-  Factory), **Édition** (annuler, rétablir, les outils, boucle ou spéciale, inverser le
+  télécharger, copier, envoyer, ouvrir un tracé GPS, ajouter des photos, ouvrir la boîte
+  de dépôt de la Factory), **Édition** (annuler, rétablir, les outils, boucle ou spéciale, inverser le
   sens, tout effacer), **Affichage** (voir tout le
   circuit, charger les routes, le fond plan, satellite ou relief, masquer le panneau, aller
   à une étape) et **Aide** (pour commencer, raccourcis, mode d'emploi, format). À côté : le
@@ -131,6 +131,44 @@ textes restés en français en anglais et en khmer (aucun aujourd'hui).
    « Départ → Arrivée ». Jusqu'à 60 km à vol d'oiseau ; un seul « Annuler » revient au
    tracé d'avant. Essayé le 29 novembre 2026 : Otres Beach → Victory Hill, 10,11 km de
    route trouvés en 76 s depuis rien, avec les vrais serveurs.
+
+   **Tracé GPS** (dans le même onglet, Fichier → « Ouvrir un tracé GPS… », Ctrl+K, ou un
+   fichier `.gpx` ou `.geojson` déposé sur la carte) : un trajet enregistré par un
+   téléphone ou un GPS devient un circuit sur les routes. L'éditeur lit le GPX (les
+   `trkpt`, sinon les `rtept`) ou le GeoJSON (chaque `LineString` et `MultiLineString`,
+   l'une après l'autre ; les points, comme les photos d'une trace de la Factory, sont
+   laissés), charge les routes autour (500 m de marge, gardées sur l'ordinateur d'abord) et
+   y cale le trajet :
+   - le trajet est simplifié (à 10 m près : le bruit du GPS s'en va, les virages restent)
+     et coupé en tronçons de 250 m au plus ; un point de passage est posé au milieu de
+     chacun, jamais dans un virage, sur la route à moins de 40 m qui va dans le même sens
+     (une rue en travers compte 30 m de plus) ;
+   - un tronçon dont la route n'a pas la longueur du trajet (à 25 % et 30 m près) est
+     recoupé en son milieu, jusqu'à sept fois ;
+   - les points que le circuit passe de toute façon (à 20 m près, sans l'allonger, en
+     restant partout à moins de 40 m du trajet) sont retirés, comme un point posé dans une
+     rue de côté ou sur l'autre chaussée d'une route à deux chaussées ;
+   - **les allers-retours sur place sont laissés de côté** : là où le trajet repart sur ses
+     pas (150° de virage ou plus sur 20 m) et revient à moins de 15 m de son aller sur 30 m
+     au moins (une impasse, un tour à pied autour d'un marché, le début de
+     l'enregistrement), le circuit ne le suit pas, la voiture ne pouvant pas y faire
+     demi-tour ; un vrai lacet, dont les deux voies s'écartent, est gardé. Un point de
+     passage où le circuit ferait demi-tour (posé après un coin, sur la rue qui continue)
+     est retiré de même ;
+   - **boucle ou spéciale** : une boucle quand les deux bouts du trajet sont à moins de
+     5 % de sa longueur (60 m au moins, 300 m au plus), sinon une spéciale ; le bouton de
+     l'onglet change l'un en l'autre.
+
+   L'encadré dit la longueur du circuit, le nombre de points, l'écart entre les deux bouts,
+   les allers-retours laissés de côté (en orange sur la carte) et le trajet loin des routes
+   (plus de 35 m sur 60 m au moins, en rouge : le circuit y passe par la route la plus
+   proche). Le trajet reste sur la carte en pointillé bleu (« Masquer la trace »). Le nom du
+   circuit, s'il est vide, prend celui du trajet (ou du fichier). Ensuite tout se corrige
+   comme un tracé posé à la main, et un seul « Annuler » revient au tracé d'avant.
+   Essayé le 16 décembre 2026 sur la boucle du marché aux crabes de Kep (trace de la
+   Factory, 629 positions, 4,5 km enregistrés) : une boucle de 3,3 km par trois points de
+   passage, à 30 m au plus du trajet, après environ 1 km d'allers-retours à pied autour du
+   marché laissés de côté ; le fichier exporté n'a que l'avertissement « court ».
 
    On y lit la longueur réelle, la longueur de jeu, le temps
    estimé (17,75 m de jeu par seconde, la vitesse de référence des jeux), le nombre de
@@ -1024,7 +1062,7 @@ que depuis le lancement.
 ## Tests
 
 ```sh
-node --test tools/circuit-editor/test/                 # 210 tests, sans dépendance (essayé avec Node 26)
+node --test tools/circuit-editor/test/                 # 223 tests, sans dépendance (essayé avec Node 26)
 python3 tools/circuit-editor/test/e2e_playwright.py    # un navigateur, réseau simulé
 node tools/circuit-editor/test/make-fixtures.mjs       # réécrit les fichiers d'exemple
 ```
@@ -1047,12 +1085,13 @@ extraient ce bloc et l'évaluent dans un contexte `node:vm` vide.
 | `snap.test.mjs` | La place d'un monument : les cinq cas partagés de Chantrea 3D Factory (`fixtures/geo/`, copies de ses `tests/cases/geo/`) donnent au chiffre près sa position GPS, le texte de sa requête Overpass, ses candidats dans son ordre et son choix automatique ; la moyenne compensée des positions, la distance plane, le centre d'un chemin, les noms. |
 | `packets.test.mjs` | Les paquets de la Factory : un paquet lu avec ou sans monument, ce qui est refusé et pourquoi, une place illisible, une recette trop longue arrêtée à 200 pièces ; l'état réécrit dans le texte même de la Factory (seules `status` et `taken` changent, les nombres gardent leur écriture, retour à l'original) ; un monument gardé sur l'ordinateur et sa ligne pour `landmarks.js`. |
 | `update.test.mjs` | Les circuits publiés mis à jour : une recette plus récente remplace celle du fichier et rien d'autre ne bouge (une seule ligne du texte, même hash, ordre des sortes gardé) ; jamais une plus ancienne, la même, une de même date ou sans date ; seulement les sortes demandées ; ce qui n'est pas un circuit avec recettes laissé tel quel ; le catalogue, où seules ces lignes prennent la nouvelle date. |
+| `gps.test.mjs` | Les tracés GPS : le GeoJSON (les lignes d'une collection l'une après l'autre, ses points laissés, une géométrie seule) et le GPX (les points de trace, les attributs dans les deux ordres, son nom, les points de route à défaut), ce qui n'est pas un tracé et pourquoi ; sur des routes faites à la main, une boucle enregistrée qui revient en boucle par quelques points, un aller-retour dans une impasse laissé de côté (au milieu, ou au départ et à l'arrivée), un vrai lacet gardé, un coin coupé à travers champs trouvé hors des routes, un point posé après un coin retiré (sans lui, 34 m d'aller-retour), une route à deux chaussées sans zigzag, une spéciale forcée, un trajet loin de toute route ; sur les routes d'Angkor, la boucle et la spéciale d'exemple enregistrées avec quelques mètres d'erreur qui reviennent telles quelles. Jamais une vraie trace : le site est public. |
 | `jumps.test.mjs` | Les portes et tremplins posés à la main : chacun au point du tracé le plus proche, dans l'ordre de la course, la ligne `jumps=` du hash seulement quand le champ est là (le fichier d'exemple garde son hash), « Aucun » qui est une liste vide, les marques trop loin, trop près du départ ou d'un autre tremplin écartées et dites, les portes à la main qui remplacent les automatiques, un ancien tracé en cours sans portes qui reste sans portes, la vérification qui refuse des tremplins dans le désordre ou hors du tracé. |
 | `draft.test.mjs` | Le tracé en cours : il revient tel qu'il a été écrit, avec les zones de ses routes, ses portes et tremplins posés à la main ; ce qui n'en est pas un est refusé, ce qui est inutilisable est écarté. Les cadres : leur clé, et si l'un contient l'autre. |
 | `petit-circuit.test.mjs` | **Recette** : les points de passage du Petit Circuit des jeux, recalés et routés sur la carte d'aujourd'hui, donnent 7 089 m de jeu pour un tour à l'échelle 2,5, soit −0,15 % par rapport aux 7,1 km du circuit existant (tolérance : 3 %). Aucun point n'a dû être déplacé ; le plus éloigné de sa route en est à 50 m. |
 | `property.test.mjs` | 160 parcours tirés au hasard sur les routes d'Angkor, avec des réglages et un relief au hasard (tirage à graine fixe) : tout fichier que le code accepte d'exporter respecte le schéma et les règles. |
 | `fixtures.test.mjs` | Les fichiers d'exemple sont bien ceux que le code produit, le validateur de schéma refuse ce qu'il doit, la page n'appelle que Leaflet avec les bonnes empreintes et la bibliothèque des objets à côté d'elle, aucun jeton dans le dossier. |
-| `e2e_playwright.py` | Dans un navigateur : charger les routes (avec un serveur Overpass en panne, puis une zone que tous refusent, chargée en quatre quarts), tracer une spéciale entre deux lieux donnés par leurs coordonnées puis l'annuler, poser quatre points, annuler, insérer, supprimer, déplacer, télécharger et valider le fichier, pointer le profil d'altitude et voir l'endroit sur la carte, changer le lissage du relief, l'envoyer à une API GitHub simulée (avec un conflit sur le catalogue), le rouvrir avec les routes gardées puis sans ; recharger une zone déjà gardée ; garder deux circuits dans « Mes circuits », passer de l'un à l'autre, en retirer un ; importer cinq fichiers (une photo près du parcours, une loin gardée en rouge, une sans position, une image PNG, un doublon), annuler l'import, resserrer l'écart admis, déposer une photo sur la carte, retrouver les photos après « Reprendre » et « Ouvrir… », importer un album en `.zip`, changer le rôle d'une photo et l'annuler, marquer une photo « Monument » (le monument en attente posé, retiré par un clic droit puis remis, remplacé par son modèle une fois modélisé, oublié quand la photo n'en est plus un), poser deux tremplins et une porte à la main sur le tracé (un clic à côté ne pose rien, un clic sur une marque la retire, Ctrl+Z la remet), montrer les objets « D'après photo », demander d'améliorer la statue avec une photo du circuit (gardée sur l'ordinateur, rangée dans la médiathèque quand elle s'ouvre, puis retirée), chercher un objet dans la bibliothèque, en poser deux sur la carte, les tourner, les agrandir, en retoucher un (plus haut, sa première couleur en bleu, annuler puis rétablir), les déplacer, les supprimer, annuler, et les retrouver dans le fichier puis après « Ouvrir… », réduire une photo de 1 600 × 1 200 à 320 × 240, décoder deux photos HEIC avec le vrai décodeur chargé depuis jsDelivr (une seule fois), lire le décor depuis deux archives Overture simulées (requêtes « Range »), le retirer, l'export quand Overture est en panne ; commencer par un album sans aucun tracé (routes chargées autour des photos, tracé proposé par leurs lieux, un seul « Annuler ») ; les menus de la barre, la recherche de commandes (Ctrl+K), la feuille des raccourcis, le nom dans la barre, l'anglais et le khmer (aucun texte resté en français, le passage d'une langue à l'autre sans perdre le tracé), les étapes cochées, masquer le panneau (P), garder avec Ctrl+S ; laisser un tracé, le reprendre à la visite suivante sans redemander ni ses routes ni ses altitudes, puis une fois les routes oubliées, l'ignorer, l'effacer ; le redessiner à une autre visite sans redemander ses altitudes ; l'attente quand Open-Meteo a donné ses 600 altitudes de la minute ; la boîte de dépôt de la Factory (ouverte depuis le menu Fichier et Ctrl+K ; un dossier du système de fichiers privé du navigateur : les paquets listés, ce qui n'en est pas un mis de côté, `.git` et `.part` jamais lus, un paquet pris puis réécrit en ne changeant que deux entrées, une recette déjà là, un refus avec sa raison, la boîte absente) et le recalage d'un monument sur OpenStreetMap (la requête de la Factory mot pour mot, recalé d'office, rien d'assez proche, un candidat pris à la main, le retour à la place d'avant, rien autour, serveurs en panne ; le monument posé tout seul sur un circuit, avec sa recette dans le fichier ; un monument dont la place est sur la chaussée du jeu rangé au bord, dit dans un message et dans la liste, suivant la route quand elle s'élargit, laissé où l'auteur le remet, « Écarter de la route », Ctrl+Z) ; les circuits publiés mis à jour en un clic (après « Prendre » : seul le circuit à la version plus ancienne proposé, son fichier puis le catalogue, rien d'autre changé, le hash juste ; une recette retouchée : deux circuits marqués dans « Circuits publiés », un bouton pour les deux ; sans jeton, rien demandé à GitHub). |
+| `e2e_playwright.py` | Dans un navigateur : charger les routes (avec un serveur Overpass en panne, puis une zone que tous refusent, chargée en quatre quarts), tracer une spéciale entre deux lieux donnés par leurs coordonnées puis l'annuler, poser quatre points, annuler, insérer, supprimer, déplacer, télécharger et valider le fichier, pointer le profil d'altitude et voir l'endroit sur la carte, changer le lissage du relief, l'envoyer à une API GitHub simulée (avec un conflit sur le catalogue), le rouvrir avec les routes gardées puis sans ; recharger une zone déjà gardée ; garder deux circuits dans « Mes circuits », passer de l'un à l'autre, en retirer un ; importer cinq fichiers (une photo près du parcours, une loin gardée en rouge, une sans position, une image PNG, un doublon), annuler l'import, resserrer l'écart admis, déposer une photo sur la carte, retrouver les photos après « Reprendre » et « Ouvrir… », importer un album en `.zip`, changer le rôle d'une photo et l'annuler, marquer une photo « Monument » (le monument en attente posé, retiré par un clic droit puis remis, remplacé par son modèle une fois modélisé, oublié quand la photo n'en est plus un), poser deux tremplins et une porte à la main sur le tracé (un clic à côté ne pose rien, un clic sur une marque la retire, Ctrl+Z la remet), montrer les objets « D'après photo », demander d'améliorer la statue avec une photo du circuit (gardée sur l'ordinateur, rangée dans la médiathèque quand elle s'ouvre, puis retirée), chercher un objet dans la bibliothèque, en poser deux sur la carte, les tourner, les agrandir, en retoucher un (plus haut, sa première couleur en bleu, annuler puis rétablir), les déplacer, les supprimer, annuler, et les retrouver dans le fichier puis après « Ouvrir… », réduire une photo de 1 600 × 1 200 à 320 × 240, décoder deux photos HEIC avec le vrai décodeur chargé depuis jsDelivr (une seule fois), lire le décor depuis deux archives Overture simulées (requêtes « Range »), le retirer, l'export quand Overture est en panne ; commencer par un album sans aucun tracé (routes chargées autour des photos, tracé proposé par leurs lieux, un seul « Annuler ») ; ouvrir un tracé GPS (un fichier sans trajet refusé avec sa raison, un GPX de la boucle d'exemple avec un aller-retour : routes chargées autour, une boucle sur les routes de la même longueur, l'aller-retour laissé de côté et dit, le nom du trajet, un seul « Annuler » ; un `.geojson` déposé sur la carte ouvert en spéciale et non pris pour des photos ; la commande du menu Fichier ; « Tout effacer » qui retire la trace) ; les menus de la barre, la recherche de commandes (Ctrl+K), la feuille des raccourcis, le nom dans la barre, l'anglais et le khmer (aucun texte resté en français, le passage d'une langue à l'autre sans perdre le tracé), les étapes cochées, masquer le panneau (P), garder avec Ctrl+S ; laisser un tracé, le reprendre à la visite suivante sans redemander ni ses routes ni ses altitudes, puis une fois les routes oubliées, l'ignorer, l'effacer ; le redessiner à une autre visite sans redemander ses altitudes ; l'attente quand Open-Meteo a donné ses 600 altitudes de la minute ; la boîte de dépôt de la Factory (ouverte depuis le menu Fichier et Ctrl+K ; un dossier du système de fichiers privé du navigateur : les paquets listés, ce qui n'en est pas un mis de côté, `.git` et `.part` jamais lus, un paquet pris puis réécrit en ne changeant que deux entrées, une recette déjà là, un refus avec sa raison, la boîte absente) et le recalage d'un monument sur OpenStreetMap (la requête de la Factory mot pour mot, recalé d'office, rien d'assez proche, un candidat pris à la main, le retour à la place d'avant, rien autour, serveurs en panne ; le monument posé tout seul sur un circuit, avec sa recette dans le fichier ; un monument dont la place est sur la chaussée du jeu rangé au bord, dit dans un message et dans la liste, suivant la route quand elle s'élargit, laissé où l'auteur le remet, « Écarter de la route », Ctrl+Z) ; les circuits publiés mis à jour en un clic (après « Prendre » : seul le circuit à la version plus ancienne proposé, son fichier puis le catalogue, rien d'autre changé, le hash juste ; une recette retouchée : deux circuits marqués dans « Circuits publiés », un bouton pour les deux ; sans jeton, rien demandé à GitHub). |
 
 Dans `test/fixtures/` :
 
@@ -1100,6 +1139,11 @@ reste du réseau est simulé.
   cette règle, autour de l'étang de Kampot, la boucle revenait sur ses 334 m plutôt que
   d'en faire 345 par la rue voisine. Les fichiers déjà faits (Petit Circuit, exemples)
   donnent le même tracé qu'avant.
+- **Un tracé GPS ne sait rien des sens uniques** (comme le routage) et ne garde pas un
+  demi-tour sur place, même voulu : il le dit, en orange sur la carte, et un point posé à
+  la main le remet. Un trajet très peu dense (une position toutes les centaines de mètres)
+  coupe les virages : ses points de passage peuvent tomber sur une rue voisine, à corriger
+  à la main.
 - **La carte change.** Un circuit rouvert plus tard peut suivre un autre chemin si OSM a
   été modifié ; un point qui ne retrouve pas de route à moins de 40 m est signalé en rouge.
 - **Relief de surface** : bosses dues au versant voisin, aux arbres et aux bâtiments, creux
