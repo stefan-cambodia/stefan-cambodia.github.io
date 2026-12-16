@@ -1666,6 +1666,98 @@ def ab_run(context, net, errors, base, shots):
     page.close()
 
 
+# The sample loop of Angkor as a recorded track: the route through its waypoints,
+# a fix every ~10 m with a few metres of error, and 120 m walked back and forth
+# along the way (an out and back the editor must leave out). Made by the core under Node.
+GPS_TRACK_JS = r"""
+import { loadCore, graphOf, SMALL_FIXTURE, SAMPLES, routeThrough } from './helpers.mjs';
+const C = loadCore(), g = graphOf(SMALL_FIXTURE), all = C.DEFAULT_ALLOWED.slice();
+const { route } = routeThrough(g, SAMPLES.loop.waypoints, 'loop', all);
+const L = route.line, lat = [], lon = [];
+let s = 9;
+const rnd = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648 - 0.5) * 8 / 111000;
+for (let i = 0; i + 1 < L.lat.length; i++) {
+  const n = Math.max(1, Math.round(C.distance(L.lat[i], L.lon[i], L.lat[i + 1], L.lon[i + 1]) / 10));
+  for (let k = 0; k < n; k++) { lat.push(L.lat[i] + (L.lat[i + 1] - L.lat[i]) * k / n + rnd()); lon.push(L.lon[i] + (L.lon[i + 1] - L.lon[i]) * k / n + rnd()); }
+}
+const at = Math.floor(lat.length / 2), back = lat.slice(at - 12, at).reverse(), backLon = lon.slice(at - 12, at).reverse();
+const fwd = lat.slice(at - 12, at), fwdLon = lon.slice(at - 12, at);
+const tLat = lat.slice(0, at).concat(back, fwd, lat.slice(at)), tLon = lon.slice(0, at).concat(backLon, fwdLon, lon.slice(at));
+console.log(JSON.stringify({ lat: tLat, lon: tLon, length: route.length }));
+"""
+
+
+def gps_run(context, net, errors, base, shots, tmp):
+    """« Ouvrir un tracé GPS… »: a GPX of the sample loop (with an out and back), the roads
+    loaded round it, the course laid on them, one undo; a file that is not a track; a
+    GeoJSON dropped on the map; the command in the Fichier menu; « Tout effacer »."""
+    print("GPS track")
+    node = shutil.which("node")
+    if not node:
+        print("  (no Node here: the GPS track is not tried)")
+        return
+    js = pathlib.Path(tmp) / "gps-track.mjs"
+    js.write_text(GPS_TRACK_JS.replace("./helpers.mjs", (HERE / "helpers.mjs").as_uri()), encoding="utf-8")
+    res = subprocess.run([node, str(js)], capture_output=True, text=True)
+    if res.returncode:
+        check(False, "GPS track: the recorded track is made (%s)" % res.stderr.strip()[:200])
+        return
+    t = json.loads(res.stdout)
+    gpx = pathlib.Path(tmp) / "boucle-angkor.gpx"
+    gpx.write_text('<?xml version="1.0"?>\n<gpx version="1.1" creator="e2e"><trk><name>Boucle d&apos;Angkor</name><trkseg>' +
+                   "".join('<trkpt lat="%.7f" lon="%.7f"/>' % (a, b) for a, b in zip(t["lat"], t["lon"])) + "</trkseg></trk></gpx>", encoding="utf-8")
+    bad = pathlib.Path(tmp) / "pas-un-trace.json"
+    bad.write_text('{"type": "Feature", "geometry": {"type": "Point", "coordinates": [103.85, 13.41]}}', encoding="utf-8")
+
+    page = new_page(context, errors, base, 1280, 800)
+    forget_roads(page)
+    page.click("#gps-box summary")
+    page.set_input_files("#gps-file", str(bad))
+    page.wait_for_function("document.getElementById('gps-status').textContent.includes('trajet')")
+    status = page.inner_text("#gps-status")
+    check("pas-un-trace.json" in status and "n'a pas de trajet" in status and page.evaluate("window.circuitEditor.state.waypoints.length") == 0,
+          "GPS track: a file with no line in it is refused, and says why (« %s »)" % status)
+
+    overpass = len(net.overpass_calls)
+    page.set_input_files("#gps-file", str(gpx))
+    page.wait_for_function("document.getElementById('gps-status').textContent.includes('calé sur les routes')", timeout=30000)
+    st = page.evaluate("""(() => { const e = window.circuitEditor, rt = e.current.route;
+      return { kind: e.state.kind, wps: e.state.waypoints.length, ok: !!(rt && rt.ok), len: rt ? rt.length : 0,
+               name: document.getElementById('f-name').value, status: document.getElementById('gps-status').textContent,
+               shown: !document.getElementById('gps-hide').hidden }; })()""")
+    check(len(net.overpass_calls) > overpass, "GPS track: the roads around it are loaded")
+    check(st["kind"] == "loop" and st["ok"] and 3 <= st["wps"] <= 15 and abs(st["len"] - t["length"]) < 0.03 * t["length"],
+          "GPS track: the sample loop comes back as a loop on the roads, %d waypoints, %d m for %d m" % (st["wps"], st["len"], t["length"]))
+    check("laissé" in st["status"] and "Annuler" in st["status"], "GPS track: the out and back is left out, and said (« %s »)" % st["status"])
+    check(st["name"] == "Boucle d'Angkor" and st["shown"], "GPS track: the circuit takes the track's name; the track stays on the map")
+    shot(page, shots, "gps-track.png")
+    page.click("#undo")
+    page.wait_for_function("window.circuitEditor.state.waypoints.length === 0")
+    check(True, "GPS track: one « Annuler » takes the course away")
+
+    # Half of it, as GeoJSON, dropped on the map: a stage.
+    half = len(t["lat"]) // 2
+    geo = json.dumps({"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {},
+                      "geometry": {"type": "LineString", "coordinates": [[b, a] for a, b in zip(t["lat"][:half], t["lon"][:half])]}}]})
+    page.evaluate("""(text) => { const dt = new DataTransfer();
+        dt.items.add(new File([text], 'moitie.geojson', { type: 'application/geo+json' }));
+        const app = document.getElementById('app');
+        app.dispatchEvent(new DragEvent('dragenter', { dataTransfer: dt, bubbles: true, cancelable: true }));
+        app.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); }""", geo)
+    page.wait_for_function("document.getElementById('gps-status').textContent.includes('Une spéciale')", timeout=30000)
+    st = page.evaluate("({ kind: window.circuitEditor.state.kind, ok: !!(window.circuitEditor.current.route && window.circuitEditor.current.route.ok), photos: window.circuitEditor.state.photos.length })")
+    check(st["kind"] == "stage" and st["ok"] and st["photos"] == 0, "GPS track: a .geojson dropped on the map is opened as a track (a stage), not taken for photos")
+
+    page.click(".mb-btn[data-menu=file]")
+    check("Ouvrir un tracé GPS…" in page.inner_text("body"), "GPS track: « Ouvrir un tracé GPS… » in the Fichier menu")
+    page.keyboard.press("Escape")
+    page.click("#tabbtn-trace")
+    page.click("#clear")
+    page.wait_for_function("window.circuitEditor.state.waypoints.length === 0")
+    check(page.evaluate("document.getElementById('gps-hide').hidden"), "GPS track: « Tout effacer » takes the track off the map too")
+    page.close()
+
+
 def libsearch_run(context, net, errors, base, shots):
     """The library: words, everyday words, family headings, favourites."""
     print("Object library: search, families, favourites")
@@ -2713,6 +2805,7 @@ def main():
             photos_first_run(context, net, errors, base, args.screenshots)
             relief_wait_run(context, net, errors, base, args.screenshots)
             ab_run(context, net, errors, base, args.screenshots)
+            gps_run(context, net, errors, base, args.screenshots, tmp)
             libsearch_run(context, net, errors, base, args.screenshots)
             recipes_run(context, net, errors, base, args.screenshots, tmp)
             factory_run(context, net, errors, base, args.screenshots)
