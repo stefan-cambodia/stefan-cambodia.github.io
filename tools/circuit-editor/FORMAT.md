@@ -67,6 +67,7 @@ contiennent aucun code géographique : ils ne lisent ni `origin`, ni `waypoints`
 | `checkpoints` | tableau d'indices de points | oui (peut être vide) | Checkpoints, dans l'ordre de la course. |
 | `gates` | tableau d'indices de points | non | Portes bonus. Absent : le jeu en place lui-même. Vide : aucune. Les deux cas n'ont pas le même hash. |
 | `jumps` | tableau d'indices de points | non | Tremplins posés à la main. Absent : le jeu place les siens (comme avant ce champ). Vide : aucun. Présent, il entre dans le hash. |
+| `roundabouts` | tableau de 0 à 50 `[x, z, r, w]` | non | Ronds-points en anneau : on peut tourner autour de leur île dans les deux sens. Voir « Ronds-points ». Présent, il entre dans le hash. |
 | `waypoints` | tableau de `[lat, lon]` | non | Clics de l'éditeur, pour reprendre l'édition. |
 | `allowed_classes` | tableau de classes `highway` | non | Classes de routes autorisées au routage dans l'éditeur. |
 | `attribution` | chaîne, 0 à 300 caractères | non | Mention des sources, affichée par les jeux à l'écran de chargement. |
@@ -78,7 +79,8 @@ Un champ inconnu est **ignoré** par les jeux (compatibilité ascendante). L'éd
 conserve les champs qu'il connaît seulement. Il ajoute un champ `editor` (ses
 réglages : lissage, pistes rétrécies, largeur des ponts, espacement des
 checkpoints, portes automatiques, lissage du relief, distance admise pour les photos,
-monuments connus retirés par l'auteur) pour les retrouver à la réouverture : les jeux
+monuments connus retirés par l'auteur, `roundabouts: false` quand les ronds-points
+sont laissés comme la route) pour les retrouver à la réouverture : les jeux
 ne le lisent pas et il n'entre pas dans le hash.
 
 ## Géométrie
@@ -136,6 +138,27 @@ Un nom que le jeu ne connaît pas est traité comme `dirt`.
   du fichier. L'éditeur n'écrit le champ que si l'auteur a choisi « Posés à la main »
   ou « Aucun » : un circuit fait sans ce choix reste le fichier qu'il était.
 - Au plus 200 checkpoints, 400 portes et 100 tremplins.
+
+## Ronds-points
+
+`roundabouts` : un rond-point par élément, `[x, z, r, w]` en mètres de jeu, 2 décimales
+au plus : le centre de l'île (dans le repère des points), son rayon `r` (1,5 à 40) et la
+largeur `w` de l'anneau (3 à 30). Au plus 50.
+
+- Le jeu pose une île ronde : une pelouse bordée d'une bordure jaune et noire de
+  0,3 m, solide (une capsule de rayon `r`). Tout autour, de `r` à `r + w`, un anneau
+  d'asphalte complet, à plat, au niveau du parcours à cet endroit. Le dévers du parcours
+  s'annule en arrivant sur l'anneau. Rien n'est posé sur l'anneau, ni décor ni panneau.
+- Le parcours fait le tour de l'île dans le sens de la circulation (antihoraire vu
+  d'en haut, on roule à droite au Cambodge), sur le milieu de l'anneau. On peut aussi
+  la contourner par l'autre côté : dans l'anneau, pas de « SENS INTERDIT », pas de
+  remise en piste, et la progression reprend à la sortie. Un tour complet de l'île
+  (plus que le parcours n'en fait) rapporte un petit bonus, une fois par passage.
+- Un monument posé au centre (voir « Monuments ») y reste : l'anneau ne l'écarte pas.
+- Champ absent : aucun rond-point, le circuit est construit et se conduit comme
+  avant ce champ. L'éditeur l'écrit quand le tracé emprunte une voie
+  `junction=roundabout` ou `circular` d'OpenStreetMap ; une île est à la taille du
+  vrai rond-point (à l'échelle), et au moins à celle du monument qui s'y trouve.
 
 ## Photos
 
@@ -471,6 +494,7 @@ points=<nombre de points>
 checkpoints=<indices séparés par des virgules>
 gates=<indices séparés par des virgules ; rien si la liste est vide ; « auto » si le champ est absent>
 jumps=<indices séparés par des virgules ; rien si la liste est vide>      (seulement si le champ jumps est présent)
+roundabouts=<x>,<z>,<r>,<w>;…   (q2 de chaque valeur, un bloc par rond-point, seulement si le champ roundabouts est présent)
 ```
 
 - `q2(v) = floor(v × 100 + 0,5)` : un entier, en centimètres. `x`, `y`, `z` et
@@ -485,6 +509,7 @@ jumps=<indices séparés par des virgules ; rien si la liste est vide>      (seu
   ce champ garde le hash qu'il avait avant que le champ existe. Un jeu qui ne connaît
   pas le champ refuse un fichier qui l'a (son hash ne correspond plus) ; 3D Buggy le
   connaît, la branche `feature/custom-tracks` de Cambodia Rally pas encore.
+- La ligne `roundabouts=` de même : seulement si le fichier a le champ.
 - Les nombres du fichier ont au plus autant de décimales que leur quantification
   en garde (2 pour `q2`, 3 pour `q3`) : aucun n'est alors à la limite entre deux
   entiers, et le hash ne dépend pas de la bibliothèque qui lit le JSON.
@@ -502,6 +527,8 @@ Une donnée venue du réseau n'est jamais fiable. Avant toute construction :
 - `|x|` et `|z|` ≤ 60 000 ; `|y|` ≤ 3 000 ; largeur de 3 à 30 ;
 - indices de surface dans la table ; drapeaux entiers de 0 à 255 ;
 - checkpoints, portes et tremplins strictement croissants et dans les bornes ;
+- ronds-points : 50 au plus, chacun d'au moins 4 nombres, centre dans les bornes de
+  `x` et `z`, île de 1,5 à 40, anneau de 3 à 30 ;
 - écarts, pentes et longueur minimale de la section Géométrie ;
 - `laps × longueur` ≤ 300 km de jeu ;
 - hash exact.

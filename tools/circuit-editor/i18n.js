@@ -4,6 +4,18 @@
 // A text missing here stays in French. The object library's names are here too.
 window.CIRCUIT_I18N = {
   en: {
+    // Roundabouts laid as rings, either way round (16 Dec. 2026).
+    "Ronds-points": "Roundabouts",
+    "laissés comme la route": "left as the road is",
+    "{1}, à faire dans les deux sens": "{1}, drivable either way round",
+    "Le tremplin {1} est sur un rond-point : il ne sera pas dans le fichier.": "Ramp {1} is on a roundabout: it will not be in the file.",
+    "Une porte posée sur un rond-point ne sera pas dans le fichier.": "A gate placed on a roundabout will not be in the file.",
+    "Un rond-point touche le départ ou l'arrivée : la route y suit OpenStreetMap, sans anneau.": "A roundabout touches the start or the finish: the road there follows OpenStreetMap, with no ring.",
+    "Deux ronds-points se touchent : le second suit OpenStreetMap, sans anneau.": "Two roundabouts touch: the second follows OpenStreetMap, with no ring.",
+    "Monument mis au centre de son rond-point : {1}. On peut en faire le tour dans les deux sens.": "Monument set in the middle of its roundabout: {1}. It can be driven round either way.",
+    "Monuments mis au centre de leur rond-point : {1}. On peut en faire le tour dans les deux sens.": "Monuments set in the middle of their roundabouts: {1}. They can be driven round either way.",
+    "Ronds-points en anneau": "Roundabouts as rings",
+    "Chaque rond-point d'OpenStreetMap que le tracé emprunte devient un anneau complet autour de son île : la route en fait le tour dans le sens de la circulation, et l'on peut passer des deux côtés du monument.": "Each OpenStreetMap roundabout the course takes becomes a whole ring round its island: the road goes round it the way the traffic does, and a car may pass the monument on either side.",
     // A GPS track (GPX, GeoJSON) opened as a course (step 35, 16 Dec. 2026).
     "Tracé GPS (GPX, GeoJSON)": "GPS track (GPX, GeoJSON)",
     "Un trajet enregistré par un téléphone ou un GPS : l'éditeur charge les routes autour, y cale le trajet et le réduit à quelques points de passage, à adapter comme un tracé posé à la main. Les allers-retours sur place (une impasse, un tour à pied) sont laissés de côté : la voiture ne peut pas y faire demi-tour.": "A journey recorded by a phone or a GPS: the editor loads the roads around it, lays the journey on them and reduces it to a few waypoints, to adjust like a course drawn by hand. Out-and-backs on the spot (a dead end, a walk round on foot) are left out: the car cannot turn round there.",
@@ -1706,6 +1718,18 @@ window.CIRCUIT_I18N = {
     "✓ Prêt : {1}": "✓ Ready: {1}"
   },
   km: {
+    // Roundabouts laid as rings, either way round (16 Dec. 2026).
+    "Ronds-points": "រង្វង់មូល",
+    "laissés comme la route": "ទុកដូចផ្លូវ",
+    "{1}, à faire dans les deux sens": "{1} អាចបើកជុំវិញបានទាំងពីរទិស",
+    "Le tremplin {1} est sur un rond-point : il ne sera pas dans le fichier.": "ស្ពានលោត {1} នៅលើរង្វង់មូល៖ វានឹងមិននៅក្នុងឯកសារទេ។",
+    "Une porte posée sur un rond-point ne sera pas dans le fichier.": "ទ្វារដែលដាក់លើរង្វង់មូលនឹងមិននៅក្នុងឯកសារទេ។",
+    "Un rond-point touche le départ ou l'arrivée : la route y suit OpenStreetMap, sans anneau.": "រង្វង់មូលមួយប៉ះចំណុចចាប់ផ្តើម ឬទីបញ្ចប់៖ ផ្លូវនៅទីនោះតាម OpenStreetMap ដោយគ្មានរង្វង់។",
+    "Deux ronds-points se touchent : le second suit OpenStreetMap, sans anneau.": "រង្វង់មូលពីរប៉ះគ្នា៖ រង្វង់ទីពីរតាម OpenStreetMap ដោយគ្មានរង្វង់។",
+    "Monument mis au centre de son rond-point : {1}. On peut en faire le tour dans les deux sens.": "បានដាក់វិមាននៅកណ្តាលរង្វង់មូលរបស់វា៖ {1}។ អាចបើកជុំវិញវាបានទាំងពីរទិស។",
+    "Monuments mis au centre de leur rond-point : {1}. On peut en faire le tour dans les deux sens.": "បានដាក់វិមាននៅកណ្តាលរង្វង់មូលរបស់វា៖ {1}។ អាចបើកជុំវិញវាបានទាំងពីរទិស។",
+    "Ronds-points en anneau": "រង្វង់មូលជារង្វង់ពេញ",
+    "Chaque rond-point d'OpenStreetMap que le tracé emprunte devient un anneau complet autour de son île : la route en fait le tour dans le sens de la circulation, et l'on peut passer des deux côtés du monument.": "រង្វង់មូលនីមួយៗរបស់ OpenStreetMap ដែលខ្សែផ្លូវឆ្លងកាត់ ក្លាយជារង្វង់ពេញជុំវិញកោះរបស់វា៖ ផ្លូវបើកជុំវិញតាមទិសចរាចរណ៍ ហើយរថយន្តអាចឆ្លងកាត់វិមានបានទាំងសងខាង។",
     // A GPS track (GPX, GeoJSON) opened as a course (step 35, 16 Dec. 2026).
     "Tracé GPS (GPX, GeoJSON)": "ខ្សែផ្លូវ GPS (GPX, GeoJSON)",
     "Un trajet enregistré par un téléphone ou un GPS : l'éditeur charge les routes autour, y cale le trajet et le réduit à quelques points de passage, à adapter comme un tracé posé à la main. Les allers-retours sur place (une impasse, un tour à pied) sont laissés de côté : la voiture ne peut pas y faire demi-tour.": "ដំណើរដែលបានកត់ត្រាដោយទូរសព្ទ ឬឧបករណ៍ GPS៖ កម្មវិធីកែសម្រួលផ្ទុកផ្លូវនៅជុំវិញ តម្រឹមដំណើរនោះលើផ្លូវ ហើយបង្រួមវាមកត្រឹមចំណុចឆ្លងកាត់មួយចំនួន ដែលអាចកែសម្រួលបានដូចខ្សែផ្លូវដែលគូសដោយដៃ។ ការទៅហើយត្រឡប់មកវិញនៅនឹងកន្លែង (ផ្លូវកំបុត ការដើរមួយជុំ) ត្រូវបានទុកចោល៖ រថយន្តមិនអាចបត់ត្រឡប់នៅទីនោះបានទេ។",

@@ -746,6 +746,7 @@ html.lang-km body { line-height: 1.55; }
           <div><dt>Checkpoints</dt><dd id="st-cp">—</dd></div>
           <div><dt>Portes bonus</dt><dd id="st-gates">—</dd></div>
           <div><dt>Tremplins</dt><dd id="st-jumps">—</dd></div>
+          <div><dt>Ronds-points</dt><dd id="st-rings">—</dd></div>
           <div><dt>Points du fichier</dt><dd id="st-points">—</dd></div>
           <div><dt>Dénivelé positif</dt><dd id="st-climb">—</dd></div>
         </dl>
@@ -837,6 +838,7 @@ html.lang-km body { line-height: 1.55; }
           </div>
           <label class="check"><input type="checkbox" id="f-narrow" checked><span>Pistes plus étroites <small>(8 m au lieu de la largeur de base)</small></span></label>
           <label class="check"><input type="checkbox" id="f-bridges" checked><span>Largeur des ponts d'après la carte <small>(1,4 × la largeur indiquée, de 6 m à la largeur de base)</small></span></label>
+          <label class="check" title="Chaque rond-point d'OpenStreetMap que le tracé emprunte devient un anneau complet autour de son île : la route en fait le tour dans le sens de la circulation, et l'on peut passer des deux côtés du monument."><input type="checkbox" id="f-rings" checked><span>Ronds-points en anneau</span></label>
         </details>
       </section>
 
@@ -1202,6 +1204,10 @@ html.lang-km body { line-height: 1.55; }
   /* ---------------------------------------------------------------- 1. Constants */
 
   C.FORMAT = 'cambotrack';
+  // A roundabout's island, game metres (FORMAT.md, Ronds-points).
+  C.ISLAND_MIN = 1.5;
+  C.ISLAND_MAX = 40;
+  C.MAX_ROUNDABOUTS = 50;
   C.VERSION = 1;
   C.CATALOG_FORMAT = 'cambotrack-catalog';
 
@@ -1252,7 +1258,13 @@ html.lang-km body { line-height: 1.55; }
     bridgeFactor: 1.4, bridgeMin: 6, trackWidth: 8, widthTaper: 0.25,
     spikeMax: 30,                            // real metres: shorter U-turns at a waypoint are dropped
     elevationStep: 30, elevationSmooth: 90,  // real metres
-    elevationLattice: 0.00025                // degrees (about 28 m): cache key of an elevation sample
+    elevationLattice: 0.00025,               // degrees (about 28 m): cache key of an elevation sample
+    // Roundabouts (game metres, but ringRealMin/Max in real metres): the island is
+    // at least islandMin and a metre round the monument on it; the course is laid
+    // on the ring from ringApproach beyond its outer edge; the race's checkpoints
+    // keep ringClear beyond it; the ring is flat and eased into the road over ringEase.
+    islandMin: 3, islandRoom: 1, ringApproach: 8, ringClear: 12, ringEase: 15,
+    ringRealMin: 4, ringRealMax: 80, ringTurnMin: 0.35, ringMerge: 0.6
   };
 
   // A list of [lat, lon] spots, the bad ones left out, at most `most`.
@@ -1377,7 +1389,9 @@ html.lang-km body { line-height: 1.55; }
       'gates=' + (t.gates ? t.gates.join(',') : 'auto') + '\n' +
       // Ramps placed by hand: a line only when the file has the field, so a file
       // without keeps the hash it always had.
-      (t.jumps ? 'jumps=' + t.jumps.join(',') + '\n' : '');
+      (t.jumps ? 'jumps=' + t.jumps.join(',') + '\n' : '') +
+      // Roundabouts: the same, a line only when the field is there.
+      (t.roundabouts ? 'roundabouts=' + t.roundabouts.map(function (r) { return q2(r[0]) + ',' + q2(r[1]) + ',' + q2(r[2]) + ',' + q2(r[3]); }).join(';') + '\n' : '');
   };
 
   C.trackHash = function (t) { return C.sha256(C.canonicalText(t)); };
@@ -1583,7 +1597,9 @@ html.lang-km body { line-height: 1.55; }
         surface: C.surfaceIndex(tags.surface, cls),
         flags: (isSet(tags.bridge) ? 1 : 0) | (isSet(tags.tunnel) ? 2 : 0),
         width: C.parseWidth(tags.width),
-        name: typeof tags.name === 'string' ? tags.name : ''
+        name: typeof tags.name === 'string' ? tags.name : '',
+        // A roundabout's carriageway (FORMAT.md, Ronds-points).
+        ring: tags.junction === 'roundabout' || tags.junction === 'circular'
       };
       g.wayIndex.set(el.id, g.ways.length);
       g.ways.push(way);
@@ -2171,6 +2187,8 @@ html.lang-km body { line-height: 1.55; }
     o.relief_smooth_m = Math.round(num(s.relief_smooth_m, d.relief_smooth_m, C.RULES.elevationSmooth, 1000));
     o.photo_max_m = Math.round(num(s.photo_max_m, d.photo_max_m, 5, 2000));
     o.scenery = s.scenery !== false;
+    // Roundabouts laid as rings a car can go round either way (FORMAT.md, Ronds-points).
+    o.roundabouts = s.roundabouts !== false;
     o.photos = Array.isArray(s.photos) ? s.photos : [];
     o.allowed_classes = Array.isArray(s.allowed_classes) ? s.allowed_classes.slice() : C.DEFAULT_ALLOWED.slice();
     o.waypoints = Array.isArray(s.waypoints) ? s.waypoints : [];
@@ -2188,7 +2206,7 @@ html.lang-km body { line-height: 1.55; }
   //   ele      elevationSamples() or null
   // Returns { ok, errors[], notes[], warnings[], track, stats, profile, bbox, frame }.
   // errors, notes and warnings are { code, … } records: the interface words them.
-  C.buildTrack = function (g, line, settings, ele) {
+  C.buildTrack = function (g, line, settings, ele, lib) {
     var S = C.normalizeSettings(settings), R = C.RULES, L = C.LIMITS;
     var out = { ok: false, errors: [], notes: [], warnings: [], track: null, stats: null, profile: null, bbox: null, frame: null, photos: [] };
     var closed = S.kind === 'loop', i, j, k;
@@ -2235,6 +2253,9 @@ html.lang-km body { line-height: 1.55; }
     // To game metres: x east, z south.
     var gx = new Float64Array(ns), gz = new Float64Array(ns);
     for (i = 0; i < ns; i++) { gx[i] = (sx[i] - shiftE) / S.scale; gz[i] = -(sy[i] - shiftN) / S.scale; }
+    // 4 b. Roundabouts: the course laid on the ring of each one it goes round
+    // (anticlockwise, as the traffic goes), the ring at a size a car can drive.
+    var rings = S.roundabouts ? layRoundabouts(g, cl, fine, gx, gz, closed, S, enu, shiftE, shiftN, lib, out.notes) : [];
 
     // 5. Points every `spacing` game metres; a loop's closing stretch like the others.
     var cum1 = cumulative(gx, gz, closed), gameLen = cum1[cum1.length - 1];
@@ -2314,6 +2335,23 @@ html.lang-km body { line-height: 1.55; }
         if (eleReal[k] > eMax) eMax = eleReal[k];
       }
       Y[0] = 0;
+      // A roundabout's ring is level: the height of the course on it, eased into
+      // the road over ringEase beyond its outer edge.
+      rings.forEach(function (G) {
+        var sum = 0, num = 0, kk, d, f;
+        for (kk = 0; kk < count; kk++) {
+          if (Math.hypot(X[kk] - G.cx, Z[kk] - G.cz) <= G.outer) { sum += Y[kk]; num++; }
+        }
+        var level = Math.hypot(X[0] - G.cx, Z[0] - G.cz) <= G.outer + R.ringEase ? 0 : num ? cm(sum / num) : null;
+        if (level === null) return;
+        for (kk = 1; kk < count; kk++) {
+          d = Math.hypot(X[kk] - G.cx, Z[kk] - G.cz) - G.outer;
+          if (d >= R.ringEase) continue;
+          f = d <= 0 ? 0 : d / R.ringEase;
+          f = f * f * (3 - 2 * f);
+          Y[kk] = cm(level + (Y[kk] - level) * f);
+        }
+      });
       for (k = 0; k < m; k++) {
         j = k + 1 === count ? 0 : k + 1;
         dy = eleReal[j] - eleReal[k];
@@ -2345,7 +2383,20 @@ html.lang-km body { line-height: 1.55; }
 
     // 8. Checkpoints, then bonus gates on the straights.
     var cps = placeCheckpoints(S, dist, count, closed, out.notes);
-    var gates = S.gates_mode === 'auto' ? placeGates(fin.x, fin.y, dist, count, closed, cps) : [];
+    // None of the race's marks on a roundabout or by it: a checkpoint moves on past it.
+    var last0 = closed ? count - 1 : count - 2;
+    function byRing(k2) {
+      return rings.some(function (G) { return Math.hypot(X[k2] - G.cx, Z[k2] - G.cz) < G.outer + R.ringClear; });
+    }
+    if (rings.length) {
+      var moved = [];
+      cps.forEach(function (c) {
+        while (c <= last0 && byRing(c)) c++;
+        if (c <= last0 && (!moved.length || c > moved[moved.length - 1])) moved.push(c);
+      });
+      cps = moved;
+    }
+    var gates = S.gates_mode === 'auto' ? placeGates(fin.x, fin.y, dist, count, closed, cps).filter(function (k2) { return !byRing(k2); }) : [];
     // Gates and ramps placed by hand: each spot on the nearest point of the course.
     var spotAt = function (spots, what) {
       var found = [], q, sx, sz, b2, bk, dd, n2;
@@ -2370,6 +2421,11 @@ html.lang-km body { line-height: 1.55; }
         if (gates.indexOf(k2) < 0) gates.push(k2);
       });
       gates.sort(function (a, b) { return a - b; });
+      gates = gates.filter(function (k2) {
+        if (!byRing(k2)) return true;
+        out.notes.push({ code: 'gate_ring' });
+        return false;
+      });
       if (gates.length > L.maxGates) gates.length = L.maxGates;
     }
     var jumps = null, total0 = dist[closed ? count : count - 1];
@@ -2388,6 +2444,7 @@ html.lang-km body { line-height: 1.55; }
           return;
         }
         if (jumps.length >= L.maxJumps) return;
+        if (byRing(f.k)) { out.notes.push({ code: 'jump_ring', n: f.n }); return; }
         jumps.push(f.k);
         if (!straightAt(fin.x, fin.y, dist, count, closed, f.k, R.jumpStraight)) out.warnings.push({ code: 'jump_bend', n: f.n, at: [frameLatLon(f.k)] });
       });
@@ -2482,6 +2539,8 @@ html.lang-km body { line-height: 1.55; }
     t.gates = gates;
     // Absent: the game lays its own ramps (the file of an older editor, the same hash).
     if (jumps) t.jumps = jumps;
+    // Absent without a roundabout: a course that goes round none keeps its hash.
+    if (rings.length) t.roundabouts = rings.map(function (G) { return [G.cx, G.cz, G.r, G.w]; });
     // Waypoints at full precision: « Ouvrir » snaps them back on the same spot.
     t.waypoints = S.waypoints.map(function (w) { return [w[0], w[1]]; });
     t.allowed_classes = S.allowed_classes.slice();
@@ -2507,6 +2566,7 @@ html.lang-km body { line-height: 1.55; }
     // Written only when it is not the default: a file made with the defaults stays what it was.
     if (S.relief && S.relief_smooth_m !== C.DEFAULTS.relief_smooth_m) t.editor.relief_smooth_m = S.relief_smooth_m;
     if (!S.scenery) t.editor.scenery = false;
+    if (!S.roundabouts) t.editor.roundabouts = false;
     if (photoRows.length && S.photo_max_m !== C.DEFAULTS.photo_max_m) t.editor.photo_max_m = S.photo_max_m;
     t.hash = C.trackHash(t);
 
@@ -2515,19 +2575,172 @@ html.lang-km body { line-height: 1.55; }
     out.stats = {
       length_real_m: realLen, length_game_m: length, lap_time_s: length / C.REF_SPEED,
       total_time_s: length * laps / C.REF_SPEED, laps: laps, points: count, spacing: spacing,
-      checkpoints: cps.length, gates: gates.length, jumps: jumps ? jumps.length : -1, step: stepG,
+      checkpoints: cps.length, gates: gates.length, jumps: jumps ? jumps.length : -1, step: stepG, roundabouts: rings.length,
       climb_m: elevation ? elevation.climb_m : 0
     };
     if (eleReal) {
       out.profile = { dist: Array.from(dist.subarray(0, count)), ele: Array.from(eleReal), length: length };
     }
     out.frame = { originLat: originLL[0], originLon: originLL[1], scale: S.scale };
+    out.roundabouts = rings;
     collectWarnings(out, g, cl, fin, count, closed, length, frameLatLon);
     if (length * laps > L.maxTotalLength) return fail('total_too_long', { length: length * laps });
     out.track = t;
     out.ok = true;
     return out;
   };
+
+  // The roundabouts the course goes round (OpenStreetMap's junction=roundabout or
+  // circular ways): each one's ring of ways is fitted with a circle; the course is
+  // laid on that circle anticlockwise (the traffic's way in Cambodia), with a
+  // smooth curve in from where it comes within ringApproach game metres of the
+  // ring's outer edge and out to where it leaves. The ring is at its real size
+  // when a car can drive it, else larger: its island is at least islandMin, and
+  // islandRoom round the monuments standing on it; the ring is as wide as the
+  // road. gx, gz (one point every real metre, game metres) are rewritten in
+  // place, so many points as before: what depends on their order (widths,
+  // surfaces, heights) is still read along the same ways. Returns the rings,
+  // { cx, cz, r, w, mid, outer, lat, lon, scale } in game metres (lat, lon: the centre on
+  // the Earth; scale: real metres a game metre).
+  function layRoundabouts(g, cl, fine, gx, gz, closed, S, enu, shiftE, shiftN, lib, notes) {
+    var R = C.RULES, n = gx.length, i, j, k, out = [];
+    var comp = new Map();
+    // The ring of ways a roundabout's way belongs to: the ways of the same kind
+    // that share a node with it, and theirs.
+    function ringOf(w) {
+      if (comp.has(w)) return comp.get(w);
+      var ways = [w], seen = {}, nodes = {}, q = 0, x, e, a, b;
+      seen[w] = true;
+      while (q < ways.length) {
+        g.ways[ways[q]].nodes.forEach(function (nd) { if (nd >= 0) nodes[nd] = true; });
+        q++;
+        if (q === ways.length) {
+          for (e = 0; e < g.edgeA.length; e++) {
+            x = g.edgeWay[e];
+            if (seen[x] || !g.ways[x].ring) continue;
+            a = g.edgeA[e]; b = g.edgeB[e];
+            if (nodes[a] || nodes[b]) { seen[x] = true; ways.push(x); }
+          }
+        }
+      }
+      // A circle through its nodes (least squares, Kasa), in real metres.
+      var pts = Object.keys(nodes).map(function (nd) { return enu.forward(g.lat[nd], g.lon[nd]); });
+      var mx = 0, my = 0;
+      pts.forEach(function (p) { mx += p[0]; my += p[1]; });
+      mx /= pts.length; my /= pts.length;
+      var Sxx = 0, Sxy = 0, Syy = 0, Sx3 = 0, Sy3 = 0, Sxyy = 0, Sxxy = 0;
+      pts.forEach(function (p) {
+        var u = p[0] - mx, v = p[1] - my;
+        Sxx += u * u; Sxy += u * v; Syy += v * v; Sx3 += u * u * u; Sy3 += v * v * v; Sxyy += u * v * v; Sxxy += u * u * v;
+      });
+      var det = Sxx * Syy - Sxy * Sxy, res = null;
+      if (pts.length >= 4 && Math.abs(det) > 1e-9) {
+        var bu = 0.5 * (Sx3 + Sxyy), bv = 0.5 * (Sy3 + Sxxy);
+        var uc = (bu * Syy - bv * Sxy) / det, vc = (bv * Sxx - bu * Sxy) / det;
+        var rr = Math.sqrt(uc * uc + vc * vc + (Sxx + Syy) / pts.length);
+        if (rr >= R.ringRealMin && rr <= R.ringRealMax) res = { id: Math.min.apply(null, ways), e: mx + uc, nr: my + vc, r: rr, way: w };
+      }
+      ways.forEach(function (x2) { comp.set(x2, res); });
+      return res;
+    }
+    // The ring under each point: the stretch of the cleaned line it lies on.
+    var under = new Array(n);
+    for (i = 0; i < n; i++) {
+      j = Math.min(Math.floor(fine.pos[i]), cl.seg.length - 1);
+      var e0 = cl.seg[Math.max(j, 0)], w0 = e0 === undefined ? -1 : g.edgeWay[e0];
+      under[i] = w0 >= 0 && g.ways[w0].ring ? ringOf(w0) : null;
+    }
+    var passes = [];
+    for (i = 0; i < n; i++) {
+      if (!under[i] || (i > 0 && under[i - 1] === under[i])) continue;
+      j = i;
+      while (j + 1 < n && under[j + 1] === under[i]) j++;
+      passes.push({ ring: under[i], a: i, b: j });
+    }
+    passes.forEach(function (p) {
+      var rg = p.ring;
+      if (!rg.game) {
+        // The ring in game metres, at a size a car can drive.
+        var way = g.ways[rg.way], w = C.wayWidth(way, S);
+        var cx = (rg.e - shiftE) / S.scale, cz = -(rg.nr - shiftN) / S.scale, mon = 0;
+        (S.objects || []).forEach(function (o) {
+          if (!o || typeof o.lat !== 'number') return;
+          var q = enu.forward(o.lat, o.lon);
+          if (Math.hypot(q[0] - rg.e, q[1] - rg.nr) > rg.r) return;
+          var entry = lib ? (typeof lib.get === 'function' ? lib.get(o.kind) : lib[o.kind]) || null : null;
+          C.objectFootprint(entry, o, 1).corners.forEach(function (c) { mon = Math.max(mon, Math.hypot(c[0], c[1])); });
+        });
+        var island = Math.max(R.islandMin, mon > 0 ? mon + R.islandRoom : 0);
+        var mid = Math.max(rg.r / S.scale, island + w / 2);
+        island = Math.min(mid - w / 2, C.ISLAND_MAX);
+        mid = island + w / 2;
+        var ll = enu.inverse(rg.e, rg.nr);
+        rg.game = { cx: cm(cx), cz: cm(cz), r: cm(island), w: cm(w), mid: mid, outer: island + w, lat: ll[0], lon: ll[1], scale: S.scale };
+      }
+      var G = rg.game, reach = G.outer + R.ringApproach;
+      function dist(k2) { return Math.hypot(gx[k2] - G.cx, gz[k2] - G.cz); }
+      // From where the course comes within reach of the ring to where it leaves it.
+      var a = p.a, b = p.b;
+      while (a > 0 && dist(a) < reach) a--;
+      while (b < n - 1 && dist(b) < reach) b++;
+      if (dist(a) < reach || dist(b) < reach || b - a < 4) { notes.push({ code: 'roundabout_end' }); return; }
+      p.from = a; p.to = b;
+    });
+    // Two passes of the same ring that overlap are one (the course left it for a metre).
+    var kept = [];
+    passes.forEach(function (p) {
+      if (p.from === undefined) return;
+      var last = kept[kept.length - 1];
+      if (last && last.ring === p.ring && p.from <= last.to) { last.to = Math.max(last.to, p.to); return; }
+      if (last && p.from <= last.to) { notes.push({ code: 'roundabout_close' }); return; }
+      kept.push(p);
+    });
+    kept.forEach(function (p) {
+      var G = p.ring.game, a = p.from, b = p.to;
+      function ang(k2) { return Math.atan2(-(gz[k2] - G.cz), gx[k2] - G.cx); }
+      function onRing(t) { return [G.cx + G.mid * Math.cos(t), G.cz - G.mid * Math.sin(t)]; }
+      function ccw(t) { return [-Math.sin(t), -Math.cos(t)]; }
+      function unit(dx, dz) { var l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l]; }
+      var ta = ang(a), tb = ang(b), turn = tb - ta;
+      while (turn <= 0) turn += 2 * Math.PI;
+      while (turn > 2 * Math.PI) turn -= 2 * Math.PI;
+      if (turn < R.ringTurnMin) turn += 2 * Math.PI;      // back the way it came: all round
+      var merge = Math.min(R.ringMerge, turn / 3), t1 = ta + merge, t2 = ta + turn - merge;
+      var line = [];
+      function hermite(p0, m0, p1, m1, steps) {
+        for (var q = 0; q <= steps; q++) {
+          var t = q / steps, t2_ = t * t, t3 = t2_ * t;
+          var h00 = 2 * t3 - 3 * t2_ + 1, h10 = t3 - 2 * t2_ + t, h01 = -2 * t3 + 3 * t2_, h11 = t3 - t2_;
+          var x = h00 * p0[0] + h10 * m0[0] + h01 * p1[0] + h11 * m1[0];
+          var z = h00 * p0[1] + h10 * m0[1] + h01 * p1[1] + h11 * m1[1];
+          // Never inside the ring's centre line: the island is there.
+          var dx = x - G.cx, dz = z - G.cz, d = Math.hypot(dx, dz);
+          if (d < G.mid && d > 1e-6) { x = G.cx + dx / d * G.mid; z = G.cz + dz / d * G.mid; }
+          line.push([x, z]);
+        }
+      }
+      var A = [gx[a], gz[a]], B = [gx[b], gz[b]], P1 = onRing(t1), P2 = onRing(t2);
+      var inA = unit(gx[a + 1] - gx[a], gz[a + 1] - gz[a]), outB = unit(gx[b] - gx[b - 1], gz[b] - gz[b - 1]);
+      var la = Math.hypot(P1[0] - A[0], P1[1] - A[1]), lb = Math.hypot(B[0] - P2[0], B[1] - P2[1]);
+      hermite(A, [inA[0] * la, inA[1] * la], P1, [ccw(t1)[0] * la, ccw(t1)[1] * la], 24);
+      var arc = Math.max(2, Math.ceil((t2 - t1) * G.mid / 0.5));
+      for (var q = 1; q < arc; q++) line.push(onRing(t1 + (t2 - t1) * q / arc));
+      hermite(P2, [ccw(t2)[0] * lb, ccw(t2)[1] * lb], B, [outB[0] * lb, outB[1] * lb], 24);
+      // Back into the same number of points, evenly along the new line.
+      var lx = line.map(function (v) { return v[0]; }), lz = line.map(function (v) { return v[1]; });
+      var cum = cumulative(lx, lz, false), m = b - a, rs = resample(lx, lz, cum, m + 1, cum[cum.length - 1] / m);
+      // Straight between two of them, the line would cut the ring's centre line by
+      // the arc's sag: they stand that much outside it (and a centimetre more, for the rounding).
+      var step = cum[cum.length - 1] / m, keep = G.mid + step * step / (8 * G.mid) + 0.02;
+      for (k = 1; k < m; k++) {
+        var x = rs.x[k], z = rs.y[k], dx = x - G.cx, dz = z - G.cz, d = Math.hypot(dx, dz);
+        if (d < keep && d > 1e-6) { x = G.cx + dx / d * keep; z = G.cz + dz / d * keep; }
+        gx[a + k] = x; gz[a + k] = z;
+      }
+      if (out.indexOf(G) < 0) out.push(G);
+    });
+    return out;
+  }
 
   // Checkpoints at even intervals; none within checkpointClear of the start or finish.
   function placeCheckpoints(S, dist, count, closed, notes) {
@@ -2800,6 +3013,18 @@ html.lang-km body { line-height: 1.55; }
       for (j = 0; j < list.length; j++) {
         if (typeof list[j] !== 'number' || Math.floor(list[j]) !== list[j] || list[j] <= prev || list[j] > (closed ? n - 1 : n - 2)) { bad(name, { index: j }); break; }
         prev = list[j];
+      }
+    }
+    // Roundabouts: [x, z, island radius, ring width] each, in range.
+    if (t.roundabouts !== undefined) {
+      if (!Array.isArray(t.roundabouts) || t.roundabouts.length > C.MAX_ROUNDABOUTS) bad('roundabouts');
+      else {
+        for (i = 0; i < t.roundabouts.length; i++) {
+          p = t.roundabouts[i];
+          if (!Array.isArray(p) || p.length < 4 || !p.slice(0, 4).every(function (v) { return typeof v === 'number' && isFinite(v); }) ||
+              Math.abs(p[0]) > L.maxXZ || Math.abs(p[1]) > L.maxXZ || p[2] < C.ISLAND_MIN || p[2] > C.ISLAND_MAX ||
+              p[3] < L.minWidth || p[3] > L.maxWidth) { bad('roundabouts', { index: i }); break; }
+        }
       }
     }
     // Photos are optional; when there, each must be one the editor could have written.
@@ -3250,6 +3475,15 @@ html.lang-km body { line-height: 1.55; }
     // Its own place, to the digit, when it does not move.
     function own(clear) { return { lat: o.lat, lon: o.lon, heading: at.o.heading, moved: 0, room: at.room, clear: clear }; }
     at = stand(x0, z0);
+    // On a roundabout's island: its middle, the ring all round it (FORMAT.md, Ronds-points).
+    var rings = Array.isArray(track.roundabouts) ? track.roundabouts : [];
+    for (i = 0; i < rings.length; i++) {
+      if (Math.hypot(x0 - rings[i][0], z0 - rings[i][1]) < rings[i][2] + rings[i][3]) {
+        var mid = result(stand(rings[i][0], rings[i][1]), true);
+        mid.ring = true;
+        return mid;
+      }
+    }
     if (at.room >= need) return own(true);
     for (r = step; r <= reach + 1e-9; r += step) {
       for (q = 0; q < turns; q++) {
@@ -7272,6 +7506,10 @@ html.lang-km body { line-height: 1.55; }
       case 'jump_far': return 'Le tremplin ' + n.n + ' est à ' + NUM(Math.round(n.dist)) + ' m du tracé : il ne sera pas dans le fichier. Reposez-le sur le tracé.';
       case 'jump_end': return 'Le tremplin ' + n.n + ' est trop près du départ ou de l\'arrivée (moins de ' + C.RULES.jumpClear + ' m de jeu) : il ne sera pas dans le fichier.';
       case 'jump_close': return 'Le tremplin ' + n.n + ' est à moins de ' + C.RULES.jumpApart + ' m de jeu du précédent : il ne sera pas dans le fichier.';
+      case 'jump_ring': return 'Le tremplin ' + n.n + ' est sur un rond-point : il ne sera pas dans le fichier.';
+      case 'gate_ring': return 'Une porte posée sur un rond-point ne sera pas dans le fichier.';
+      case 'roundabout_end': return 'Un rond-point touche le départ ou l\'arrivée : la route y suit OpenStreetMap, sans anneau.';
+      case 'roundabout_close': return 'Deux ronds-points se touchent : le second suit OpenStreetMap, sans anneau.';
       default: return n.code;
     }
   }
@@ -7294,7 +7532,7 @@ html.lang-km body { line-height: 1.55; }
       checkpoint_every_m: $('f-cp').value === '' ? 0 : readNumber('f-cp', 0), gates_mode: $('f-gates-mode').value,
       jumps_mode: $('f-jumps-mode').value, gate_spots: state.gateSpots, jump_spots: state.jumpSpots,
       relief: $('f-relief').checked, relief_smooth_m: readNumber('f-rsmooth', D.relief_smooth_m), allowed_classes: allowedClasses(),
-      photos: state.photos, photo_max_m: readNumber('f-photo-max', D.photo_max_m), scenery: $('f-scenery').checked,
+      photos: state.photos, photo_max_m: readNumber('f-photo-max', D.photo_max_m), scenery: $('f-scenery').checked, roundabouts: $('f-rings').checked,
       objects: state.objects, objects_made: state.objectsMade, recipes: recipeSet(), monuments_off: state.monumentsOff,
       waypoints: state.waypoints.map((w) => [w.lat, w.lon])
     });
@@ -7305,8 +7543,8 @@ html.lang-km body { line-height: 1.55; }
     current.route = C.buildRoute(graph, state.waypoints, state.kind, allowedClasses(), legCache);
     const s = current.settings = readSettings();
     current.result = null; current.plan = null; current.pending = false;
+    let ele = null;
     if (current.route.ok) {
-      let ele = null;
       if (s.relief) {
         const line = current.route.line;
         current.plan = C.elevationPlan(C.cleanLine({ lat: line.lat, lon: line.lon, seg: line.seg, closed: s.kind === 'loop' }, C.RULES.spikeMax));
@@ -7317,9 +7555,12 @@ html.lang-km body { line-height: 1.55; }
           if (!relief.error) scheduleElevation();
         }
       }
-      current.result = C.buildTrack(graph, current.route.line, ele ? s : Object.assign({}, s, { relief: false }), ele);
+      current.result = C.buildTrack(graph, current.route.line, ele ? s : Object.assign({}, s, { relief: false }), ele, libById);
     }
-    placeMonuments();
+    if (placeMonuments() && current.result && current.result.ok && current.result.track.roundabouts) {
+      // A monument now on a roundabout's island: the island is sized for it.
+      current.result = C.buildTrack(graph, current.route.line, ele ? s : Object.assign({}, s, { relief: false }), ele, libById);
+    }
     // The scenery drawn belongs to the course it was read for (same route, same scale).
     const was = scenery.last && scenery.last.track, now = current.result && current.result.ok && current.result.track;
     if (was && (!now || now.hash !== was.hash || now.origin.lat !== was.origin.lat || now.origin.lon !== was.origin.lon)) {
@@ -7357,6 +7598,14 @@ html.lang-km body { line-height: 1.55; }
     }
     // A leg without a path: a red dashed line straight between its two waypoints.
     if (lost.length) L.polyline(lost, Object.assign({ color: '#e03131', weight: 4, opacity: 0.95, dashArray: '8 8' }, opt)).addTo(layers.route);
+    // The roundabouts as the game lays them: the ring all round, its island.
+    const res = current.result;
+    if (res && res.ok && res.roundabouts) {
+      res.roundabouts.forEach((G) => {
+        L.circle([G.lat, G.lon], Object.assign({ radius: G.outer * G.scale, color: ROUTE_COLOR, weight: 2, opacity: 0.9, fillColor: ROUTE_COLOR, fillOpacity: 0.25 }, opt)).addTo(layers.route);
+        L.circle([G.lat, G.lon], Object.assign({ radius: G.r * G.scale, color: '#e6b820', weight: 2, opacity: 1, fillColor: '#4f7a32', fillOpacity: 0.85 }, opt)).addTo(layers.route);
+      });
+    }
     drawArrows();
   }
 
@@ -7427,7 +7676,7 @@ html.lang-km body { line-height: 1.55; }
     };
     let problems = 0, blocking = 0;
     const stat = (id, text) => setText($(id), text);
-    ['st-real', 'st-game', 'st-time', 'st-cp', 'st-gates', 'st-jumps', 'st-points', 'st-climb'].forEach((id) => stat(id, '—'));
+    ['st-real', 'st-game', 'st-time', 'st-cp', 'st-gates', 'st-jumps', 'st-rings', 'st-points', 'st-climb'].forEach((id) => stat(id, '—'));
 
     if (n === 0) setText($('summary'), 'Aucun tracé');
     else if (n === 1) setText($('summary'), 'Un point posé : ajoutez-en un autre');
@@ -7454,6 +7703,7 @@ html.lang-km body { line-height: 1.55; }
         stat('st-cp', String(st.checkpoints));
         stat('st-gates', st.gates ? String(st.gates) : 'aucune');
         stat('st-jumps', st.jumps < 0 ? 'placés par le jeu' : st.jumps ? String(st.jumps) : 'aucun');
+        stat('st-rings', !current.settings.roundabouts ? 'laissés comme la route' : st.roundabouts ? String(st.roundabouts) + ', à faire dans les deux sens' : 'aucun');
         stat('st-points', NUM(st.points) + ' (tous les ' + NUM(st.spacing, 2) + ' m)');
         stat('st-climb', !current.settings.relief ? 'circuit plat' : relief.error && current.pending ? 'indisponible'
           : current.pending ? 'en cours…' : NUM(Math.round(st.climb_m)) + ' m');
@@ -7846,7 +8096,7 @@ html.lang-km body { line-height: 1.55; }
       ele = C.elevationSamples(current.plan, eleStore);
     }
     s.created = nowIso();
-    const res = C.buildTrack(graph, current.route.line, s, ele);
+    const res = C.buildTrack(graph, current.route.line, s, ele, libById);
     if (!res.ok) throw new Error(errorText(res.errors[0]));
     if (s.scenery) {
       const sc = await loadScenery(res.track);
@@ -7927,6 +8177,7 @@ html.lang-km body { line-height: 1.55; }
     $('f-relief').checked = !!t.elevation;
     $('f-photo-max').value = isFinite(ed.photo_max_m) ? ed.photo_max_m : D.photo_max_m;
     $('f-scenery').checked = ed.scenery !== false;
+    $('f-rings').checked = ed.roundabouts !== false;
     // The choice closest to what the file says (a file may carry any length).
     const rs = isFinite(ed.relief_smooth_m) ? ed.relief_smooth_m : D.relief_smooth_m;
     $('f-rsmooth').value = String(RELIEF_SMOOTH.reduce((best, v) => (Math.abs(v - rs) < Math.abs(best - rs) ? v : best), RELIEF_SMOOTH[0]));
@@ -8032,7 +8283,7 @@ html.lang-km body { line-height: 1.55; }
     'f-name': 'value', 'f-id': 'value', 'f-author': 'value', 'f-laps': 'value', 'f-scale': 'value', 'f-vscale': 'value',
     'f-width': 'value', 'f-spacing': 'value', 'f-cp': 'value', 'f-smooth': 'value', 'f-narrow': 'checked', 'f-bridges': 'checked',
     'f-gates-mode': 'value', 'f-jumps-mode': 'value', 'f-relief': 'checked', 'f-rsmooth': 'value', 'f-photo-max': 'value', 'f-game-buggy': 'checked',
-    'f-game-rally': 'checked', 'allow-tracks': 'checked', 'f-scenery': 'checked'
+    'f-game-rally': 'checked', 'allow-tracks': 'checked', 'f-scenery': 'checked', 'f-rings': 'checked'
   };
   // kept: what the browser's store holds. 'none'; 'earlier', the drawing of an
   // earlier visit, not taken up (it is left alone until a new drawing takes its
@@ -9361,16 +9612,20 @@ html.lang-km body { line-height: 1.55; }
     const room = Math.max(0, C.LIMITS.maxObjects - state.objects.length);
     res.add.slice(0, room).forEach((o) => state.objects.push(o));
     const aside = clearMonuments();
-    if (!placed && !aside.moved) return;
+    if (!placed && !aside.moved) return false;
     state.objectsMade = nowIso();
     objectsShown();
+    const isl = aside.island.length ? (aside.island.length > 1 ? 'Monuments mis au centre de leur rond-point : ' : 'Monument mis au centre de son rond-point : ')
+      + aside.island.map((m) => monOwnName(m) || objName(m.kind)).join(', ') + '. On peut en faire le tour dans les deux sens.' : '';
     const off = aside.first.length ? (aside.first.length > 1 ? 'Monuments écartés de la chaussée du jeu : ' : 'Monument écarté de la chaussée du jeu : ')
       + aside.first.map((m) => monOwnName(m) || objName(m.kind)).join(', ') + (aside.first.length > 1 ? '. À leur place exacte, la route du jeu passerait dessus.' : '. À sa place exacte, la route du jeu passerait dessus.') : '';
-    if (!placed) { if (off) toast(off); return; }
+    if (!placed) { if (off || isl) toast([off, isl].filter(Boolean).join(' '), '', 9000); return true; }
     const names = res.swap.map(([, o]) => o.kind).concat(res.add.map((o) => o.kind)).map(objName);
     const real = res.swap.length + res.add.filter((o) => o.kind !== C.MONUMENT_PENDING).length;
     toast(real ? (names.length > 1 ? 'Monuments connus posés : ' : 'Monument connu posé : ') + names.join(', ') + '. Un clic droit dessus le retire de ce circuit.' + (off ? ' ' + off : '')
       : 'Monument posé à l\'endroit de la photo, en attente de son modèle : déplacez-le là où il se dresse.', '', off ? 9000 : undefined);
+    if (isl && real) setTimeout(() => toast(isl, '', 9000), 9200);
+    return true;
   }
   // The modelled monuments standing on this course keep clear of its carriageway
   // as it changes (the game's world is smaller than the real one, its roads
@@ -9380,7 +9635,7 @@ html.lang-km body { line-height: 1.55; }
   // it. Returns { moved, first }: whether an object moved, and the monuments
   // moved off their own place just now.
   function clearMonuments() {
-    const out = { moved: false, first: [] }, track = current.result && current.result.ok ? current.result.track : null;
+    const out = { moved: false, first: [], island: [] }, track = current.result && current.result.ok ? current.result.track : null;
     if (!track) return out;
     const stand = C.monumentObjects(state.objects, monUi.near);
     const close = (a, b) => !!a && !!b && C.distance(a.lat, a.lon, b.lat, b.lon) <= MON_HELD_M;
@@ -9389,14 +9644,17 @@ html.lang-km body { line-height: 1.55; }
       if (i < 0 || state.monumentsOff.indexOf(m.id) >= 0) return;
       const o = state.objects[i], entry = libById.get(m.kind) || null;
       const spot = C.clearOfRoad(track, Object.assign({}, o, { lat: m.lat, lon: m.lon }), entry, m.heading === null ? faceCourse : null);
-      const mine = close(o, m) || close(o, monUi.at[m.id]) || close(o, spot);
+      // (One the editor stood aside before the roundabouts were laid is its own too: it goes to the island.)
+      const mine = close(o, m) || close(o, monUi.at[m.id]) || close(o, spot) ||
+        (!!spot.ring && C.distance(o.lat, o.lon, m.lat, m.lon) <= C.MONUMENT_SHIFT_M + 1);
       let now = o;
       if (mine) {
         if (!close(o, spot)) {
           now = C.cleanObject(Object.assign({}, o, { lat: spot.lat, lon: spot.lon, heading: spot.heading })) || o;
           state.objects[i] = now;
           out.moved = true;
-          if (close(o, m)) out.first.push(m);
+          if (spot.ring) out.island.push(m);
+          else if (close(o, m)) out.first.push(m);
         }
         monUi.at[m.id] = { lat: spot.lat, lon: spot.lon };
       } else delete monUi.at[m.id];
@@ -12345,7 +12603,7 @@ html.lang-km body { line-height: 1.55; }
         refresh();
       });
     });
-    ['f-narrow', 'f-bridges', 'f-gates-mode', 'f-jumps-mode', 'f-game-buggy', 'f-game-rally'].forEach((id) => $(id).addEventListener('change', refresh));
+    ['f-narrow', 'f-bridges', 'f-rings', 'f-gates-mode', 'f-jumps-mode', 'f-game-buggy', 'f-game-rally'].forEach((id) => $(id).addEventListener('change', refresh));
     ['gate', 'jump'].forEach((w) => $('spot-' + w).addEventListener('click', () => armSpot(spotUi.armed === w ? null : w)));
     $('f-relief').addEventListener('change', () => { relief.error = null; refresh(); });
     $('f-rsmooth').addEventListener('change', refresh);
