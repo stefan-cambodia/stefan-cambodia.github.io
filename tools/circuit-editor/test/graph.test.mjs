@@ -265,17 +265,20 @@ test('route: no path is a result, not an exception', () => {
   assert.equal(C.route(g, a, { edge: -1, t: 0 }, ALL).reason, 'unsnapped');
 });
 
-test('route: Dijkstra with a heap gives the lengths of a plain Dijkstra (real roads)', () => {
+test('route: Dijkstra with a heap gives the lengths of a plain Dijkstra (real roads, their one ways kept)', () => {
   const g = graphOf(SMALL_FIXTURE);
   const allowed = C.DEFAULT_ALLOWED, set = new Set(allowed), n = g.lat.length;
   const usable = [];
   for (let e = 0; e < g.edgeA.length; e++) if (set.has(g.ways[g.edgeWay[e]].cls)) usable.push(e);
-  // Plain O(n²) Dijkstra from a node, written without the core.
-  function plainDijkstra(src) {
+  const ow = (e) => g.ways[g.edgeWay[e]].oneway;
+  // Plain O(n²) Dijkstra from a node, written without the core; oneway: the roads'
+  // one ways kept (edgeA -> edgeB is the way's own direction).
+  function plainDijkstra(src, oneway) {
     const dist = new Float64Array(n).fill(Infinity), done = new Uint8Array(n);
     const adj = new Map();
     for (const e of usable) {
-      for (const [u, v] of [[g.edgeA[e], g.edgeB[e]], [g.edgeB[e], g.edgeA[e]]]) {
+      for (const [u, v, back] of [[g.edgeA[e], g.edgeB[e], false], [g.edgeB[e], g.edgeA[e], true]]) {
+        if (oneway && ow(e) === (back ? 1 : -1)) continue;
         if (!adj.has(u)) adj.set(u, []);
         adj.get(u).push([v, g.edgeLen[e]]);
       }
@@ -295,12 +298,16 @@ test('route: Dijkstra with a heap gives the lengths of a plain Dijkstra (real ro
   for (let k = 0; k < 6; k++) {
     const ea = usable[Math.floor(rnd() * usable.length)];
     const from = { edge: ea, t: 0 };                        // exactly at node edgeA
-    const dist = plainDijkstra(g.edgeA[ea]);
+    const kept = plainDijkstra(g.edgeA[ea], true), any = plainDijkstra(g.edgeA[ea], false);
     for (let q = 0; q < 25; q++) {
       const eb = usable[Math.floor(rnd() * usable.length)], t = rnd();
       if (eb === ea) continue;
       const r = C.route(g, from, { edge: eb, t }, allowed);
-      const want = Math.min(dist[g.edgeA[eb]] + t * g.edgeLen[eb], dist[g.edgeB[eb]] + (1 - t) * g.edgeLen[eb]);
+      // Onto the last road against its one way only for less than a metre.
+      const arrive = (dist, one) => Math.min(one && ow(eb) === -1 && t * g.edgeLen[eb] >= 1 ? Infinity : dist[g.edgeA[eb]] + t * g.edgeLen[eb],
+        one && ow(eb) === 1 && (1 - t) * g.edgeLen[eb] >= 1 ? Infinity : dist[g.edgeB[eb]] + (1 - t) * g.edgeLen[eb]);
+      let want = arrive(kept, true);
+      if (want === Infinity) want = arrive(any, false);   // none keeps the one ways: the course takes them anyway
       if (want === Infinity) { assert.equal(r.ok, false); unreachable++; continue; }
       assert.ok(r.ok);
       near(r.length, want, 1e-6, `pair ${k}/${q}`);
