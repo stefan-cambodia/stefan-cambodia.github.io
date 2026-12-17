@@ -11,6 +11,9 @@ window.CIRCUIT_I18N = {
     "Archer doré de Kep": "Kep's golden archer",
     "Porte de Kep sur le boulevard": "Kep gate over the boulevard",
     "Nez de terre-plein (chevrons, contournement)": "Central reserve nose (chevrons, keep right)",
+    // Kep's beach esplanade and the tourism office's gate.
+    "« J'aime Kep » de l'esplanade de la plage": "“I love Kep” sign of the beach esplanade",
+    "Portail de l'office du tourisme de Kep": "Kep tourism office gate",
     "Sol": "Ground",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} m, {3} m high · ground you can drive on",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
@@ -1767,6 +1770,9 @@ window.CIRCUIT_I18N = {
     "Archer doré de Kep": "រូបសំណាកអ្នកបាញ់ធ្នូពណ៌មាសនៅកែប",
     "Porte de Kep sur le boulevard": "ខ្លោងទ្វារកែបលើមហាវិថី",
     "Nez de terre-plein (chevrons, contournement)": "ក្បាលកោះកណ្ដាលផ្លូវ (សញ្ញាព្រួញ បត់ស្ដាំ)",
+    // Kep's beach esplanade and the tourism office's gate.
+    "« J'aime Kep » de l'esplanade de la plage": "ផ្លាក «ខ្ញុំស្រលាញ់កែប» នៅទីលានឆ្នេរ",
+    "Portail de l'office du tourisme de Kep": "ខ្លោងទ្វារមន្ទីរទេសចរណ៍ខេត្តកែប",
     "Sol": "ដី",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} ម៉ែត្រ កម្ពស់ {3} ម៉ែត្រ · ដីដែលអាចបើកបរលើបាន",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
