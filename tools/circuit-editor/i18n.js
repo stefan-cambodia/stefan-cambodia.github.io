@@ -5,6 +5,7 @@
 window.CIRCUIT_I18N = {
   en: {
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
+    "Café en terrasse sur la colline": "Hillside café terrace",
     "Muret de plage": "Beach parapet",
     "Enrochement de bord de mer": "Seaside rock armour",
     "Bordure jaune et noire": "Yellow and black kerb",
@@ -1751,6 +1752,7 @@ window.CIRCUIT_I18N = {
   },
   km: {
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
+    "Café en terrasse sur la colline": "ហាងកាហ្វេរាបលើភ្នំ",
     "Muret de plage": "របាំងទាបឆ្នេរ",
     "Enrochement de bord de mer": "ថ្មការពារមាត់សមុទ្រ",
     "Bordure jaune et noire": "ចិញ្ចើមផ្លូវលឿងខ្មៅ",
