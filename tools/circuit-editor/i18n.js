@@ -30,6 +30,8 @@ window.CIRCUIT_I18N = {
     "Grand arbre dans une jardinière ronde, panneau bleu": "Big tree in a round planter, blue sign",
     "Parvis en dalles de béton (20 x 10 m)": "Concrete forecourt (20 x 10 m)",
     "Petit café de plage à toit de tuiles": "Small beach café with a tiled roof",
+    "Rangée de petits restaurants, bandeaux de couleur (12 m)": "Row of small restaurants, coloured fascias (12 m)",
+    "Rangée de petits restaurants, autres couleurs (12 m)": "Row of small restaurants, other colours (12 m)",
     "Sol": "Ground",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} m, {3} m high · ground you can drive on",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
@@ -1805,6 +1807,8 @@ window.CIRCUIT_I18N = {
     "Grand arbre dans une jardinière ronde, panneau bleu": "ដើមឈើធំក្នុងរបងផ្កាមូល មានស្លាកសញ្ញាពណ៌ខៀវ",
     "Parvis en dalles de béton (20 x 10 m)": "ទីលានបេតុង (២០ x ១០ ម៉ែត្រ)",
     "Petit café de plage à toit de tuiles": "ហាងកាហ្វេតូចមាត់ឆ្នេរ ដំបូលក្បឿង",
+    "Rangée de petits restaurants, bandeaux de couleur (12 m)": "ជួរភោជនីយដ្ឋានតូចៗ ស្លាកពណ៌ (១២ ម៉ែត្រ)",
+    "Rangée de petits restaurants, autres couleurs (12 m)": "ជួរភោជនីយដ្ឋានតូចៗ ពណ៌ផ្សេង (១២ ម៉ែត្រ)",
     "Sol": "ដី",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} ម៉ែត្រ កម្ពស់ {3} ម៉ែត្រ · ដីដែលអាចបើកបរលើបាន",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
