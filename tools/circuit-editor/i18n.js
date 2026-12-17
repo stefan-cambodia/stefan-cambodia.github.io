@@ -25,6 +25,8 @@ window.CIRCUIT_I18N = {
     "Clôture de villa à lattes sombres (6 m)": "Villa fence of dark slats (6 m)",
     "Portail coulissant de villa entre deux piliers": "Villa sliding gate between two pillars",
     "Portail de villa à piliers de pierre": "Villa gate with stone pillars",
+    "Nez de terre-plein en pierre, ligne jaune": "Stone end of a central reserve, yellow line",
+    "Nez de terre-plein jaune et noir, échelle peinte": "Yellow and black end of a central reserve, painted ladder",
     "Sol": "Ground",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} m, {3} m high · ground you can drive on",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
@@ -1795,6 +1797,8 @@ window.CIRCUIT_I18N = {
     "Clôture de villa à lattes sombres (6 m)": "របងវីឡាបន្ទះឈើពណ៌ចាស់ (៦ ម៉ែត្រ)",
     "Portail coulissant de villa entre deux piliers": "ទ្វាររុញវីឡារវាងសសរពីរ",
     "Portail de villa à piliers de pierre": "ទ្វារវីឡាមានសសរថ្ម",
+    "Nez de terre-plein en pierre, ligne jaune": "ចុងកោះកណ្ដាលផ្លូវធ្វើពីថ្ម មានខ្សែលឿង",
+    "Nez de terre-plein jaune et noir, échelle peinte": "ចុងកោះកណ្ដាលផ្លូវពណ៌លឿងខ្មៅ មានគំនូរជណ្ដើរ",
     "Sol": "ដី",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} ម៉ែត្រ កម្ពស់ {3} ម៉ែត្រ · ដីដែលអាចបើកបរលើបាន",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
