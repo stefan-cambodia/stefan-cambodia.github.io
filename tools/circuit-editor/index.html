@@ -1602,6 +1602,13 @@ html.lang-km body { line-height: 1.55; }
 
   /* ------------------------------------------ 5. Road graph, grid index, snapping */
 
+  // OSM's oneway tag: 1 in the way's direction, -1 against it, 0 both ways.
+  C.onewayOf = function (v) {
+    if (v === 'yes' || v === 'true' || v === '1') return 1;
+    if (v === '-1' || v === 'reverse') return -1;
+    return 0;
+  };
+
   var GRID_CELL = 0.002;   // degrees: about 220 m
 
   // Nodes are numbered in order of arrival and never renumbered, edges likewise:
@@ -1667,6 +1674,9 @@ html.lang-km body { line-height: 1.55; }
         // A roundabout's carriageway (FORMAT.md, Ronds-points).
         ring: tags.junction === 'roundabout' || tags.junction === 'circular'
       };
+      // One way only (1: in the order of its nodes, -1: against it), as the map says;
+      // a ring is driven either way round (the games' roundabouts), so never.
+      way.oneway = way.ring ? 0 : C.onewayOf(tags.oneway);
       g.wayIndex.set(el.id, g.ways.length);
       g.ways.push(way);
       res.ways.push(g.ways.length - 1);
@@ -1720,7 +1730,8 @@ html.lang-km body { line-height: 1.55; }
   // Nearest road segment within maxDist metres of a point, among the allowed
   // classes (allowed: array of classes, or null for all). Returns null or
   // { edge, t, lat, lon, dist, cls }: t runs from 0 at edgeA to 1 at edgeB.
-  C.snap = function (g, lat, lon, maxDist, allowed) {
+  // accept (optional): which edges may be taken, accept(e).
+  C.snap = function (g, lat, lon, maxDist, allowed, accept) {
     var m = C.metersPerDegree(lat), mx = m.lon, my = m.lat;
     var cellM = GRID_CELL * Math.min(mx, my);
     var cx = cellX(lon), cy = cellY(lat), rings = Math.ceil(maxDist / cellM) + 1;
@@ -1730,7 +1741,7 @@ html.lang-km body { line-height: 1.55; }
       if (!cell) return;
       for (i = 0; i < cell.length; i++) {
         e = cell[i];
-        if (!allow[g.edgeWay[e]]) continue;
+        if (!allow[g.edgeWay[e]] || (accept && !accept(e))) continue;
         a = g.edgeA[e]; b = g.edgeB[e];
         ax = (g.lon[a] - lon) * mx; ay = (g.lat[a] - lat) * my;
         bx = (g.lon[b] - lon) * mx; by = (g.lat[b] - lat) * my;
@@ -1831,18 +1842,30 @@ html.lang-km body { line-height: 1.55; }
   // seg[i] is the edge of the stretch from point i to point i + 1, depart the
   // side it leaves `from` by and arrive the side it reaches `to` from (null at
   // a node), length without any penalty; or { ok: false, reason }.
+  // The roads' one way (way.oneway) is kept: a dual carriageway is driven up one
+  // side and down the other, as on the map. Only when no way keeps it does the
+  // course take a road against its one way (a waypoint on the wrong side, a map
+  // that cuts off a street): the course is always found where it was before.
   C.route = function (g, from, to, allowed, back) {
+    var r = routeOn(g, from, to, allowed, back, true);
+    return r.ok || r.reason !== 'no_path' ? r : routeOn(g, from, to, allowed, back, false);
+  };
+
+  function routeOn(g, from, to, allowed, back, oneway) {
     var allow = allowFlags(g, allowed), n = g.lat.length;
     if (!from || !to || from.edge < 0 || to.edge < 0 || from.edge >= g.edgeA.length || to.edge >= g.edgeA.length) {
       return { ok: false, reason: 'unsnapped' };
     }
     if (!allow[g.edgeWay[from.edge]] || !allow[g.edgeWay[to.edge]]) return { ok: false, reason: 'class' };
     var pf = C.edgePoint(g, from.edge, from.t), pt = C.edgePoint(g, to.edge, to.t);
+    // The one way of an edge's road when it is kept: 1 towards edgeB, -1 towards edgeA.
+    function way1(e) { return oneway ? g.ways[g.edgeWay[e]].oneway || 0 : 0; }
+    var owF = way1(from.edge), owT = way1(to.edge);
     var P = C.UTURN_PENALTY_M, backFrom = back && back.from ? back.from : null, backTo = back && back.to ? back.to : null;
     var direct = null;
     // Both points on the same segment: the segment itself is the shortest way,
     // unless it turns back at one of them.
-    if (from.edge === to.edge) {
+    if (from.edge === to.edge && !(owF === 1 && to.t < from.t) && !(owF === -1 && to.t > from.t)) {
       var fwd = to.t >= from.t, dep = sideOf(g, from, fwd), arr = sideOf(g, to, fwd);
       direct = {
         ok: true, length: Math.abs(to.t - from.t) * g.edgeLen[from.edge],
@@ -1867,8 +1890,9 @@ html.lang-km body { line-height: 1.55; }
     var penA = departA && backFrom === 'A' ? P : 0, penB = departA && backFrom === 'B' ? P : 0;
     var penTa = arriveA && backTo === 'A' ? P : 0, penTb = arriveA && backTo === 'B' ? P : 0;
     // The penalties go into the costs; the length walked is summed apart.
-    relax(g.edgeA[from.edge], from.t * lenF + penA, -1);
-    relax(g.edgeB[from.edge], (1 - from.t) * lenF + penB, -1);
+    // Against a one way only for less than a metre: a point at a node leaves by any of its roads.
+    if (owF !== 1 || from.t * lenF < 1) relax(g.edgeA[from.edge], from.t * lenF + penA, -1);
+    if (owF !== -1 || (1 - from.t) * lenF < 1) relax(g.edgeB[from.edge], (1 - from.t) * lenF + penB, -1);
     var found = false;
     while (heap.k.length) {
       u = heap.pop(); d = heap.topKey;
@@ -1876,8 +1900,8 @@ html.lang-km body { line-height: 1.55; }
       if (u === T) { found = true; break; }
       // Both points on one segment: straight from an end of it back onto it is a U-turn there.
       if (direct && prev[u] < 0) { /* not an end to arrive from */ } else {
-        if (u === ta) relax(T, d + to.t * lenT + penTa, ta);
-        if (u === tb) relax(T, d + (1 - to.t) * lenT + penTb, tb);
+        if (u === ta && (owT !== -1 || to.t * lenT < 1)) relax(T, d + to.t * lenT + penTa, ta);
+        if (u === tb && (owT !== 1 || (1 - to.t) * lenT < 1)) relax(T, d + (1 - to.t) * lenT + penTb, tb);
       }
       for (i = g.adjStart[u], s = g.adjStart[u + 1]; i < s; i++) {
         e = g.adjEdge[i];
@@ -1885,6 +1909,7 @@ html.lang-km body { line-height: 1.55; }
         // The two end segments are only walked from or to their point: whole, they
         // would run over it and come back, the U-turn moved to the next junction.
         if (e === from.edge || e === to.edge) continue;
+        if (oneway && g.ways[g.edgeWay[e]].oneway && (g.ways[g.edgeWay[e]].oneway === 1) !== (g.edgeA[e] === u)) continue;
         v = g.edgeA[e] === u ? g.edgeB[e] : g.edgeA[e];
         nd = d + g.edgeLen[e];
         if (stamp[v] !== run || nd < dist[v]) {
@@ -1919,10 +1944,86 @@ html.lang-km body { line-height: 1.55; }
 
   C.createLegCache = function () { return new Map(); };
 
+  // A dual carriageway is two one-way roads side by side. A waypoint put on one
+  // of them may as well stand on the other (the editor shows one street): its
+  // twin is the nearest point of a one-way road of the same name and class
+  // family, within C.TWIN_M, running the other way.
+  C.TWIN_M = 40;
+  C.twinOf = function (g, p, allowed) {
+    if (!p || p.edge < 0) return null;
+    var w = g.ways[g.edgeWay[p.edge]];
+    if (!w.oneway) return null;
+    function dir(e, ow) {
+      var a = g.edgeA[e], b = g.edgeB[e], m = C.metersPerDegree(g.lat[a]);
+      return [(g.lon[b] - g.lon[a]) * m.lon * ow, (g.lat[b] - g.lat[a]) * m.lat * ow];
+    }
+    var d0 = dir(p.edge, w.oneway);
+    var q = C.snap(g, p.lat, p.lon, C.TWIN_M, allowed, function (e) {
+      var v = g.ways[g.edgeWay[e]];
+      if (v === w || !v.oneway || v.ring || v.name !== w.name || v.family !== w.family) return false;
+      var d1 = dir(e, v.oneway), dot = d0[0] * d1[0] + d0[1] * d1[1];
+      return dot < -0.5 * Math.hypot(d0[0], d0[1]) * Math.hypot(d1[0], d1[1]);
+    });
+    return q;
+  };
+
+  // The waypoints a course goes through, each on the carriageway that makes the
+  // course shortest (C.twinOf): up one side of a dual carriageway, down the other.
+  // Without any twin, the waypoints as they are.
+  C.pickCarriageways = function (g, wps, kind, allowed, cache) {
+    var n = wps.length, cands = [], i, any = false;
+    for (i = 0; i < n; i++) {
+      var t = C.twinOf(g, wps[i], allowed);
+      cands.push(t ? [wps[i], t] : [wps[i]]);
+      if (t) any = true;
+    }
+    if (!any || n < 2) return wps;
+    var tag = '|' + g.version + '|' + (allowed ? allowed.join(',') : '*');
+    function leg(a, b) {
+      var key = 'pick|' + a.edge + ':' + a.t + '>' + b.edge + ':' + b.t + tag, r = cache ? cache.get(key) : undefined;
+      if (r === undefined) {
+        r = C.route(g, a, b, allowed);
+        r = r.ok ? r.length : Infinity;
+        if (cache) cache.set(key, r);
+      }
+      return r;
+    }
+    var loop = kind === 'loop', best = null, bestCost = Infinity, s0, j, k;
+    // Viterbi over the choices, once for each choice of the first waypoint (a loop closes on it).
+    for (s0 = 0; s0 < cands[0].length; s0++) {
+      var cost = [0], from = [[]];
+      for (i = 1; i < n; i++) {
+        var c = [], f = [];
+        for (k = 0; k < cands[i].length; k++) {
+          var bc = Infinity, bj = 0;
+          for (j = 0; j < (i === 1 ? 1 : cands[i - 1].length); j++) {
+            var prevC = i === 1 ? 0 : cost[j];
+            var x = prevC + leg(i === 1 ? cands[0][s0] : cands[i - 1][j], cands[i][k]) + (k ? 0.5 : 0);
+            if (x < bc) { bc = x; bj = j; }
+          }
+          c.push(bc); f.push(bj);
+        }
+        cost = c; from.push(f);
+      }
+      for (k = 0; k < cands[n - 1].length; k++) {
+        var total = cost[k] + (loop ? leg(cands[n - 1][k], cands[0][s0]) : 0) + (s0 ? 0.5 : 0);
+        if (total < bestCost) {
+          bestCost = total;
+          var pick = new Array(n), kk = k;
+          for (i = n - 1; i >= 1; i--) { pick[i] = cands[i][kk]; kk = i === 1 ? 0 : from[i][kk]; }
+          pick[0] = cands[0][s0];
+          best = pick;
+        }
+      }
+    }
+    return best || wps;
+  };
+
   // All the legs of a course through its waypoints ({ edge, t } each), and the
   // line they make together. A loop gets a closing leg back to the first one.
   // cache (optional) keeps each leg until the graph or the classes change.
   C.buildRoute = function (g, wps, kind, allowed, cache) {
+    wps = C.pickCarriageways(g, wps, kind, allowed, cache);
     var n = wps.length, legs = [], i, a, b, key, leg, ok = n >= 2, length = 0;
     var pairs = n < 2 ? 0 : (kind === 'loop' ? n : n - 1);
     var tag = '|' + g.version + '|' + (allowed ? allowed.join(',') : '*');
