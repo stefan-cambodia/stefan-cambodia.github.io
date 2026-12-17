@@ -21,6 +21,10 @@ window.CIRCUIT_I18N = {
     "Charrette-cuisine rouge à vitrine": "Red food cart with a glass case",
     "Mur de villa à palissade et haie (6 m)": "Villa wall with palisade and hedge (6 m)",
     "Promenade en pavés rouges du front de mer (4 m)": "Seafront promenade of red pavers (4 m)",
+    "Mur d'enceinte blanc de villa (6 m)": "White villa compound wall (6 m)",
+    "Clôture de villa à lattes sombres (6 m)": "Villa fence of dark slats (6 m)",
+    "Portail coulissant de villa entre deux piliers": "Villa sliding gate between two pillars",
+    "Portail de villa à piliers de pierre": "Villa gate with stone pillars",
     "Sol": "Ground",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} m, {3} m high · ground you can drive on",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
@@ -1787,6 +1791,10 @@ window.CIRCUIT_I18N = {
     "Charrette-cuisine rouge à vitrine": "រទេះលក់ម្ហូបពណ៌ក្រហមមានទូកញ្ចក់",
     "Mur de villa à palissade et haie (6 m)": "របងវីឡាមានរនាំងឈើ និងរបងរុក្ខជាតិ (៦ ម៉ែត្រ)",
     "Promenade en pavés rouges du front de mer (4 m)": "ផ្លូវដើរឥដ្ឋក្រហមតាមមាត់សមុទ្រ (៤ ម៉ែត្រ)",
+    "Mur d'enceinte blanc de villa (6 m)": "កំពែងពណ៌សរបស់វីឡា (៦ ម៉ែត្រ)",
+    "Clôture de villa à lattes sombres (6 m)": "របងវីឡាបន្ទះឈើពណ៌ចាស់ (៦ ម៉ែត្រ)",
+    "Portail coulissant de villa entre deux piliers": "ទ្វាររុញវីឡារវាងសសរពីរ",
+    "Portail de villa à piliers de pierre": "ទ្វារវីឡាមានសសរថ្ម",
     "Sol": "ដី",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} ម៉ែត្រ កម្ពស់ {3} ម៉ែត្រ · ដីដែលអាចបើកបរលើបាន",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
