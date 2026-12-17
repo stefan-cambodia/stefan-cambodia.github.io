@@ -4,6 +4,11 @@
 // A text missing here stays in French. The object library's names are here too.
 window.CIRCUIT_I18N = {
   en: {
+    // Kep's crab market: an esplanade a car may drive onto, the giant squid (17 Dec. 2026).
+    "Esplanade (on peut y rouler)": "Esplanade (drivable)",
+    "Calmar géant de Kep": "Kep's giant squid",
+    "Sol": "Ground",
+    "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} m, {3} m high · ground you can drive on",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
     "Café en terrasse sur la colline": "Hillside café terrace",
     "Muret de plage": "Beach parapet",
@@ -1751,6 +1756,11 @@ window.CIRCUIT_I18N = {
     "✓ Prêt : {1}": "✓ Ready: {1}"
   },
   km: {
+    // Kep's crab market: an esplanade a car may drive onto, the giant squid (17 Dec. 2026).
+    "Esplanade (on peut y rouler)": "ទីលាន (អាចបើកបរលើបាន)",
+    "Calmar géant de Kep": "រូបសំណាកមឹកយក្សកែប",
+    "Sol": "ដី",
+    "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} ម៉ែត្រ កម្ពស់ {3} ម៉ែត្រ · ដីដែលអាចបើកបរលើបាន",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
     "Café en terrasse sur la colline": "ហាងកាហ្វេរាបលើភ្នំ",
     "Muret de plage": "របាំងទាបឆ្នេរ",

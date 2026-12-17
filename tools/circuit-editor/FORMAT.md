@@ -343,6 +343,16 @@ lieu réel (`scenery`) ne touche pas aux objets posés.
 Qui lit le fichier écarte un objet malformé (sorte qui n'en est pas une, nombre
 non fini ou hors des bornes) sans refuser le circuit.
 
+La sorte `esplanade` (depuis le 17 décembre 2026, groupe « Sol » de la bibliothèque,
+famille `"f": "g"`) n'est pas un modèle mais une **place pavée où l'on peut rouler** :
+un rectangle de 24 m de côté fois `taille` et `stretch` (largeur selon `x` du modèle,
+profondeur selon `z`), coins arrondis de 1,5 m, orienté par `cap`. Le jeu l'étend comme
+la route du circuit, à la hauteur du circuit là où il passe le plus près ; s'il chevauche
+la route du circuit, on y entre en voiture (devant une statue, un marché). On n'y a ni
+« mauvais sens » ni remise en piste ; le décor, les maisons du lieu réel qui y mordent et
+les rues qui y aboutissent en sont écartés. Les couleurs ne s'y retouchent pas (pas de
+`pal`). Un fichier dont les `recipes` définissent une sorte `esplanade` garde la sienne.
+
 ## Objets faits de données
 
 `recipes` est facultatif (depuis le 3 décembre 2026). Ce sont des **sortes d'objets
