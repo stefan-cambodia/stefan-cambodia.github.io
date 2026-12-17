@@ -27,6 +27,9 @@ window.CIRCUIT_I18N = {
     "Portail de villa à piliers de pierre": "Villa gate with stone pillars",
     "Nez de terre-plein en pierre, ligne jaune": "Stone end of a central reserve, yellow line",
     "Nez de terre-plein jaune et noir, échelle peinte": "Yellow and black end of a central reserve, painted ladder",
+    "Grand arbre dans une jardinière ronde, panneau bleu": "Big tree in a round planter, blue sign",
+    "Parvis en dalles de béton (20 x 10 m)": "Concrete forecourt (20 x 10 m)",
+    "Petit café de plage à toit de tuiles": "Small beach café with a tiled roof",
     "Sol": "Ground",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} m, {3} m high · ground you can drive on",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
@@ -1799,6 +1802,9 @@ window.CIRCUIT_I18N = {
     "Portail de villa à piliers de pierre": "ទ្វារវីឡាមានសសរថ្ម",
     "Nez de terre-plein en pierre, ligne jaune": "ចុងកោះកណ្ដាលផ្លូវធ្វើពីថ្ម មានខ្សែលឿង",
     "Nez de terre-plein jaune et noir, échelle peinte": "ចុងកោះកណ្ដាលផ្លូវពណ៌លឿងខ្មៅ មានគំនូរជណ្ដើរ",
+    "Grand arbre dans une jardinière ronde, panneau bleu": "ដើមឈើធំក្នុងរបងផ្កាមូល មានស្លាកសញ្ញាពណ៌ខៀវ",
+    "Parvis en dalles de béton (20 x 10 m)": "ទីលានបេតុង (២០ x ១០ ម៉ែត្រ)",
+    "Petit café de plage à toit de tuiles": "ហាងកាហ្វេតូចមាត់ឆ្នេរ ដំបូលក្បឿង",
     "Sol": "ដី",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} ម៉ែត្រ កម្ពស់ {3} ម៉ែត្រ · ដីដែលអាចបើកបរលើបាន",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
