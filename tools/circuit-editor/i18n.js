@@ -14,6 +14,12 @@ window.CIRCUIT_I18N = {
     // Kep's beach esplanade and the tourism office's gate.
     "« J'aime Kep » de l'esplanade de la plage": "“I love Kep” sign of the beach esplanade",
     "Portail de l'office du tourisme de Kep": "Kep tourism office gate",
+    // Kep's roundabout islands, beach food stalls and villa walls.
+    "Îlot séparateur d'entrée de rond-point (bordures, panneau, hachures)": "Roundabout entry splitter island (kerbs, sign, hatching)",
+    "Îlot peint (hachures jaunes) d'entrée de rond-point": "Painted island (yellow hatching) at a roundabout entry",
+    "Paillotes de restauration et parasols (plage de Kep)": "Food huts and parasols (Kep beach)",
+    "Charrette-cuisine rouge à vitrine": "Red food cart with a glass case",
+    "Mur de villa à palissade et haie (6 m)": "Villa wall with palisade and hedge (6 m)",
     "Sol": "Ground",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} m, {3} m high · ground you can drive on",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
@@ -1773,6 +1779,12 @@ window.CIRCUIT_I18N = {
     // Kep's beach esplanade and the tourism office's gate.
     "« J'aime Kep » de l'esplanade de la plage": "ផ្លាក «ខ្ញុំស្រលាញ់កែប» នៅទីលានឆ្នេរ",
     "Portail de l'office du tourisme de Kep": "ខ្លោងទ្វារមន្ទីរទេសចរណ៍ខេត្តកែប",
+    // Kep's roundabout islands, beach food stalls and villa walls.
+    "Îlot séparateur d'entrée de rond-point (bordures, panneau, hachures)": "កោះបំបែកផ្លូវចូលរង្វង់មូល (ចិញ្ចើមផ្លូវ ស្លាកសញ្ញា ឆ្នូតលឿង)",
+    "Îlot peint (hachures jaunes) d'entrée de rond-point": "កោះគូរលើផ្លូវ (ឆ្នូតលឿង) ច្រកចូលរង្វង់មូល",
+    "Paillotes de restauration et parasols (plage de Kep)": "តូបលក់ម្ហូប និងឆ័ត្រ (ឆ្នេរកែប)",
+    "Charrette-cuisine rouge à vitrine": "រទេះលក់ម្ហូបពណ៌ក្រហមមានទូកញ្ចក់",
+    "Mur de villa à palissade et haie (6 m)": "របងវីឡាមានរនាំងឈើ និងរបងរុក្ខជាតិ (៦ ម៉ែត្រ)",
     "Sol": "ដី",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} ម៉ែត្រ កម្ពស់ {3} ម៉ែត្រ · ដីដែលអាចបើកបរលើបាន",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
