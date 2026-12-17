@@ -378,6 +378,16 @@ kbd { padding: 0 4px; border: 1px solid var(--line); border-radius: 4px; font: i
 .spot-ring { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #e8590c; background: #fff2; cursor: pointer; box-sizing: border-box; }
 .spot-ring.gate { border-color: #5f3dc4; }
 .spot-ring:hover { background: #fff8; }
+.spot-ring.stretch { width: 14px; height: 14px; border-radius: 3px; border-color: #fff; box-shadow: 0 0 0 1px #0006; }
+.stretch-kinds { flex-wrap: wrap; gap: 4px; }
+.stretch-kinds button, .stretch-pop button { display: inline-flex; align-items: center; gap: 5px; }
+.stretch-kinds button[aria-pressed="true"] { box-shadow: 0 0 0 2px #e8590c; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; flex: 0 0 auto; border: 1px solid #0003; }
+.stretch-pop { width: 250px; }
+.stretch-pop img { display: block; width: 100%; max-height: 150px; object-fit: cover; border-radius: 6px; margin: 4px 0; }
+.stretch-pop .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 6px; }
+.stretch-pop .kinds button { justify-content: flex-start; font-size: 12px; padding: 3px 6px; }
+.stretch-pop .kinds button[aria-pressed="true"] { font-weight: 700; box-shadow: 0 0 0 2px #e8590c; }
 .spot-tools { gap: 8px; margin: 6px 0; }
 .spot-tools .btn[aria-pressed="true"] { background: var(--route); color: #fff; }
 #spot-list li .n.jump { background: #e8590c; color: #fff; }
@@ -778,6 +788,13 @@ html.lang-km body { line-height: 1.55; }
           <p id="spot-hint" class="note" role="status" aria-live="polite" hidden></p>
           <ol id="spot-list" class="wplist"></ol>
           <p class="note">Un tremplin veut une ligne droite avant et après ; le jeu garde les drapeaux et les bonus de temps loin de son élan. Les portes et tremplins posés à la main changent le circuit (son hash).</p>
+        </details>
+        <details id="stretch-box" class="help spots"><summary>Tronçons <span id="stretch-count" class="muted"></span></summary>
+          <p class="note">Le genre de lieu que traverse chaque tronçon : le jeu y met son décor (digue et filaos du front de mer, étals du marché…) au lieu de la campagne. Choisissez un genre, puis cliquez sur le tracé là où il commence ; il va jusqu'à la limite suivante.</p>
+          <div id="stretch-kinds" class="row stretch-kinds"></div>
+          <p id="stretch-hint" class="note" role="status" aria-live="polite" hidden></p>
+          <ol id="stretch-list" class="wplist"></ol>
+          <p class="note">Un clic sur un tronçon coloré change son genre, avec la photo prise le plus près. Les tronçons ne changent pas le circuit (son hash) ; le fichier ne garde pas où les photos ont été prises.</p>
         </details>
         <p id="roads-info" class="note">Aucune route chargée : cadrez la carte sur la zone voulue, puis « Charger les routes de la zone ».</p>
         <p id="roads-kept" class="note kept" hidden><span id="roads-kept-text"></span>
@@ -1236,7 +1253,7 @@ html.lang-km body { line-height: 1.55; }
   C.LIMITS = {
     maxBytes: 4194304, minPoints: 8, maxPoints: 20000, maxXZ: 60000, maxY: 3000,
     minWidth: 3, maxWidth: 30, minGap: 0.5, maxGap: 50, maxSlope: 0.6, minLength: 400,
-    maxTotalLength: 300000, maxCheckpoints: 200, maxGates: 400, maxJumps: 100, maxLaps: 20,
+    maxTotalLength: 300000, maxCheckpoints: 200, maxGates: 400, maxJumps: 100, maxStretches: 400, maxLaps: 20,
     minSpacing: 1, maxSpacing: 20, maxWaypoints: 2000,
     maxPhotos: 24, maxPhotoImage: 400000, maxPhotoName: 120,     // image: characters of the data URI
     maxObjects: 2000, minObjectSize: 0.5, maxObjectSize: 2       // objects placed by hand (FORMAT.md, Objets posés)
@@ -1265,6 +1282,55 @@ html.lang-km body { line-height: 1.55; }
     // keep ringClear beyond it; the ring is flat and eased into the road over ringEase.
     islandMin: 3, islandRoom: 1, ringApproach: 8, ringClear: 12, ringEase: 15,
     ringRealMin: 4, ringRealMax: 80, ringTurnMin: 0.35, ringMerge: 0.6
+  };
+
+  // Marks for a file's `stretches` without the editor's own (a file made
+  // elsewhere): one at the start of each item, one of no kind where an item ends
+  // and none starts. ll: the course's points on the Earth.
+  C.marksOfStretches = function (st, ll) {
+    var marks = [], starts = {}, ends = [];
+    if (!st || st.v !== 1 || !Array.isArray(st.items) || !ll) return marks;
+    st.items.forEach(function (it) {
+      if (!Array.isArray(it) || !ll[it[0]] || !ll[it[1]] || C.STRETCH_KINDS.indexOf(it[2]) < 0) return;
+      starts[it[0]] = true;
+      marks.push([ll[it[0]][0], ll[it[0]][1], it[2]]);
+      ends.push(it[1]);
+    });
+    ends.forEach(function (k) { if (!starts[k]) { starts[k] = true; marks.push([ll[k][0], ll[k][1], '']); } });
+    return C.cleanStretchMarks(marks);
+  };
+
+  // The kinds of place a stretch of the course goes through (FORMAT.md, Tronçons),
+  // in the games' order; '' in an editor mark: the game's own countryside.
+  C.STRETCH_KINDS = ['seafront', 'market', 'boulevard', 'hill', 'bungalows', 'beach'];
+  // Marks along the course, [lat, lon, kind]: from each one to the next, the
+  // stretch is of its kind. The bad ones left out, at most maxStretches.
+  C.cleanStretchMarks = function (v) {
+    var out = [], i, w;
+    if (!Array.isArray(v)) return out;
+    for (i = 0; i < v.length && out.length < C.LIMITS.maxStretches; i++) {
+      w = v[i];
+      if (Array.isArray(w) && typeof w[0] === 'number' && typeof w[1] === 'number' && isFinite(w[0]) && isFinite(w[1]) &&
+          Math.abs(w[0]) <= 90 && Math.abs(w[1]) <= 180 && (w[2] === '' || C.STRETCH_KINDS.indexOf(w[2]) >= 0)) out.push([w[0], w[1], w[2]]);
+    }
+    return out;
+  };
+  // The file's `stretches` items from the marks snapped to the course (found:
+  // [{k, n}] in the marks' order, k the course point): sorted along the course, a
+  // later mark on the same point winning; each runs to the next mark (a loop's
+  // last one round to the first), those of no kind left out.
+  C.stretchItems = function (marks, found, count, closed) {
+    var by = {}, ks = [], items = [], i, k0, k1, kind;
+    found.forEach(function (f) { if (!(f.k in by)) ks.push(f.k); by[f.k] = marks[f.n - 1][2]; });
+    ks.sort(function (a, b) { return a - b; });
+    for (i = 0; i < ks.length; i++) {
+      k0 = ks[i]; kind = by[k0];
+      if (i + 1 < ks.length) k1 = ks[i + 1];
+      else if (closed) k1 = ks.length > 1 ? ks[0] : (k0 + count - 1) % count;
+      else k1 = count - 1;
+      if (kind && k1 !== k0 && (closed || k1 > k0)) items.push([k0, k1, kind]);
+    }
+    return items;
   };
 
   // A list of [lat, lon] spots, the bad ones left out, at most `most`.
@@ -2181,6 +2247,8 @@ html.lang-km body { line-height: 1.55; }
     // Spots placed by hand, [lat, lon] on the Earth: they keep their place when the route changes.
     o.gate_spots = C.cleanSpots(s.gate_spots, C.LIMITS.maxGates);
     o.jump_spots = C.cleanSpots(s.jump_spots, C.LIMITS.maxJumps);
+    // The kinds of place along the course, marks on the Earth (C.cleanStretchMarks).
+    o.stretch_marks = C.cleanStretchMarks(s.stretch_marks);
     // The known monuments the author took off this course (C.monumentsToPlace).
     o.monuments_off = C.cleanMonumentIds(s.monuments_off);
     o.relief = s.relief === undefined ? d.relief : !!s.relief;
@@ -2450,6 +2518,10 @@ html.lang-km body { line-height: 1.55; }
       });
     }
 
+    // The kinds of place along the course: each mark on its nearest point.
+    var stretches = S.stretch_marks.length ? C.stretchItems(S.stretch_marks, spotAt(S.stretch_marks, 'stretch'), count, closed) : [];
+    out.stretches = stretches;
+
     var points = new Array(count);
     for (k = 0; k < count; k++) points[k] = [X[k], Y[k], Z[k], cm(width[k]), surf[k], flags[k]];
 
@@ -2553,6 +2625,8 @@ html.lang-km body { line-height: 1.55; }
     // The recipes those objects are made from (FORMAT.md, Objets faits de données).
     var recipes = objects ? C.recipesField(S.recipes, S.objects) : null;
     if (recipes) t.recipes = recipes;
+    // The kind of place of each stretch (FORMAT.md, Tronçons), outside the hash.
+    if (stretches.length) t.stretches = { v: 1, items: stretches };
     // Editor-only settings, ignored by the games (unknown field), read back by « Ouvrir ».
     t.editor = {
       smooth_m: S.smooth_m, narrow_tracks: S.narrow_tracks, bridge_widths: S.bridge_widths,
@@ -2563,6 +2637,7 @@ html.lang-km body { line-height: 1.55; }
     if (S.jumps_mode !== 'game') t.editor.jumps_mode = S.jumps_mode;
     if (S.jumps_mode === 'hand') t.editor.jump_spots = S.jump_spots;
     if (S.monuments_off && S.monuments_off.length) t.editor.monuments_off = S.monuments_off.slice();
+    if (S.stretch_marks.length) t.editor.stretch_marks = S.stretch_marks.map(function (m) { return m.slice(); });
     // Written only when it is not the default: a file made with the defaults stays what it was.
     if (S.relief && S.relief_smooth_m !== C.DEFAULTS.relief_smooth_m) t.editor.relief_smooth_m = S.relief_smooth_m;
     if (!S.scenery) t.editor.scenery = false;
@@ -4185,6 +4260,8 @@ html.lang-km body { line-height: 1.55; }
     if (spots && (spots.gates.length || spots.jumps.length)) d.spots = { gates: C.cleanSpots(spots.gates, C.LIMITS.maxGates), jumps: C.cleanSpots(spots.jumps, C.LIMITS.maxJumps) };
     // Known monuments taken off this course.
     if (spots && spots.monumentsOff && spots.monumentsOff.length) d.monuments_off = C.cleanMonumentIds(spots.monumentsOff);
+    // The kinds of place along the course.
+    if (spots && spots.stretches && spots.stretches.length) d.stretch_marks = C.cleanStretchMarks(spots.stretches);
     if (areas && areas.length) d.areas = areas.slice(0, C.DRAFT_MAX_AREAS).map(function (a) { return a.slice(); });
     // Photos by reference: { id, name, lat, lon, ... } without the image, kept elsewhere under its id.
     if (photos && photos.length) {
@@ -4261,6 +4338,8 @@ html.lang-km body { line-height: 1.55; }
     }
     var off = C.cleanMonumentIds(d.monuments_off);
     if (off.length) out.monuments_off = off;
+    var marks = C.cleanStretchMarks(d.stretch_marks);
+    if (marks.length) out.stretch_marks = marks;
     return out;
   };
 
@@ -6392,7 +6471,7 @@ html.lang-km body { line-height: 1.55; }
   // objectsMade: when they last changed (the file's objects.made).
   // gateSpots, jumpSpots: gates and ramps placed by hand, [lat, lon] on the course.
   // monumentsOff: ids of known monuments the author took off this course.
-  const state = { kind: 'loop', waypoints: [], photos: [], objects: [], objectsMade: '', gateSpots: [], jumpSpots: [], monumentsOff: [] };
+  const state = { kind: 'loop', waypoints: [], photos: [], objects: [], objectsMade: '', gateSpots: [], jumpSpots: [], monumentsOff: [], stretchMarks: [] };
   const undoStack = [], redoStack = [];
   let tool = 'add';
   let idTouched = false;                // the user typed an identifier: stop deriving it from the name
@@ -6470,6 +6549,7 @@ html.lang-km body { line-height: 1.55; }
     // Roads under the course, the course under the waypoints.
     map.createPane('roads').style.zIndex = 410;
     map.createPane('route').style.zIndex = 420;
+    map.createPane('stretches').style.zIndex = 425;
     // The spot the profile points at: above the waypoints and the arrows (600), and it takes no click.
     map.createPane('probe').style.zIndex = 640;
     map.getPane('probe').style.pointerEvents = 'none';
@@ -6496,6 +6576,7 @@ html.lang-km body { line-height: 1.55; }
     map.createPane('monuments').style.zIndex = 420;
     layers.monuments = L.layerGroup().addTo(map);
     layers.spots = L.layerGroup().addTo(map);
+    layers.stretches = L.layerGroup().addTo(map);
     layers.objGhost = L.layerGroup().addTo(map);
     layers.probe = L.circleMarker([0, 0], { pane: 'probe', radius: 8, color: '#fff', weight: 3, fillColor: '#e8590c', fillOpacity: 1, interactive: false });
     layers.ghost = L.circleMarker([0, 0], { radius: 9, color: '#fff', weight: 3, fillColor: ROUTE_COLOR, fillOpacity: 0.9, interactive: false });
@@ -7201,7 +7282,8 @@ html.lang-km body { line-height: 1.55; }
   function snapshot() {
     return { kind: state.kind, waypoints: state.waypoints.map((w) => ({ lat: w.lat, lon: w.lon, edge: w.edge, t: w.t })), photos: state.photos.slice(),
       objects: state.objects.map((o) => Object.assign({}, o)), objectsMade: state.objectsMade,
-      gateSpots: state.gateSpots.map((w) => w.slice()), jumpSpots: state.jumpSpots.map((w) => w.slice()), monumentsOff: state.monumentsOff.slice() };
+      gateSpots: state.gateSpots.map((w) => w.slice()), jumpSpots: state.jumpSpots.map((w) => w.slice()), monumentsOff: state.monumentsOff.slice(),
+      stretchMarks: state.stretchMarks.map((w) => w.slice()) };
   }
   function pushUndo() {
     undoStack.push(snapshot());
@@ -7217,6 +7299,7 @@ html.lang-km body { line-height: 1.55; }
     state.gateSpots = snap.gateSpots || [];
     state.jumpSpots = snap.jumpSpots || [];
     state.monumentsOff = snap.monumentsOff || [];
+    state.stretchMarks = snap.stretchMarks || [];
     if (objUi.selected >= state.objects.length) objUi.selected = -1;
     objectsShown();
     // A restored waypoint may sit on a class that is no longer allowed.
@@ -7260,6 +7343,7 @@ html.lang-km body { line-height: 1.55; }
     closeMenus();
     if (menuOpen || Date.now() - popupClosedAt < 80) return;
     if (spotUi.armed) { addSpot(ev.latlng); return; }
+    if (stretchUi.armed !== null) { addStretchMark(ev.latlng); return; }
     if (objUi.armed) { onObjectsClick(ev.latlng); return; }
     if (objUi.selected >= 0) { selectObject(-1); return; }
     if (tool === 'add') addWaypoint(ev.latlng);
@@ -7503,6 +7587,7 @@ html.lang-km body { line-height: 1.55; }
         ' m) : elle ne sera pas dans le fichier. Rapprochez le tracé, augmentez l\'écart admis ou retirez-la (onglet Photos).';
       case 'photo_too_many': return 'La photo « ' + n.name + ' » est de trop : un circuit en porte ' + n.max + ' au plus.';
       case 'gate_far': return 'La porte ' + n.n + ' est à ' + NUM(Math.round(n.dist)) + ' m du tracé : elle ne sera pas dans le fichier. Reposez-la sur le tracé.';
+      case 'stretch_far': return 'La limite de tronçon ' + n.n + ' est à ' + NUM(Math.round(n.dist)) + ' m du tracé : elle est laissée de côté. Reposez-la sur le tracé.';
       case 'jump_far': return 'Le tremplin ' + n.n + ' est à ' + NUM(Math.round(n.dist)) + ' m du tracé : il ne sera pas dans le fichier. Reposez-le sur le tracé.';
       case 'jump_end': return 'Le tremplin ' + n.n + ' est trop près du départ ou de l\'arrivée (moins de ' + C.RULES.jumpClear + ' m de jeu) : il ne sera pas dans le fichier.';
       case 'jump_close': return 'Le tremplin ' + n.n + ' est à moins de ' + C.RULES.jumpApart + ' m de jeu du précédent : il ne sera pas dans le fichier.';
@@ -7530,7 +7615,7 @@ html.lang-km body { line-height: 1.55; }
       road_width: readNumber('f-width', D.road_width), spacing: readNumber('f-spacing', D.spacing),
       smooth_m: readNumber('f-smooth', D.smooth_m), narrow_tracks: $('f-narrow').checked, bridge_widths: $('f-bridges').checked,
       checkpoint_every_m: $('f-cp').value === '' ? 0 : readNumber('f-cp', 0), gates_mode: $('f-gates-mode').value,
-      jumps_mode: $('f-jumps-mode').value, gate_spots: state.gateSpots, jump_spots: state.jumpSpots,
+      jumps_mode: $('f-jumps-mode').value, gate_spots: state.gateSpots, jump_spots: state.jumpSpots, stretch_marks: state.stretchMarks,
       relief: $('f-relief').checked, relief_smooth_m: readNumber('f-rsmooth', D.relief_smooth_m), allowed_classes: allowedClasses(),
       photos: state.photos, photo_max_m: readNumber('f-photo-max', D.photo_max_m), scenery: $('f-scenery').checked, roundabouts: $('f-rings').checked,
       objects: state.objects, objects_made: state.objectsMade, recipes: recipeSet(), monuments_off: state.monumentsOff,
@@ -8238,6 +8323,8 @@ html.lang-km body { line-height: 1.55; }
     state.gateSpots = $('f-gates-mode').value !== 'hand' ? [] : Array.isArray(ed2.gate_spots) ? C.cleanSpots(ed2.gate_spots, C.LIMITS.maxGates) : onPoints(t.gates);
     state.jumpSpots = $('f-jumps-mode').value !== 'hand' ? [] : Array.isArray(ed2.jump_spots) ? C.cleanSpots(ed2.jump_spots, C.LIMITS.maxJumps) : onPoints(t.jumps);
     state.monumentsOff = C.cleanMonumentIds(ed2.monuments_off);
+    // The kinds of place: the editor's marks, or else one at the start of each stretch of the file.
+    state.stretchMarks = Array.isArray(ed2.stretch_marks) ? C.cleanStretchMarks(ed2.stretch_marks) : C.marksOfStretches(t.stretches, ll);
     monUi.at = {};
     objUi.water = C.waterRings(t);
     objUi.selected = -1;
@@ -8340,7 +8427,7 @@ html.lang-km body { line-height: 1.55; }
     // The boxes loaded, each one once.
     const seen = {}, areas = roads.areas.filter((a) => { const k = C.boxKey(a); if (seen[k]) return false; seen[k] = true; return true; });
     return C.makeDraft(state.kind, state.waypoints.map((w) => [w.lat, w.lon]), formNow(), C.boxOf(lat, lon, draft.box), draft.ele, nowIso(), areas, state.photos,
-      state.objects, state.objectsMade, { gates: state.gateSpots, jumps: state.jumpSpots, monumentsOff: state.monumentsOff });
+      state.objects, state.objectsMade, { gates: state.gateSpots, jumps: state.jumpSpots, monumentsOff: state.monumentsOff, stretches: state.stretchMarks });
   }
 
   function offerDraft(d) {
@@ -8388,6 +8475,7 @@ html.lang-km body { line-height: 1.55; }
     state.gateSpots = d.spots ? d.spots.gates.map((w) => w.slice()) : [];
     state.jumpSpots = d.spots ? d.spots.jumps.map((w) => w.slice()) : [];
     state.monumentsOff = (d.monuments_off || []).slice();
+    state.stretchMarks = (d.stretch_marks || []).map((w) => w.slice());
     monUi.at = {};
     // A drawing kept before the gates had their own choice: unticked meant none.
     if (typeof d.form['f-gates-mode'] !== 'string') $('f-gates-mode').value = d.form['f-gates'] === false ? 'none' : 'auto';
@@ -12280,6 +12368,7 @@ html.lang-km body { line-height: 1.55; }
     $('trace-stats').hidden = state.waypoints.length < 2;
     renderWaypointList();
     renderSpots();
+    renderStretches();
     if ($('road-legend')) $('road-legend').hidden = !graph.ways.length;
     // What to do next on the map, while it is not obvious.
     const hint = !graph.ways.length || objUi.armed ? ''
@@ -12329,6 +12418,7 @@ html.lang-km body { line-height: 1.55; }
 
   function armSpot(what) {
     spotUi.armed = what === 'gate' || what === 'jump' ? what : null;
+    if (spotUi.armed && stretchUi.armed !== null) armStretch(null);
     if (spotUi.armed && objUi.armed) arm(null);
     $('map').classList.toggle('placing', !!spotUi.armed || !!objUi.armed);
     ['gate', 'jump'].forEach((w) => $('spot-' + w).setAttribute('aria-pressed', String(spotUi.armed === w)));
@@ -12420,6 +12510,159 @@ html.lang-km body { line-height: 1.55; }
       go.type = del.type = 'button';
       go.addEventListener('click', () => map.setView(r.w, Math.max(map.getZoom(), 17)));
       del.addEventListener('click', () => removeSpot(r.what, r.i));
+      li.appendChild(go); li.appendChild(del);
+      list.appendChild(li);
+    });
+  }
+
+  /* ------------------------------------------- Kinds of place along the course */
+
+  // armed: the kind ('' : the game's countryside) a click on the course starts
+  // there, or null. FORMAT.md, Tronçons; C.stretchItems.
+  const stretchUi = { armed: null, sig: '' };
+  const STRETCH_NAMES = { seafront: 'Front de mer', market: 'Marché', boulevard: 'Boulevard', hill: 'Colline boisée',
+    bungalows: 'Bungalows', beach: 'Plage', '': 'Campagne du jeu' };
+  const STRETCH_COLORS = { seafront: '#15aabf', market: '#e8590c', boulevard: '#9c36b5', hill: '#2b8a3e',
+    bungalows: '#c92a2a', beach: '#e64980', '': '#ced4da' };
+  const STRETCH_PHOTO_M = 250;         // the photo shown for a stretch is at most this far from the click (real metres)
+  const stretchKinds = () => C.STRETCH_KINDS.concat(['']);
+  const swatch = (kind) => { const e = make('span', 'sw'); e.style.background = STRETCH_COLORS[kind]; return e; };
+
+  function initStretches() {
+    const box = $('stretch-kinds');
+    stretchKinds().forEach((kind) => {
+      const b = make('button', 'btn small');
+      b.type = 'button';
+      b.dataset.kind = kind;
+      b.setAttribute('aria-pressed', 'false');
+      b.appendChild(swatch(kind));
+      b.appendChild(document.createTextNode(typo(STRETCH_NAMES[kind])));
+      b.addEventListener('click', () => armStretch(stretchUi.armed === kind ? null : kind));
+      box.appendChild(b);
+    });
+  }
+  function armStretch(kind) {
+    stretchUi.armed = kind === null || kind === undefined ? null : kind;
+    if (stretchUi.armed !== null) { if (spotUi.armed) armSpot(null); if (objUi.armed) arm(null); }
+    $('map').classList.toggle('placing', stretchUi.armed !== null || !!spotUi.armed || !!objUi.armed);
+    $('stretch-kinds').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === stretchUi.armed)));
+    const hint = $('stretch-hint');
+    hint.hidden = stretchUi.armed === null;
+    if (stretchUi.armed !== null) setText(hint, 'Cliquez sur le tracé là où commence un tronçon « ' + STRETCH_NAMES[stretchUi.armed] + ' ». Un clic sur une limite la retire. Échap pour arrêter.');
+  }
+  // A mark where the click falls on the course, of the armed kind (or `kind`).
+  function addStretchMark(latlng, kind) {
+    const cp = coursePoints();
+    if (!cp) { toast('Tracez d\'abord le circuit : un tronçon se pose sur le tracé.'); return; }
+    const near = nearestPoint(cp, latlng.lat, latlng.lng);
+    if (near.k < 0 || near.px > SPOT_PX) { toast('Cliquez sur le tracé, ou tout près.'); return; }
+    if (state.stretchMarks.length >= C.LIMITS.maxStretches) { toast('Le format en accepte ' + C.LIMITS.maxStretches + ' au plus.'); return; }
+    pushUndo();
+    state.stretchMarks.push([cp.ll[near.k][0], cp.ll[near.k][1], kind === undefined ? stretchUi.armed : kind]);
+    refresh();
+  }
+  // Each mark's course point (the nearest on the Earth), as the build snaps it.
+  function markPoints(cp) {
+    const c = Math.cos(cp.ll.length ? cp.ll[0][0] * Math.PI / 180 : 0);
+    return state.stretchMarks.map((m) => {
+      let best = Infinity, k = -1;
+      cp.ll.forEach((q, i) => {
+        const dy = q[0] - m[0], dx = (q[1] - m[1]) * c, d = dx * dx + dy * dy;
+        if (d < best) { best = d; k = i; }
+      });
+      return k;
+    });
+  }
+  // The author's photo taken nearest to [lat, lon], within STRETCH_PHOTO_M, or null.
+  function photoNear(lat, lon) {
+    let best = null, bd = STRETCH_PHOTO_M;
+    state.photos.forEach((ph) => {
+      if (!ph || typeof ph.image !== 'string') return;
+      const d = 111320 * Math.hypot(ph.lat - lat, (ph.lon - lon) * Math.cos(lat * Math.PI / 180));
+      if (d < bd) { bd = d; best = ph; }
+    });
+    return best;
+  }
+  // The popup of a stretch: its kind, the nearest photo, a button per kind.
+  function stretchPopup(latlng, mark, item, cp) {
+    const pop = make('div', 'stretch-pop');
+    const kind = item[2];
+    pop.appendChild(make('b', '', STRETCH_NAMES[kind]));
+    pop.appendChild(make('div', 'muted', 'De ' + fmtDist(cp.at[item[0]]) + ' à ' + fmtDist(cp.at[item[1]]) + ' de jeu'));
+    const ph = photoNear(latlng.lat, latlng.lng);
+    if (ph) {
+      const img = make('img');
+      img.src = ph.image;
+      img.alt = ph.name;
+      pop.appendChild(img);
+      const cap = make('small', 'muted');
+      cap.textContent = ph.name;
+      pop.appendChild(cap);
+    } else if (state.photos.length) pop.appendChild(make('small', 'muted', 'Pas de photo à moins de ' + STRETCH_PHOTO_M + ' m.'));
+    const kinds = make('div', 'kinds');
+    stretchKinds().forEach((k) => {
+      const b = make('button', 'btn small');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(k === kind));
+      b.appendChild(swatch(k));
+      b.appendChild(document.createTextNode(typo(STRETCH_NAMES[k])));
+      b.addEventListener('click', () => {
+        map.closePopup();
+        if (k === kind) return;
+        pushUndo();
+        state.stretchMarks[mark][2] = k;
+        refresh();
+      });
+      kinds.appendChild(b);
+    });
+    pop.appendChild(kinds);
+    L.popup({ maxWidth: 280, autoPanPadding: [20, 20] }).setLatLng(latlng).setContent(pop).openOn(map);
+  }
+  // The stretches coloured on the course, their marks, the box's list.
+  function renderStretches() {
+    if (!layers.stretches || !map) return;
+    layers.stretches.clearLayers();
+    const r = current.result, cp = coursePoints(), items = r && r.ok && r.stretches ? r.stretches : [];
+    setText($('stretch-count'), state.stretchMarks.length ? '(' + items.length + ')' : '');
+    if (!cp) return;
+    const ks = markPoints(cp), n = cp.ll.length;
+    items.forEach((it) => {
+      const line = [];
+      for (let k = it[0]; ; k = (k + 1) % n) { line.push(cp.ll[k]); if (k === it[1] || line.length > n) break; }
+      // The mark the stretch starts at: the last one on its first point, as C.stretchItems.
+      const mark = ks.lastIndexOf(it[0]);
+      L.polyline(line, { pane: 'stretches', color: '#fff', weight: 11, opacity: 0.9, lineCap: 'butt', interactive: false }).addTo(layers.stretches);
+      const pl = L.polyline(line, { pane: 'stretches', color: STRETCH_COLORS[it[2]], weight: 7, opacity: 0.95, lineCap: 'butt' });
+      pl.bindTooltip(typo(STRETCH_NAMES[it[2]] + ' : un clic pour changer'), { sticky: true });
+      pl.on('click', (ev) => {
+        L.DomEvent.stopPropagation(ev);
+        if (stretchUi.armed !== null) { addStretchMark(ev.latlng); return; }
+        if (spotUi.armed) { addSpot(ev.latlng); return; }
+        if (mark >= 0) stretchPopup(ev.latlng, mark, it, cp);
+      });
+      pl.addTo(layers.stretches);
+    });
+    state.stretchMarks.forEach((m, i) => {
+      const ring = L.marker([m[0], m[1]], { pane: 'objects', keyboard: false,
+        icon: L.divIcon({ className: '', html: '<div class="spot-ring stretch" style="background:' + STRETCH_COLORS[m[2]] + '"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }) });
+      ring.bindTooltip(typo('Début : ' + STRETCH_NAMES[m[2]] + '. Un clic retire cette limite.'), { direction: 'top' });
+      ring.on('click', (ev) => { L.DomEvent.stopPropagation(ev); pushUndo(); state.stretchMarks.splice(i, 1); refresh(); });
+      ring.addTo(layers.stretches);
+    });
+    const sig = JSON.stringify([state.stretchMarks, ks, cp.at.length, cp.at[cp.at.length - 1]]);
+    if (sig === stretchUi.sig) return;
+    stretchUi.sig = sig;
+    const rows = state.stretchMarks.map((m, i) => ({ m: m, i: i, at: ks[i] >= 0 ? cp.at[ks[i]] : -1 })).sort((a, b) => a.at - b.at);
+    const list = $('stretch-list');
+    list.textContent = '';
+    rows.forEach((row) => {
+      const li = make('li');
+      li.appendChild(swatch(row.m[2]));
+      li.appendChild(make('span', 'd', STRETCH_NAMES[row.m[2]] + (row.at >= 0 ? ' · ' + fmtDist(row.at) + ' de jeu' : '')));
+      const go = make('button', '', 'Voir'), del = make('button', 'del', 'Retirer');
+      go.type = del.type = 'button';
+      go.addEventListener('click', () => map.setView([row.m[0], row.m[1]], Math.max(map.getZoom(), 17)));
+      del.addEventListener('click', () => { pushUndo(); state.stretchMarks.splice(row.i, 1); refresh(); });
       li.appendChild(go); li.appendChild(del);
       list.appendChild(li);
     });
@@ -12605,6 +12848,7 @@ html.lang-km body { line-height: 1.55; }
     });
     ['f-narrow', 'f-bridges', 'f-rings', 'f-gates-mode', 'f-jumps-mode', 'f-game-buggy', 'f-game-rally'].forEach((id) => $(id).addEventListener('change', refresh));
     ['gate', 'jump'].forEach((w) => $('spot-' + w).addEventListener('click', () => armSpot(spotUi.armed === w ? null : w)));
+    initStretches();
     $('f-relief').addEventListener('change', () => { relief.error = null; refresh(); });
     $('f-rsmooth').addEventListener('change', refresh);
     $('relief-retry').addEventListener('click', () => { relief.error = null; refresh(); loadElevation(); });
@@ -12649,6 +12893,7 @@ html.lang-km body { line-height: 1.55; }
       if (ev.key === 'Escape') {
         closeMenus();
         if (spotUi.armed) armSpot(null);
+        else if (stretchUi.armed !== null) armStretch(null);
         else if (objUi.anchor) { objUi.anchor = null; sayArmed(); drawGhost(); } else if (objUi.armed) arm(null); else if (objUi.selected >= 0) selectObject(-1);
         return;
       }
@@ -12736,7 +12981,7 @@ html.lang-km body { line-height: 1.55; }
     // For the end-to-end test and for the console.
     window.circuitEditor = { lang: LANG, tr: tr, i18nMissing: () => Array.from(trMissing), map: map, graph: graph, state: state, current: current, probe: probe, prepareExport: prepareExport, refresh: refresh, objUi: objUi, recipes: recipeUi, shop: shop,
       geomedia: GEO, useGeomedia: (dir) => geoUse(dir, false), requests: reqUi, loadRequests: loadRequests,
-      depot: DEPOT, useDepot: (dir) => depotUse(dir, false), landmarks: loadLandmarks, snap: snapUi, snapRun: snapRun, monuments: monUi, offers: offers,
+      depot: DEPOT, useDepot: (dir) => depotUse(dir, false), landmarks: loadLandmarks, snap: snapUi, snapRun: snapRun, monuments: monUi, offers: offers, stretchUi: stretchUi,
       forgetScenery: () => { scenery.archives = {}; scenery.tiles.clear(); } };
   }
 

@@ -73,6 +73,7 @@ contiennent aucun code géographique : ils ne lisent ni `origin`, ni `waypoints`
 | `attribution` | chaîne, 0 à 300 caractères | non | Mention des sources, affichée par les jeux à l'écran de chargement. |
 | `scenery` | objet | non | Le décor du lieu réel, lu par l'éditeur (bâtiments, eau, couverture du sol). Voir « Décor ». Hors du hash. |
 | `objects` | objet | non | Les objets posés à la main sur la carte, pris dans la bibliothèque des objets du jeu. Voir « Objets posés ». Hors du hash. |
+| `stretches` | objet `{v, items}` | non | Le genre de lieu de chaque tronçon du parcours (front de mer, marché…), pour son décor. Voir « Tronçons ». Hors du hash. |
 | `photos` | tableau de 0 à 24 photos | non | Photos des lieux du parcours, pour qui habille le circuit (pas pour être affichées). Voir plus bas. Hors du hash. |
 
 Un champ inconnu est **ignoré** par les jeux (compatibilité ascendante). L'éditeur
@@ -80,7 +81,7 @@ conserve les champs qu'il connaît seulement. Il ajoute un champ `editor` (ses
 réglages : lissage, pistes rétrécies, largeur des ponts, espacement des
 checkpoints, portes automatiques, lissage du relief, distance admise pour les photos,
 monuments connus retirés par l'auteur, `roundabouts: false` quand les ronds-points
-sont laissés comme la route) pour les retrouver à la réouverture : les jeux
+sont laissés comme la route, `stretch_marks` : les limites des tronçons, `[lat, lon, genre]`) pour les retrouver à la réouverture : les jeux
 ne le lisent pas et il n'entre pas dans le hash.
 
 ## Géométrie
@@ -159,6 +160,32 @@ largeur `w` de l'anneau (3 à 30). Au plus 50.
   avant ce champ. L'éditeur l'écrit quand le tracé emprunte une voie
   `junction=roundabout` ou `circular` d'OpenStreetMap ; une île est à la taille du
   vrai rond-point (à l'échelle), et au moins à celle du monument qui s'y trouve.
+
+## Tronçons
+
+`stretches` est facultatif et **hors du hash** : `{"v": 1, "items": [[premier point,
+dernier point, genre], ...]}`, 400 éléments au plus. Il dit quel genre de lieu chaque
+tronçon du parcours traverse ; le jeu y met le décor de ce genre au lieu de sa campagne
+(rizières, maisons sur pilotis, buffles), et la couverture du sol près de la route suit.
+
+| Genre | Ce que le jeu y met |
+|-------|---------------------|
+| `seafront` | front de mer : digue à blocs en chevrons côté eau, filaos, paillotes, mur de moellons côté terre, lampadaires |
+| `market` | marché : étals et parasols au bord de la route, voitures et motos garées, tuk-tuks |
+| `boulevard` | boulevard : lampadaires à bannières, panneaux doubles sans marque, palmiers, haies |
+| `hill` | colline boisée : forêt jusqu'au bas-côté, mur de moellons, lampadaires ; les macaques restent |
+| `bungalows` | rangées de bungalows à toit rouge derrière un grillage, filaos |
+| `beach` | plage : palmiers côté eau, parasols et transats, étals côté terre |
+
+- Les indices sont ceux de `points`. Sur une boucle, un tronçon peut passer le départ
+  (dernier point avant le premier). Sur une spéciale, non.
+- Un élément mal formé, d'un genre inconnu ou dont les deux points sont le même est
+  ignoré. Champ absent, d'une autre version ou vide : le circuit est construit comme
+  avant ce champ.
+- L'éditeur l'écrit à partir des limites que l'auteur pose sur le tracé (`editor.stretch_marks`) :
+  chaque tronçon va de sa limite à la suivante, le dernier d'une boucle jusqu'à la
+  première ; une limite « Campagne du jeu » termine un tronçon sans en commencer un.
+  Le fichier ne dit pas où les photos qui ont servi à choisir ont été prises.
 
 ## Photos
 

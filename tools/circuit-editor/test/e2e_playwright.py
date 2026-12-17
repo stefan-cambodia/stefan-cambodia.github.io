@@ -500,6 +500,7 @@ def desktop_run(context, net, errors, base, shots, tmp):
 
     objects_run(page, shots)
     spots_run(page, shots)
+    stretches_run(page, shots)
 
     # Settings, then download.
     page.click("#tabbtn-settings")
@@ -894,6 +895,61 @@ def spots_run(page, shots):
     check(page.locator("#spot-jump").is_hidden(), "ramps back to the game: no field in the file, the spots kept aside")
 
 
+def stretches_run(page, shots):
+    """Kinds of place along the course: a kind chosen, a click on the course starts a stretch;
+    coloured on the map, changed in one click from its popup, a mark taken away and put back."""
+    page.click("#tabbtn-trace")
+    page.evaluate("document.getElementById('stretch-box').open = true")
+    hash0 = page.evaluate("window.circuitEditor.current.result.track.hash")
+    check(page.evaluate("window.circuitEditor.current.result.track.stretches") is None, "no stretches: no field in the file")
+    check(page.locator("#stretch-kinds button").count() == 7, "six kinds and the game's countryside to choose from")
+    page.click("#stretch-kinds button[data-kind=market]")
+    check(page.locator("#map.placing").count() == 1 and page.locator("#stretch-hint").is_visible(), "a kind chosen: the map waits for a click on the course")
+    l = page.evaluate("""() => { const e = window.circuitEditor, l = e.current.route.line, m = e.map, size = m.getSize();
+        const marks = e.state.waypoints.map(w => [w.lat, w.lon]).concat(e.state.objects.map(o => [o.lat, o.lon]), e.state.jumpSpots, e.state.gateSpots)
+          .map(p => m.latLngToContainerPoint(p));
+        const got = [];
+        for (let f = 0.02; f < 0.98 && got.length < 3; f += 0.005) {
+          const i = Math.floor(l.lat.length * f), p = m.latLngToContainerPoint([l.lat[i], l.lon[i]]);
+          if (p.x < 30 || p.y < 30 || p.x > size.x - 30 || p.y > size.y - 30) continue;
+          if (marks.some(q => q.distanceTo(p) < 30) || got.some(g => g.p.distanceTo(p) < 60)) continue;
+          got.push({ p: p, ll: [l.lat[i], l.lon[i]] });
+        }
+        return got.length === 3 ? got.map(g => g.ll) : null; }""")
+    check(l is not None, "three clear points of the course on the screen")
+    click_latlon(page, *l[0])
+    page.click("#stretch-kinds button[data-kind=beach]")
+    click_latlon(page, *l[2])
+    page.wait_for_function("(window.circuitEditor.current.result.track.stretches || {items: []}).items.length === 2", timeout=8000)
+    t = page.evaluate("window.circuitEditor.current.result.track")
+    check([it[2] for it in t["stretches"]["items"]] == ["market", "beach"] and len(t["editor"]["stretch_marks"]) == 2,
+          "two clicks: a market and a beach in the file, the marks kept for the editor")
+    check(t["hash"] == hash0, "the stretches leave the hash as it was")
+    check(page.locator("#stretch-list li").count() == 2 and page.inner_text("#stretch-count").strip() == "(2)", "the box lists the two stretches")
+    check(page.locator(".leaflet-stretches-pane path.leaflet-interactive").count() == 2, "both stretches coloured on the course")
+    page.keyboard.press("Escape")
+    check(page.locator("#map.placing").count() == 0 and page.evaluate("window.circuitEditor.stretchUi.armed") is None, "Échap stops placing")
+    # A click on the market's stretch: its popup, a button per kind; one click makes it a boulevard.
+    click_latlon(page, *l[1])
+    page.wait_for_selector(".stretch-pop", timeout=5000)
+    check(page.locator(".stretch-pop .kinds button").count() == 7, "the stretch's popup offers every kind")
+    shot(page, shots, "desktop-stretches.png")
+    page.click(".stretch-pop .kinds button:has-text('Boulevard')")
+    page.wait_for_function("window.circuitEditor.current.result.track.stretches.items[0][2] === 'boulevard'", timeout=5000)
+    page.wait_for_function("document.querySelectorAll('.stretch-pop').length === 0", timeout=3000)
+    check(True, "one click in the popup: the market is a boulevard, the popup closed")
+    page.keyboard.press("Control+z")
+    page.wait_for_function("window.circuitEditor.current.result.track.stretches.items[0][2] === 'market'", timeout=5000)
+    check(True, "Ctrl+Z gives the market back")
+    m = page.evaluate("window.circuitEditor.state.stretchMarks[1]")
+    click_latlon(page, m[0], m[1])
+    page.wait_for_function("window.circuitEditor.state.stretchMarks.length === 1")
+    check(page.evaluate("window.circuitEditor.current.result.track.stretches.items.length") == 1, "a click on a boundary takes it away: the market goes round the loop")
+    page.keyboard.press("Control+z")
+    page.wait_for_function("window.circuitEditor.state.stretchMarks.length === 2")
+    check(True, "Ctrl+Z puts the boundary back")
+
+
 def rows_run(page, shots):
     """The ghost under the pointer, R while placing, a row, a row along the course; all undone after."""
     ghost = "document.querySelectorAll('.leaflet-objshapes-pane path.oghost[stroke-dasharray]').length"
@@ -984,6 +1040,9 @@ def reopen_run(context, net, errors, base, shots, target):
     objs = page.evaluate("window.circuitEditor.prepareExport().then(o => o.track.objects)")
     check(objs == original["objects"] and page.locator(".omark").count() == 2,
           "« Ouvrir » puts the objects back on the map, where they were: exported again, the same items")
+    st = page.evaluate("window.circuitEditor.prepareExport().then(o => o.track.stretches)")
+    check(st == original.get("stretches") and st is not None and page.evaluate("window.circuitEditor.state.stretchMarks.length") == 2,
+          "« Ouvrir » gives the stretches' boundaries back: exported again, the same stretches")
     shot(page, shots, "desktop-reopened.png")
     page.close()
 

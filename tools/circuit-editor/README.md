@@ -202,6 +202,11 @@ textes restés en français en anglais et en khmer (aucun aujourd'hui).
    le sens de la circulation, et dans le jeu on peut passer de l'autre côté du monument ;
    un monument posé sur le rond-point va au centre de l'île. Le champ `roundabouts` entre
    dans le hash ; un tracé sans rond-point reste le fichier qu'il était.
+   Boîte « Tronçons » : le genre de lieu que traverse chaque tronçon (front de mer,
+   marché, boulevard, colline boisée, bungalows, plage). On choisit un genre puis on
+   clique sur le tracé là où il commence ; les tronçons sont colorés sur la carte, et un
+   clic sur l'un d'eux montre la photo prise le plus près et change son genre d'un clic.
+   Le champ `stretches` est hors du hash (voir `FORMAT.md`, Tronçons).
 6. Onglet « Réglages » : nom, identifiant (le nom du fichier publié), auteur, jeux visés,
    tours, échelle (2,5 par défaut), largeur, espacement des points, checkpoints, rayon de
    lissage.
