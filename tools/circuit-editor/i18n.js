@@ -32,6 +32,8 @@ window.CIRCUIT_I18N = {
     "Petit café de plage à toit de tuiles": "Small beach café with a tiled roof",
     "Rangée de petits restaurants, bandeaux de couleur (12 m)": "Row of small restaurants, coloured fascias (12 m)",
     "Rangée de petits restaurants, autres couleurs (12 m)": "Row of small restaurants, other colours (12 m)",
+    "Pavillon crème à claustras de béton (18 m)": "Cream pavilion with concrete breeze blocks (18 m)",
+    "Belvédère blanc à toit pyramidal orange": "White lookout with an orange pyramid roof",
     "Sol": "Ground",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} m, {3} m high · ground you can drive on",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
@@ -1809,6 +1811,8 @@ window.CIRCUIT_I18N = {
     "Petit café de plage à toit de tuiles": "ហាងកាហ្វេតូចមាត់ឆ្នេរ ដំបូលក្បឿង",
     "Rangée de petits restaurants, bandeaux de couleur (12 m)": "ជួរភោជនីយដ្ឋានតូចៗ ស្លាកពណ៌ (១២ ម៉ែត្រ)",
     "Rangée de petits restaurants, autres couleurs (12 m)": "ជួរភោជនីយដ្ឋានតូចៗ ពណ៌ផ្សេង (១២ ម៉ែត្រ)",
+    "Pavillon crème à claustras de béton (18 m)": "អគារពណ៌ក្រែម មានបង្អួចខ្យល់បេតុង (១៨ ម៉ែត្រ)",
+    "Belvédère blanc à toit pyramidal orange": "សាលាមើលទេសភាពពណ៌ស ដំបូលពីរ៉ាមីតពណ៌ទឹកក្រូច",
     "Sol": "ដី",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} ម៉ែត្រ កម្ពស់ {3} ម៉ែត្រ · ដីដែលអាចបើកបរលើបាន",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
