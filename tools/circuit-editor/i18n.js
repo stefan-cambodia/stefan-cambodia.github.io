@@ -35,6 +35,7 @@ window.CIRCUIT_I18N = {
     "Pavillon crème à claustras de béton (18 m)": "Cream pavilion with concrete breeze blocks (18 m)",
     "Belvédère blanc à toit pyramidal orange": "White lookout with an orange pyramid roof",
     "Dattier touffu de la plage de Kep": "Bushy date palm of Kep beach",
+    "Hôtel en terrasses sur mur de pierre, bar de plage": "Terraced hotel on a stone wall, beach bar",
     "Sol": "Ground",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} m, {3} m high · ground you can drive on",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
@@ -1815,6 +1816,7 @@ window.CIRCUIT_I18N = {
     "Pavillon crème à claustras de béton (18 m)": "អគារពណ៌ក្រែម មានបង្អួចខ្យល់បេតុង (១៨ ម៉ែត្រ)",
     "Belvédère blanc à toit pyramidal orange": "សាលាមើលទេសភាពពណ៌ស ដំបូលពីរ៉ាមីតពណ៌ទឹកក្រូច",
     "Dattier touffu de la plage de Kep": "ដើមលម្អែតស្លឹកក្រាស់ នៅឆ្នេរកែប",
+    "Hôtel en terrasses sur mur de pierre, bar de plage": "សណ្ឋាគារជាថ្នាក់លើជញ្ជាំងថ្ម មានបារមាត់ឆ្នេរ",
     "Sol": "ដី",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} ម៉ែត្រ កម្ពស់ {3} ម៉ែត្រ · ដីដែលអាចបើកបរលើបាន",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
