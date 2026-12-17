@@ -20,6 +20,7 @@ window.CIRCUIT_I18N = {
     "Paillotes de restauration et parasols (plage de Kep)": "Food huts and parasols (Kep beach)",
     "Charrette-cuisine rouge à vitrine": "Red food cart with a glass case",
     "Mur de villa à palissade et haie (6 m)": "Villa wall with palisade and hedge (6 m)",
+    "Promenade en pavés rouges du front de mer (4 m)": "Seafront promenade of red pavers (4 m)",
     "Sol": "Ground",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} m, {3} m high · ground you can drive on",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
@@ -1785,6 +1786,7 @@ window.CIRCUIT_I18N = {
     "Paillotes de restauration et parasols (plage de Kep)": "តូបលក់ម្ហូប និងឆ័ត្រ (ឆ្នេរកែប)",
     "Charrette-cuisine rouge à vitrine": "រទេះលក់ម្ហូបពណ៌ក្រហមមានទូកញ្ចក់",
     "Mur de villa à palissade et haie (6 m)": "របងវីឡាមានរនាំងឈើ និងរបងរុក្ខជាតិ (៦ ម៉ែត្រ)",
+    "Promenade en pavés rouges du front de mer (4 m)": "ផ្លូវដើរឥដ្ឋក្រហមតាមមាត់សមុទ្រ (៤ ម៉ែត្រ)",
     "Sol": "ដី",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} ម៉ែត្រ កម្ពស់ {3} ម៉ែត្រ · ដីដែលអាចបើកបរលើបាន",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
