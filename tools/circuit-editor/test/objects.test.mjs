@@ -125,7 +125,8 @@ test('the library beside the page: every kind can be written in a file, and each
     assert.match(e.id, C.OBJECT_KIND);
     assert.ok(!seen.has(e.id), `${e.id} twice`);
     seen.add(e.id);
-    assert.ok(e.f === 'p' || e.f === 's');
+    // p: a prop, s: a structure, g: ground the game lays (an esplanade, FORMAT.md).
+    assert.ok(e.f === 'p' || e.f === 's' || e.f === 'g', `${e.id}: family ${e.f}`);
     assert.ok(typeof lib.groups[e.g] === 'string', `${e.id}: group ${e.g} has a name`);
     assert.ok(e.n && e.w >= 0 && e.d >= 0 && e.h > 0, `${e.id}: name and size`);
     assert.equal(e.t, i, 'thumbnails in the order of the list');

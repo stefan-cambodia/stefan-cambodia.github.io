@@ -11034,7 +11034,7 @@ html.lang-km body { line-height: 1.55; }
     if (sel) return '#e8590c';
     if (drowned(o)) return '#c92a2a';
     const e = libById.get(o.kind);
-    return !e ? '#868e96' : e.f === 's' ? '#862e9c' : '#2b8a3e';
+    return !e ? '#868e96' : e.f === 's' ? '#862e9c' : e.f === 'g' ? '#495057' : '#2b8a3e';
   }
 
   function drawObjects() {
@@ -11139,7 +11139,7 @@ html.lang-km body { line-height: 1.55; }
     setText($('obj-sel-name'), objName(o.kind));
     $('obj-recipe').hidden = !(e && e.recipe);
     $('obj-improve').hidden = !!(e && e.recipe);
-    setText($('obj-sel-size'), (e ? sizeText(e, o.size, C.stretchOf(o)) + (e.f === 's' ? ' · construction' : '') + (e.recipe ? ' · fait de données' : '') + (e.afloat ? ' · flotte sur l\'eau' : '')
+    setText($('obj-sel-size'), (e ? sizeText(e, o.size, C.stretchOf(o)) + (e.f === 's' ? ' · construction' : e.f === 'g' ? ' · sol où l\'on roule' : '') + (e.recipe ? ' · fait de données' : '') + (e.afloat ? ' · flotte sur l\'eau' : '')
       : 'Objet que la bibliothèque ne connaît pas : il reste dans le fichier.') + (drowned(o) ? ' · Dans l\'eau : le jeu le pose au fond.' : ''));
     $('obj-heading').value = String(Math.round(o.heading) % 360);
     setText($('obj-heading-out'), headingText(o.heading));
