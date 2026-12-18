@@ -42,6 +42,7 @@ window.CIRCUIT_I18N = {
     "Bâtiment jaune à toit magenta, véranda": "Yellow building, magenta roof, veranda",
     "Clôture de resort : lattes en arc, piliers de pierre (6 m)": "Resort fence: arched slats, stone pillars (6 m)",
     "Muret crème à claustras (6 m)": "Cream breeze-block wall (6 m)",
+    "Galerie marchande basse à vitrines (12 m)": "Low shopping arcade with shopfronts (12 m)",
     "Sol": "Ground",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} m, {3} m high · ground you can drive on",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
@@ -1829,6 +1830,7 @@ window.CIRCUIT_I18N = {
     "Bâtiment jaune à toit magenta, véranda": "អគារពណ៌លឿង ដំបូលពណ៌ស្វាយ មានរានហាល",
     "Clôture de resort : lattes en arc, piliers de pierre (6 m)": "របងរីសត៖ បន្ទះឈើរាងធ្នូ សសរថ្ម (៦ ម៉ែត្រ)",
     "Muret crème à claustras (6 m)": "របងទាបពណ៌ក្រែម មានឥដ្ឋរន្ធខ្យល់ (៦ ម៉ែត្រ)",
+    "Galerie marchande basse à vitrines (12 m)": "ផ្សារទំនើបទាប មានកញ្ចក់តាំងទំនិញ (១២ ម៉ែត្រ)",
     "Sol": "ដី",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} ម៉ែត្រ កម្ពស់ {3} ម៉ែត្រ · ដីដែលអាចបើកបរលើបាន",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
