@@ -37,6 +37,7 @@ window.CIRCUIT_I18N = {
     "Dattier touffu de la plage de Kep": "Bushy date palm of Kep beach",
     "Hôtel en terrasses sur mur de pierre, bar de plage": "Terraced hotel on a stone wall, beach bar",
     "Île du Garuda : muret sculpté, marches, haies": "Garuda island: carved wall, steps, hedges",
+    "Abris de pique-nique à hamacs (12 m)": "Picnic shelters with hammocks (12 m)",
     "Sol": "Ground",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} m, {3} m high · ground you can drive on",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
@@ -1819,6 +1820,7 @@ window.CIRCUIT_I18N = {
     "Dattier touffu de la plage de Kep": "ដើមលម្អែតស្លឹកក្រាស់ នៅឆ្នេរកែប",
     "Hôtel en terrasses sur mur de pierre, bar de plage": "សណ្ឋាគារជាថ្នាក់លើជញ្ជាំងថ្ម មានបារមាត់ឆ្នេរ",
     "Île du Garuda : muret sculpté, marches, haies": "កោះគ្រុឌ៖ របងឆ្លាក់ ជណ្តើរ របងឈើ",
+    "Abris de pique-nique à hamacs (12 m)": "ខ្ទមសម្រាកមានអង្រឹង (១២ ម៉ែត្រ)",
     "Sol": "ដី",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} ម៉ែត្រ កម្ពស់ {3} ម៉ែត្រ · ដីដែលអាចបើកបរលើបាន",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
