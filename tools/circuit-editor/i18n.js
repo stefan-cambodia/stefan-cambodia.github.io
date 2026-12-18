@@ -46,6 +46,7 @@ window.CIRCUIT_I18N = {
     "Pavillon blanc à bandeau de brique, escalier extérieur": "White pavilion with a brick band, outside stair",
     "Cabane en planches à toit de tôle sombre": "Plank hut with a dark tin roof",
     "Passage piéton peint (route de 11 m)": "Painted pedestrian crossing (11 m road)",
+    "Rangée de grands parasols unis (12 m)": "Row of big plain parasols (12 m)",
     "Sol": "Ground",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} m, {3} m high · ground you can drive on",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
@@ -1837,6 +1838,7 @@ window.CIRCUIT_I18N = {
     "Pavillon blanc à bandeau de brique, escalier extérieur": "អគារពណ៌ស មានខ្សែឥដ្ឋ និងជណ្តើរខាងក្រៅ",
     "Cabane en planches à toit de tôle sombre": "ខ្ទមក្តារ ដំបូលស័ង្កសីពណ៌ខ្មៅ",
     "Passage piéton peint (route de 11 m)": "ផ្លូវឆ្លងថ្មើរជើង (ផ្លូវ ១១ ម៉ែត្រ)",
+    "Rangée de grands parasols unis (12 m)": "ជួរឆ័ត្រធំៗ ពណ៌សុទ្ធ (១២ ម៉ែត្រ)",
     "Sol": "ដី",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} ម៉ែត្រ កម្ពស់ {3} ម៉ែត្រ · ដីដែលអាចបើកបរលើបាន",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
