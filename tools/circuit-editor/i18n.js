@@ -38,6 +38,8 @@ window.CIRCUIT_I18N = {
     "Hôtel en terrasses sur mur de pierre, bar de plage": "Terraced hotel on a stone wall, beach bar",
     "Île du Garuda : muret sculpté, marches, haies": "Garuda island: carved wall, steps, hedges",
     "Abris de pique-nique à hamacs (12 m)": "Picnic shelters with hammocks (12 m)",
+    "Muret jaune à balustres blanches (6 m)": "Yellow wall with a white balustrade (6 m)",
+    "Bâtiment jaune à toit magenta, véranda": "Yellow building, magenta roof, veranda",
     "Sol": "Ground",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} m, {3} m high · ground you can drive on",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
@@ -1821,6 +1823,8 @@ window.CIRCUIT_I18N = {
     "Hôtel en terrasses sur mur de pierre, bar de plage": "សណ្ឋាគារជាថ្នាក់លើជញ្ជាំងថ្ម មានបារមាត់ឆ្នេរ",
     "Île du Garuda : muret sculpté, marches, haies": "កោះគ្រុឌ៖ របងឆ្លាក់ ជណ្តើរ របងឈើ",
     "Abris de pique-nique à hamacs (12 m)": "ខ្ទមសម្រាកមានអង្រឹង (១២ ម៉ែត្រ)",
+    "Muret jaune à balustres blanches (6 m)": "របងពណ៌លឿង មានបង្កាន់ដៃពណ៌ស (៦ ម៉ែត្រ)",
+    "Bâtiment jaune à toit magenta, véranda": "អគារពណ៌លឿង ដំបូលពណ៌ស្វាយ មានរានហាល",
     "Sol": "ដី",
     "{1} × {2} m, {3} m de haut · sol où l'on roule": "{1} × {2} ម៉ែត្រ កម្ពស់ {3} ម៉ែត្រ · ដីដែលអាចបើកបរលើបាន",
     // Kinds of place along the course, « Tronçons » (step 37, 16 Dec. 2026).
